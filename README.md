@@ -86,7 +86,7 @@ Examples:
 The tooltip of the clock has these sections:
 
 - The full date, the ISO week and the time zone with its offset from UTC.
-- The calendar of the month with ISO week numbers. Weeks start on Monday, and today is in bold. Set `"ownClock.tooltipCalendar": false` to hide it.
+- The calendar of the month. Weeks start on Monday, and today is highlighted. Set `"ownClock.tooltipCalendar": false` to hide it.
 - A table of the extra time zones, see [Time zones](#time-zones).
 - The action of a click, see `ownClock.clickAction`.
 

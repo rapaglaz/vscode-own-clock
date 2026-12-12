@@ -11,7 +11,6 @@ import {
   isHourCycle,
   isPreset,
   isoWeek,
-  isoWeekOfDay,
   resolveExtraZones,
   resolveLocale,
   resolveTimeZone,
@@ -406,12 +405,5 @@ describe('formatUtcOffset', () => {
     [-210, 'UTC-3:30'],
   ])('formats %i minutes as %s', (minutes, text) => {
     expect(formatUtcOffset(minutes)).toBe(text);
-  });
-});
-
-describe('isoWeekOfDay', () => {
-  it('returns the same week as isoWeek', () => {
-    expect(isoWeekOfDay(2026, 12, 12)).toBe(50);
-    expect(isoWeekOfDay(2027, 1, 1)).toBe(53);
   });
 });

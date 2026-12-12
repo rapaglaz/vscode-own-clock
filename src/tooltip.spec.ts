@@ -15,21 +15,25 @@ describe('buildTooltipMarkdown', () => {
     expect(text).toContain('Week 50 · Europe/Berlin \\(UTC\\+1\\)');
   });
 
-  it('shows the calendar of the month with today in bold', () => {
+  it('shows the calendar of the month with today as inline code', () => {
     const text = tooltip();
     expect(text).toContain('**December 2026**');
-    expect(text).toContain('| Wk | Mon | Tue | Wed | Thu | Fri | Sat | Sun |');
-    expect(text).toContain('| 49 |  | 1 | 2 | 3 | 4 | 5 | 6 |');
-    expect(text).toContain('| 50 | 7 | 8 | 9 | 10 | 11 | **12** | 13 |');
+    expect(text).toContain('| Mon | Tue | Wed | Thu | Fri | Sat | Sun |');
+    expect(text).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
+    expect(text).toContain('| 7 | 8 | 9 | 10 | 11 | `12` | 13 |');
+  });
+
+  it('has no column of week numbers', () => {
+    expect(tooltip()).not.toContain('| Wk |');
   });
 
   it('takes today from the time zone of the clock', () => {
     const text = tooltip({ timeZone: 'Asia/Tokyo' });
-    expect(text).toContain('| 50 | 7 | 8 | 9 | 10 | 11 | 12 | **13** |');
+    expect(text).toContain('| 7 | 8 | 9 | 10 | 11 | 12 | `13` |');
   });
 
   it('leaves out the calendar when it is turned off', () => {
-    expect(tooltip({ tooltipCalendar: false })).not.toContain('| Wk |');
+    expect(tooltip({ tooltipCalendar: false })).not.toContain('| Mon |');
   });
 
   it('shows extra time zones as a table with icons', () => {

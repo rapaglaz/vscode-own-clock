@@ -65,16 +65,19 @@ function calendar(date: Date, config: ClockConfig): string {
   // "Today" and the month come from the time zone of the clock, not from the system.
   const today = zonedParts(date, resolveTimeZone(config.timeZone));
   const title = formatMonthYear(today.year, today.month, config.locale);
-  const head = ['Wk', ...weekdayNames(config.locale)].map(escapeMarkdown);
-  const rows = monthGrid(today.year, today.month).map(row => {
-    const days = row.days.map(day => {
-      if (day === undefined) {
-        return '';
-      }
-      return day === today.day ? `**${day}**` : String(day);
-    });
-    return tableRow([String(row.week), ...days]);
-  });
+  const head = weekdayNames(config.locale).map(escapeMarkdown);
+  const rows = monthGrid(today.year, today.month).map(row =>
+    tableRow(
+      row.map(day => {
+        if (day === undefined) {
+          return '';
+        }
+        // Inline code gets the code background of the theme; bold digits are hard to see in
+        // the small font of the hover.
+        return day === today.day ? `\`${day}\`` : String(day);
+      }),
+    ),
+  );
   return [
     `**${escapeMarkdown(title)}**`,
     '',

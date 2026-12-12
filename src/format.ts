@@ -280,11 +280,6 @@ export function isoWeek(date: Date, timeZone?: string): number {
   return isoWeekOf(zonedParts(date, timeZone));
 }
 
-/** ISO 8601 week number of a calendar date; month is 1-12. */
-export function isoWeekOfDay(year: number, month: number, day: number): number {
-  return isoWeekOf({ year, month, day });
-}
-
 /** Short weekday names of the locale from Monday to Sunday, the order of ISO 8601. */
 export function weekdayNames(locale: string): string[] {
   const formatter = getFormatter(resolveLocale(locale), { weekday: 'short', timeZone: 'UTC' });

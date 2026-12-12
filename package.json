@@ -124,7 +124,7 @@
           "type": "boolean",
           "order": 5,
           "default": true,
-          "markdownDescription": "Show the calendar of the current month in the tooltip, with ISO weeks and today in bold. The month follows `#ownClock.timeZone#`."
+          "markdownDescription": "Show the calendar of the current month in the tooltip, with weeks from Monday and today highlighted. The month follows `#ownClock.timeZone#`."
         },
         "ownClock.hourCycle": {
           "type": "string",
