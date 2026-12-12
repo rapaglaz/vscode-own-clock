@@ -51,6 +51,7 @@
       "properties": {
         "ownClock.format": {
           "type": "string",
+          "order": 1,
           "default": "time",
           "examples": [
             "time",
@@ -59,20 +60,22 @@
             "ddd DD.MM. HH:mm",
             "[KW] W, HH:mm:ss"
           ],
-          "markdownDescription": "Format of the clock. Presets: `time` (hours and minutes of the locale), `datetime` (weekday, date and time of the locale), `iso` (`YYYY-MM-DD HH:mm`).\n\nAny other value is a pattern with these tokens: `YYYY` `YY` year, `MMMM` `MMM` month name, `MM` `M` month, `DD` `D` day, `dddd` `ddd` weekday name, `HH` `H` hour (0-23), `hh` `h` hour (1-12), `A` AM/PM, `mm` `m` minute, `ss` `s` second, `WW` `W` ISO week. Text in `[brackets]` stays as it is. With a seconds token the clock updates every second, otherwise every minute."
+          "markdownDescription": "Text of the clock: a preset or a pattern.\n\n**Presets** (follow the locale)\n- `time`: hours and minutes, for example `22:41`\n- `datetime`: weekday, date and time, for example `Sat 12 Dec, 22:41`\n- `iso`: `2026-12-12 22:41`\n\n**Pattern tokens**\n- `YYYY` `YY`: year\n- `MMMM` `MMM`: month name, `MM` `M`: month\n- `dddd` `ddd`: weekday, `DD` `D`: day\n- `HH` `H`: hour 0-23, `hh` `h`: hour 1-12, `A`: AM/PM\n- `mm` `m`: minute, `ss` `s`: second\n- `WW` `W`: ISO week\n- `[text]`: text as it is\n\nExample: `ddd DD.MM. HH:mm` gives `Sat 12.12. 22:41`. With seconds in the pattern the clock updates every second."
         },
         "ownClock.locale": {
           "type": "string",
+          "order": 2,
           "default": "",
           "examples": [
             "en-GB",
             "de-DE",
             "pl-PL"
           ],
-          "markdownDescription": "Locale for names and presets as a BCP 47 tag, for example `de-DE`. Empty or an invalid tag uses the default locale. For 12 or 24 hours independent of the locale, use `#ownClock.hourCycle#`."
+          "markdownDescription": "Language and region for names and presets, for example `de-DE` or `en-GB`.\n\nEmpty: the default locale, usually the display language of VS Code. For 12 or 24 hours with any locale, see `#ownClock.hourCycle#`."
         },
         "ownClock.hourCycle": {
           "type": "string",
+          "order": 3,
           "default": "auto",
           "enum": [
             "auto",
@@ -84,22 +87,11 @@
             "Always 12 hours with AM/PM.",
             "Always 24 hours, midnight is 00:00."
           ],
-          "markdownDescription": "Hours in the presets `time` and `datetime`, independent of the locale. Patterns ignore this setting, because `HH` (24 hours) and `hh` (12 hours) choose the hours explicitly. The preset `iso` always uses 24 hours."
-        },
-        "ownClock.priority": {
-          "type": "integer",
-          "default": -10000,
-          "markdownDescription": "Position of the clock on the right side of the status bar. A lower value moves the clock more to the right, a higher value more to the left."
-        },
-        "ownClock.color": {
-          "type": "string",
-          "default": "",
-          "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
-          "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
-          "markdownDescription": "Text color of the clock: a hex color (`#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`) or a theme color id, for example `statusBar.foreground`. Empty uses the color of the theme."
+          "markdownDescription": "12 or 24 hours in the presets `time` and `datetime`, independent of the locale.\n\nPatterns use `HH` or `hh` instead. `iso` always uses 24 hours."
         },
         "ownClock.fontStyle": {
           "type": "string",
+          "order": 4,
           "default": "normal",
           "enum": [
             "normal",
@@ -113,7 +105,21 @@
             "Italic letters.",
             "Bold italic letters."
           ],
-          "markdownDescription": "Font style of the letters in the clock, for example weekday and month names or AM/PM. The status bar has no font settings, so the letters are replaced with Unicode Mathematical Alphanumeric Symbols. Digits and other characters always use the font of the status bar."
+          "markdownDescription": "Style of the letters: weekday, month and AM/PM.\n\nDigits always use the font of the status bar, because VS Code allows no other font there."
+        },
+        "ownClock.color": {
+          "type": "string",
+          "order": 5,
+          "default": "",
+          "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+          "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+          "markdownDescription": "Text color: a hex color such as `#fff` or `#9cdcfe`, or a theme color id such as `statusBar.foreground`.\n\nEmpty: the color of the theme."
+        },
+        "ownClock.priority": {
+          "type": "integer",
+          "order": 6,
+          "default": -10000,
+          "markdownDescription": "Position in the status bar. A lower value moves the clock to the right, a higher value to the left."
         }
       }
     }
