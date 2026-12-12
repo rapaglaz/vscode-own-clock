@@ -85,7 +85,7 @@ Examples:
 
 ## Insert date and time
 
-**Own Clock: Insert Date and Time** shows a list with a preview of every format. The format of the clock is the first entry, then the entries of `ownClock.insertFormats`. The selected format is inserted at every cursor and replaces selected text. Locale and `ownClock.hourCycle` apply the same way as for the clock.
+**Own Clock: Insert Date and Time** shows a list with a preview of every format. Every entry shows the preview and, below it, the format. The format of the clock is at the top, under **Clock**, then the entries of `ownClock.insertFormats` under **Formats**. The selected format is inserted at every cursor and replaces selected text. Locale and `ownClock.hourCycle` apply the same way as for the clock.
 
 The last entry, **Custom format…**, opens an input for a preset or a pattern, see [Format](#format). The preview below the input changes while you type. The next time, the input starts with the last custom format.
 

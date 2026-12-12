@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { parseColor } from './color';
 import { normalizeConfig, statusBarPriority } from './config';
 import { currentTimeZone, formatDateTime, formatLongDate, isoWeek, showsSeconds } from './format';
-import { insertChoices, parseInsertArgs, parseStoredFormat } from './insert';
+import { insertSections, parseInsertArgs, parseStoredFormat } from './insert';
 import { msUntilNextTick } from './schedule';
 import type { Alignment, ClockConfig } from './types';
 
@@ -154,23 +154,33 @@ async function pickInsertFormat(
   state: vscode.Memento,
 ): Promise<string | undefined> {
   const now = new Date();
+  // The format is in the second line, because previews have different lengths and a format
+  // directly after the preview starts at a different position in every row.
+  const toItem = (format: string): FormatItem => ({
+    label: formatDateTime(now, { ...config, format }),
+    detail: format,
+    format,
+  });
+  const separator = (label: string): FormatItem => ({
+    label,
+    kind: vscode.QuickPickItemKind.Separator,
+  });
+  const sections = insertSections(config.format, config.insertFormats);
   const items: FormatItem[] = [
-    ...insertChoices(config.format, config.insertFormats).map(format => ({
-      label: formatDateTime(now, { ...config, format }),
-      description: format,
-      format,
-    })),
-    { label: '', kind: vscode.QuickPickItemKind.Separator },
+    separator('Clock'),
+    toItem(sections.clock),
+    ...(sections.formats.length > 0 ? [separator('Formats'), ...sections.formats.map(toItem)] : []),
+    separator(''),
     {
       label: '$(edit) Custom format…',
-      description: 'Type a preset or a pattern',
+      detail: 'Type a preset or a pattern',
       custom: true,
     },
   ];
   const picked = await vscode.window.showQuickPick(items, {
     title: 'Insert Date and Time',
     placeHolder: 'Select a format',
-    matchOnDescription: true,
+    matchOnDetail: true,
   });
   return picked?.custom === true ? promptCustomFormat(config, state) : picked?.format;
 }

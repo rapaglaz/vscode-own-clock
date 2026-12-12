@@ -70,7 +70,7 @@ type Part = { kind: 'literal'; text: string } | { kind: 'token'; token: Token };
 const TOKEN_PATTERN =
   /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|H|hh|h|mm|m|ss|s|A|WW|W/g;
 
-const DEFAULT_FORMAT: FormatPreset = 'time';
+export const DEFAULT_FORMAT: FormatPreset = 'time';
 
 export function isPreset(value: string): value is FormatPreset {
   return Object.hasOwn(PRESETS, value);

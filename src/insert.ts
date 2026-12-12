@@ -1,16 +1,26 @@
+import { DEFAULT_FORMAT } from './format';
+
+export type InsertSections = {
+  /** Format of the clock; an empty setting renders as the default preset, so it shows that. */
+  clock: string;
+  /** Configured formats without the format of the clock. */
+  formats: string[];
+};
+
 /**
- * Formats for the QuickPick of the insert command: the format of the clock first, then the
- * configured formats. Empty entries and duplicates are removed, because they give equal items.
+ * Sections for the QuickPick of the insert command. Formats are trimmed, and empty entries and
+ * duplicates are removed, because they would give equal items.
  */
-export function insertChoices(clockFormat: string, formats: readonly string[]): string[] {
-  const choices = new Set<string>();
-  for (const format of [clockFormat, ...formats]) {
+export function insertSections(clockFormat: string, formats: readonly string[]): InsertSections {
+  const clock = clockFormat.trim() || DEFAULT_FORMAT;
+  const others = new Set<string>();
+  for (const format of formats) {
     const trimmed = format.trim();
-    if (trimmed !== '') {
-      choices.add(trimmed);
+    if (trimmed !== '' && trimmed !== clock) {
+      others.add(trimmed);
     }
   }
-  return [...choices];
+  return { clock, formats: [...others] };
 }
 
 /**

@@ -1,25 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { insertChoices, parseInsertArgs, parseStoredFormat } from './insert';
+import { insertSections, parseInsertArgs, parseStoredFormat } from './insert';
 
-describe('insertChoices', () => {
-  it('puts the format of the clock first', () => {
-    expect(insertChoices('HH:mm', ['iso', 'YYYY-MM-DD'])).toEqual(['HH:mm', 'iso', 'YYYY-MM-DD']);
+describe('insertSections', () => {
+  it('separates the format of the clock from the other formats', () => {
+    expect(insertSections('HH:mm', ['iso', 'YYYY-MM-DD'])).toEqual({
+      clock: 'HH:mm',
+      formats: ['iso', 'YYYY-MM-DD'],
+    });
+  });
+
+  it('shows the format of the clock only in its own section', () => {
+    expect(insertSections('iso', ['datetime', 'iso'])).toEqual({
+      clock: 'iso',
+      formats: ['datetime'],
+    });
   });
 
   it('removes duplicates and keeps the first position', () => {
-    expect(insertChoices('iso', ['datetime', 'iso', 'datetime'])).toEqual(['iso', 'datetime']);
+    expect(insertSections('time', ['iso', 'datetime', 'iso']).formats).toEqual(['iso', 'datetime']);
   });
 
   it('trims the formats, so that equal formats with spaces are duplicates', () => {
-    expect(insertChoices(' iso ', ['iso', '  HH:mm'])).toEqual(['iso', 'HH:mm']);
+    expect(insertSections(' iso ', ['iso', '  HH:mm'])).toEqual({
+      clock: 'iso',
+      formats: ['HH:mm'],
+    });
   });
 
   it('removes empty formats', () => {
-    expect(insertChoices('', ['', '   ', 'iso'])).toEqual(['iso']);
+    expect(insertSections('time', ['', '   ', 'iso']).formats).toEqual(['iso']);
   });
 
-  it('returns an empty list when there is no format', () => {
-    expect(insertChoices('', [])).toEqual([]);
+  it('uses the default preset for an empty clock format, the same as the clock', () => {
+    expect(insertSections('  ', ['time', 'iso'])).toEqual({ clock: 'time', formats: ['iso'] });
+  });
+
+  it('returns no other formats for an empty list', () => {
+    expect(insertSections('time', [])).toEqual({ clock: 'time', formats: [] });
   });
 });
 
