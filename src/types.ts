@@ -12,4 +12,6 @@ export type ClockConfig = {
   fontStyle: FontStyle;
   /** BCP 47 locale tag; empty means the default locale of Intl. */
   locale: string;
+  /** Status bar priority; a lower value moves the clock more to the right. */
+  priority: number;
 };

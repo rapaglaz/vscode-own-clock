@@ -18,6 +18,7 @@ Date and time in the VS Code status bar.
 | `ownClock.locale`    | _(empty)_ | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.             |
 | `ownClock.color`     | _(empty)_ | Hex color (`#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme. |
 | `ownClock.fontStyle` | `normal`  | `normal`, `bold`, `sansSerif`, `sansSerifBold` or `monospace`.                                                  |
+| `ownClock.priority`  | `-10000`  | Position on the right side of the status bar. A lower value moves the clock more to the right.                  |
 
 Example `settings.json`:
 
@@ -39,6 +40,8 @@ Presets:
 | `time`     | `10:41 PM`              | Hours and minutes in the style of the locale      |
 | `datetime` | `Sat, Dec 12, 10:41 PM` | Weekday, date and time in the style of the locale |
 | `iso`      | `2026-12-12 22:41`      | Same for all locales                              |
+
+With an empty `ownClock.locale` the presets follow the default locale, which is usually the display language of VS Code. With an English UI this gives a 12 hour clock; set `en-GB` for English names with 24 hours.
 
 Any other value is a pattern. Tokens:
 

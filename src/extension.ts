@@ -1,26 +1,19 @@
 import * as vscode from 'vscode';
 import { parseColor } from './color';
-import { applyFontStyle, isFontStyle } from './font-style';
+import { normalizeConfig } from './config';
+import { applyFontStyle } from './font-style';
 import { currentTimeZone, formatDateTime, formatLongDate, isoWeek, showsSeconds } from './format';
 import { msUntilNextTick } from './schedule';
 import type { ClockConfig } from './types';
 
 const SECTION = 'ownClock';
+const ITEM_ID = 'ownClock.clock';
 const COPY_COMMAND = 'ownClock.copy';
-// A higher priority shows the item more to the left; 100 keeps the clock near the right edge.
-const PRIORITY = 100;
 const COPY_MESSAGE_MS = 2_000;
 
 export function activate(context: vscode.ExtensionContext): void {
-  const item = vscode.window.createStatusBarItem(
-    'ownClock.clock',
-    vscode.StatusBarAlignment.Right,
-    PRIORITY,
-  );
-  item.name = 'Own Clock';
-  item.command = COPY_COMMAND;
-
   let config = readConfig();
+  let item = createItem(config.priority);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const render = (): void => {
@@ -53,13 +46,24 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const applyConfig = (): void => {
     config = readConfig();
+    // The priority of a status bar item is read-only, so a new priority needs a new item.
+    if (item.priority !== config.priority) {
+      item.dispose();
+      item = createItem(config.priority);
+    }
     item.color = toStatusBarColor(config.color);
     restart();
+    item.show();
   };
 
   context.subscriptions.push(
-    item,
-    { dispose: () => clearTimeout(timer) },
+    // A closure, because the item can be replaced after a change of the priority.
+    {
+      dispose: () => {
+        clearTimeout(timer);
+        item.dispose();
+      },
+    },
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(SECTION)) {
         applyConfig();
@@ -79,18 +83,28 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   applyConfig();
-  item.show();
+}
+
+function createItem(priority: number): vscode.StatusBarItem {
+  const item = vscode.window.createStatusBarItem(
+    ITEM_ID,
+    vscode.StatusBarAlignment.Right,
+    priority,
+  );
+  item.name = 'Own Clock';
+  item.command = COPY_COMMAND;
+  return item;
 }
 
 function readConfig(): ClockConfig {
   const section = vscode.workspace.getConfiguration(SECTION);
-  const fontStyle = section.get<string>('fontStyle');
-  return {
-    format: section.get<string>('format', 'time'),
-    color: section.get<string>('color', ''),
-    fontStyle: isFontStyle(fontStyle) ? fontStyle : 'normal',
-    locale: section.get<string>('locale', ''),
-  };
+  return normalizeConfig({
+    format: section.get('format'),
+    color: section.get('color'),
+    fontStyle: section.get('fontStyle'),
+    locale: section.get('locale'),
+    priority: section.get('priority'),
+  });
 }
 
 function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined {
