@@ -1,3 +1,9 @@
+## [0.2.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.1.0...v0.2.0) (2026-12-12)
+
+### Changes
+
+* add month calendar and a new layout of the tooltip ([#9](https://github.com/rapaglaz/vscode-own-clock/issues/9)) ([19b2cfe](https://github.com/rapaglaz/vscode-own-clock/commit/19b2cfe7acc10100d9eedaa11c7a17890d2e730f))
+
 ## [0.1.0](https://github.com/rapaglaz/vscode-own-clock/releases/tag/v0.1.0) (2026-12-12)
 
 ### Changes
