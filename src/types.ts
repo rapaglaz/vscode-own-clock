@@ -19,4 +19,6 @@ export type ClockConfig = {
   alignment: Alignment;
   /** A lower value puts the clock closer to the outer edge, on both sides. */
   priority: number;
+  /** Presets or patterns offered by the insert command, after the format of the clock. */
+  insertFormats: string[];
 };

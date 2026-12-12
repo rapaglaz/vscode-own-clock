@@ -4,6 +4,15 @@ import type { Alignment, ClockConfig } from './types';
 /** Low enough to put the clock at the outer edge, past the items of most other extensions. */
 export const DEFAULT_PRIORITY = -10_000;
 
+// Keep in sync with the default of ownClock.insertFormats in package.json.
+export const DEFAULT_INSERT_FORMATS: readonly string[] = [
+  'iso',
+  'datetime',
+  'YYYY-MM-DD',
+  'YYYY-MM-DD HH:mm:ss',
+  'HH:mm',
+];
+
 export type RawConfig = {
   format?: unknown;
   color?: unknown;
@@ -11,6 +20,7 @@ export type RawConfig = {
   hourCycle?: unknown;
   alignment?: unknown;
   priority?: unknown;
+  insertFormats?: unknown;
 };
 
 export function isAlignment(value: unknown): value is Alignment {
@@ -32,6 +42,7 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
       typeof raw.priority === 'number' && Number.isFinite(raw.priority)
         ? raw.priority
         : DEFAULT_PRIORITY,
+    insertFormats: asStringArray(raw.insertFormats, DEFAULT_INSERT_FORMATS),
   };
 }
 
@@ -47,4 +58,12 @@ export function statusBarPriority(alignment: Alignment, priority: number): numbe
 
 function asString(value: unknown, fallback: string): string {
   return typeof value === 'string' ? value : fallback;
+}
+
+// A single wrong entry drops only this entry, so that the other formats stay usable.
+function asStringArray(value: unknown, fallback: readonly string[]): string[] {
+  if (!Array.isArray(value)) {
+    return [...fallback];
+  }
+  return value.filter((item): item is string => typeof item === 'string');
 }
