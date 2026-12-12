@@ -120,9 +120,31 @@
           ],
           "markdownDescription": "More time zones as IANA names, for example `America/New_York`. The tooltip of the clock shows the weekday, the time and the difference to the clock for each of them.\n\nUnknown names and the time zone of the clock are left out."
         },
+        "ownClock.tooltipCalendar": {
+          "type": "boolean",
+          "order": 5,
+          "default": true,
+          "markdownDescription": "Show the calendar of the current month in the tooltip, with weeks from Monday and today highlighted. The month follows `#ownClock.timeZone#`."
+        },
+        "ownClock.tooltipTodayColor": {
+          "type": "string",
+          "order": 6,
+          "default": "",
+          "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+          "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+          "markdownDescription": "Color of today in the calendar of the tooltip: a hex color such as `#f14c4c`, or a theme color id such as `editorWarning.foreground`.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+        },
+        "ownClock.tooltipHeaderColor": {
+          "type": "string",
+          "order": 7,
+          "default": "",
+          "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+          "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+          "markdownDescription": "Color of the date in the header of the tooltip: a hex color such as `#4fc1ff`, or a theme color id. Use `editorHoverWidget.foreground` for the normal text color.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+        },
         "ownClock.hourCycle": {
           "type": "string",
-          "order": 5,
+          "order": 8,
           "default": "auto",
           "enum": [
             "auto",
@@ -138,7 +160,7 @@
         },
         "ownClock.color": {
           "type": "string",
-          "order": 6,
+          "order": 9,
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -146,7 +168,7 @@
         },
         "ownClock.alignment": {
           "type": "string",
-          "order": 7,
+          "order": 10,
           "default": "right",
           "enum": [
             "left",
@@ -160,13 +182,13 @@
         },
         "ownClock.priority": {
           "type": "integer",
-          "order": 8,
+          "order": 11,
           "default": -10000,
           "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
         },
         "ownClock.clickAction": {
           "type": "string",
-          "order": 9,
+          "order": 12,
           "default": "copy",
           "enum": [
             "copy",
@@ -182,7 +204,7 @@
         },
         "ownClock.insertFormats": {
           "type": "array",
-          "order": 10,
+          "order": 13,
           "items": {
             "type": "string"
           },
@@ -197,7 +219,7 @@
         },
         "ownClock.insertInContextMenu": {
           "type": "boolean",
-          "order": 11,
+          "order": 14,
           "default": false,
           "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
         }

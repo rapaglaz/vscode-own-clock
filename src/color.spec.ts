@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseColor } from './color';
+import { parseColor, toCssColor } from './color';
 
 describe('parseColor', () => {
   it('returns the default for an empty value', () => {
@@ -29,5 +29,21 @@ describe('parseColor', () => {
 
   it('rejects values with whitespace inside', () => {
     expect(parseColor('status bar')).toEqual({ kind: 'default' });
+  });
+});
+
+describe('toCssColor', () => {
+  it('keeps a hex color', () => {
+    expect(toCssColor('#9cdcfe')).toBe('#9cdcfe');
+  });
+
+  it('turns a theme color id into its CSS variable', () => {
+    expect(toCssColor('editorWarning.foreground')).toBe('var(--vscode-editorWarning-foreground)');
+    expect(toCssColor('charts.red')).toBe('var(--vscode-charts-red)');
+  });
+
+  it('returns undefined for an empty or invalid value', () => {
+    expect(toCssColor('')).toBeUndefined();
+    expect(toCssColor('#12')).toBeUndefined();
   });
 });

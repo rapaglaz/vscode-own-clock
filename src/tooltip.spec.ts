@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { normalizeConfig, type RawConfig } from './config';
+import { buildTooltipMarkdown, escapeMarkdown } from './tooltip';
+
+// vitest.config.mts sets TZ=UTC, so local time is UTC here.
+const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
+
+const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string =>
+  buildTooltipMarkdown(date, normalizeConfig({ locale: 'en-US', ...raw }));
+
+describe('buildTooltipMarkdown', () => {
+  it('starts with the long date, the week and the time zone with its offset', () => {
+    const text = tooltip({ timeZone: 'Europe/Berlin' });
+    expect(text).toMatch(
+      /^#### <span style="color:var\(--vscode-charts-red\);">Saturday, December 12, 2026<\/span>\n\n/,
+    );
+    expect(text).toContain('Week 50 · Europe/Berlin \\(UTC\\+1\\)');
+  });
+
+  it('shows the calendar of the month with today in the red of the theme', () => {
+    const text = tooltip();
+    expect(text).toContain('**December 2026**');
+    const pad = (name: string): string => `&nbsp;&nbsp;${name}&nbsp;&nbsp;`;
+    expect(text).toContain(
+      `| ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(pad).join(' | ')} |`,
+    );
+    expect(text).toContain('| :---: | :---: | :---: | :---: | :---: | :---: | :---: |');
+    expect(text).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
+    expect(text).toContain(
+      '| 7 | 8 | 9 | 10 | 11 | <span style="color:var(--vscode-charts-red);"><b>12</b></span> | 13 |',
+    );
+    expect(text).not.toContain('`12`');
+  });
+
+  it('uses the color of the clock for today', () => {
+    expect(tooltip({ color: '#9cdcfe' })).toContain(
+      '<span style="color:#9cdcfe;"><b>12</b></span>',
+    );
+  });
+
+  it('prefers the today color setting, also as a theme color id', () => {
+    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: 'editorWarning.foreground' })).toContain(
+      '<span style="color:var(--vscode-editorWarning-foreground);"><b>12</b></span>',
+    );
+  });
+
+  it('uses the header color setting only for the header', () => {
+    const text = tooltip({ tooltipHeaderColor: 'editorHoverWidget.foreground' });
+    expect(text).toMatch(
+      /^#### <span style="color:var\(--vscode-editorHoverWidget-foreground\);">Saturday/,
+    );
+    expect(text).toContain('<span style="color:var(--vscode-charts-red);"><b>12</b></span>');
+  });
+
+  it('falls back to the clock color, then red, for the header, independent of today', () => {
+    expect(tooltip({ tooltipTodayColor: '#00ff00', tooltipHeaderColor: '#12' })).toMatch(
+      /^#### <span style="color:var\(--vscode-charts-red\);">/,
+    );
+    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: '#00ff00' })).toMatch(
+      /^#### <span style="color:#9cdcfe;">/,
+    );
+  });
+
+  it('falls back to the clock color for an invalid today color', () => {
+    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: '#12' })).toContain('color:#9cdcfe;');
+  });
+
+  it('has no column of week numbers', () => {
+    expect(tooltip()).not.toContain('| Wk |');
+  });
+
+  it('takes today from the time zone of the clock', () => {
+    const text = tooltip({ timeZone: 'Asia/Tokyo' });
+    expect(text).toContain(
+      '| 7 | 8 | 9 | 10 | 11 | 12 | <span style="color:var(--vscode-charts-red);"><b>13</b></span> |',
+    );
+  });
+
+  it('leaves out the calendar when it is turned off', () => {
+    expect(tooltip()).toContain(':---:');
+    expect(tooltip({ tooltipCalendar: false })).not.toContain(':---:');
+  });
+
+  it('shows extra time zones as a table with icons', () => {
+    const text = tooltip({
+      locale: 'en-GB',
+      hourCycle: '24h',
+      extraTimeZones: ['America/New_York', 'Asia/Tokyo'],
+    });
+    expect(text).toContain('| Time zone | Time | Difference |');
+    expect(text).toMatch(/\| \$\(globe\) New York \| Sat 17:41 \| \\-5 h \|/);
+    expect(text).toMatch(/\| \$\(globe\) Tokyo \| Sun 07:41 \| \\\+9 h \|/);
+  });
+
+  it('leaves out the table without extra time zones', () => {
+    expect(tooltip()).not.toContain('Time zone');
+  });
+
+  it('separates the sections with rules which have blank lines around them', () => {
+    const sections = tooltip({ extraTimeZones: ['Asia/Tokyo'] }).split('\n\n---\n\n');
+    expect(sections).toHaveLength(4);
+  });
+
+  it('shows the hint of the click action', () => {
+    expect(tooltip().endsWith('_Click to copy_')).toBe(true);
+    expect(tooltip({ clickAction: 'insert' }).endsWith('_Click to insert_')).toBe(true);
+    expect(tooltip({ clickAction: 'none' })).not.toContain('Click');
+  });
+});
+
+describe('escapeMarkdown', () => {
+  it('escapes characters of Markdown, tables and theme icons', () => {
+    expect(escapeMarkdown('a|b*c_d')).toBe('a\\|b\\*c\\_d');
+    expect(escapeMarkdown('$(globe)')).toBe('\\$\\(globe\\)');
+  });
+
+  it('keeps letters, digits and spaces', () => {
+    expect(escapeMarkdown('grudzień 2026')).toBe('grudzień 2026');
+  });
+});

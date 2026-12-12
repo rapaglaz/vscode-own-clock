@@ -24,6 +24,9 @@ export type RawConfig = {
   insertFormats?: unknown;
   timeZone?: unknown;
   extraTimeZones?: unknown;
+  tooltipCalendar?: unknown;
+  tooltipTodayColor?: unknown;
+  tooltipHeaderColor?: unknown;
 };
 
 export function isAlignment(value: unknown): value is Alignment {
@@ -45,6 +48,9 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     locale: asString(raw.locale, ''),
     timeZone: asString(raw.timeZone, ''),
     extraTimeZones: asStringArray(raw.extraTimeZones, []),
+    tooltipCalendar: asBoolean(raw.tooltipCalendar, true),
+    tooltipTodayColor: asString(raw.tooltipTodayColor, ''),
+    tooltipHeaderColor: asString(raw.tooltipHeaderColor, ''),
     hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
     alignment: isAlignment(raw.alignment) ? raw.alignment : 'right',
     clickAction: isClickAction(raw.clickAction) ? raw.clickAction : 'copy',
@@ -64,6 +70,10 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
 export function statusBarPriority(alignment: Alignment, priority: number): number {
   // `0 - priority` instead of `-priority`, so that 0 stays 0 and never becomes -0.
   return alignment === 'right' ? priority : 0 - priority;
+}
+
+function asBoolean(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
 }
 
 function asString(value: unknown, fallback: string): string {

@@ -1,0 +1,151 @@
+import { monthGrid } from './calendar';
+import { toCssColor } from './color';
+import {
+  effectiveTimeZone,
+  formatLongDate,
+  formatMonthYear,
+  formatOffsetDifference,
+  formatUtcOffset,
+  formatZoneTime,
+  isoWeek,
+  resolveExtraZones,
+  resolveTimeZone,
+  weekdayNames,
+  zonedParts,
+  zoneLabel,
+  zoneOffsetMinutes,
+} from './format';
+import type { ClickAction, ClockConfig } from './types';
+
+const CLICK_HINTS: Record<ClickAction, string | undefined> = {
+  copy: 'Click to copy',
+  insert: 'Click to insert',
+  none: undefined,
+};
+
+// Red of the theme: the default text color of the status bar can be invisible on the hover
+// background, for example white text on a light theme.
+const DEFAULT_HIGHLIGHT_COLOR = 'var(--vscode-charts-red)';
+
+// Space around the weekday names, because hover tables have no cell padding. An HTML entity and
+// not U+00A0, because the table parser trims Unicode whitespace from cells, but not entities.
+// The widest cell sets the column width, so the header alone widens all columns.
+const HEADER_PADDING = '&nbsp;&nbsp;';
+
+// A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
+const SECTION_RULE = '\n\n---\n\n';
+
+/**
+ * Markdown of the tooltip: header, month calendar, table of extra time zones and click hint.
+ * Theme icons like $(globe) need `supportThemeIcons` on the MarkdownString.
+ */
+export function buildTooltipMarkdown(date: Date, config: ClockConfig): string {
+  const sections = [header(date, config)];
+  if (config.tooltipCalendar) {
+    sections.push(calendar(date, config));
+  }
+  const zones = zoneTable(date, config);
+  if (zones !== undefined) {
+    sections.push(zones);
+  }
+  const hint = CLICK_HINTS[config.clickAction];
+  if (hint !== undefined) {
+    sections.push(`_${hint}_`);
+  }
+  return sections.join(SECTION_RULE);
+}
+
+/**
+ * Escapes Markdown characters with a backslash. Names from Intl are not under our control,
+ * `|` would break a table cell and `$(` would start a theme icon.
+ */
+export function escapeMarkdown(text: string): string {
+  return text.replace(/[\\`*_{}[\]()#+\-.!|<>~$]/g, '\\$&');
+}
+
+function header(date: Date, config: ClockConfig): string {
+  const timeZone = resolveTimeZone(config.timeZone);
+  const offset = formatUtcOffset(zoneOffsetMinutes(date, timeZone));
+  const longDate = formatLongDate(date, config.locale, config.timeZone);
+  const details = `Week ${isoWeek(date, timeZone)} · ${effectiveTimeZone(config.timeZone)} (${offset})`;
+  // Hover HTML has no font size: h4 has the size of the text, so a color makes the date stand out.
+  const title = colored(escapeMarkdown(longDate), headerColor(config));
+  return `#### ${title}\n\n${escapeMarkdown(details)}`;
+}
+
+function calendar(date: Date, config: ClockConfig): string {
+  // "Today" and the month come from the time zone of the clock, not from the system.
+  const today = zonedParts(date, resolveTimeZone(config.timeZone));
+  const title = formatMonthYear(today.year, today.month, config.locale);
+  const head = weekdayNames(config.locale).map(
+    name => `${HEADER_PADDING}${escapeMarkdown(name)}${HEADER_PADDING}`,
+  );
+  const color = todayColor(config);
+  const rows = monthGrid(today.year, today.month).map(row =>
+    tableRow(
+      row.map(day => {
+        if (day === undefined) {
+          return '';
+        }
+        // Bold and inline code are not visible in the table cells of the hover, a color is.
+        return day === today.day ? colored(`<b>${day}</b>`, color) : String(day);
+      }),
+    ),
+  );
+  return [
+    `**${escapeMarkdown(title)}**`,
+    '',
+    tableRow(head),
+    // Centered, so that the days stand in the middle under the padded names.
+    tableRow(head.map(() => ':---:')),
+    ...rows,
+  ].join('\n');
+}
+
+/**
+ * VS Code keeps a span style only in the exact form `color:<value>;`, so the format here must
+ * not change, for example by a space after the colon.
+ */
+function colored(text: string, color: string): string {
+  return `<span style="color:${color};">${text}</span>`;
+}
+
+function headerColor(config: ClockConfig): string {
+  return settingColor(config.tooltipHeaderColor, config);
+}
+
+function todayColor(config: ClockConfig): string {
+  return settingColor(config.tooltipTodayColor, config);
+}
+
+/** The color setting, then the color of the clock, then the red of the theme. */
+function settingColor(value: string, config: ClockConfig): string {
+  return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
+}
+
+function zoneTable(date: Date, config: ClockConfig): string | undefined {
+  const clockZone = effectiveTimeZone(config.timeZone);
+  const zones = resolveExtraZones(clockZone, config.extraTimeZones);
+  if (zones.length === 0) {
+    return undefined;
+  }
+  const clockOffset = zoneOffsetMinutes(date, resolveTimeZone(config.timeZone));
+  const rows = zones.map(zone => {
+    const time = formatZoneTime(date, { ...config, timeZone: zone });
+    const difference = formatOffsetDifference(zoneOffsetMinutes(date, zone) - clockOffset);
+    return tableRow([
+      `$(globe) ${escapeMarkdown(zoneLabel(zone))}`,
+      escapeMarkdown(time),
+      escapeMarkdown(difference),
+    ]);
+  });
+  return [
+    tableRow(['Time zone', 'Time', 'Difference']),
+    tableRow(['---', '---', '---:']),
+    ...rows,
+  ].join('\n');
+}
+
+function tableRow(cells: readonly string[]): string {
+  return `| ${cells.join(' | ')} |`;
+}

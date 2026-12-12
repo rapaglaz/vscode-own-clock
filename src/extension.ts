@@ -1,22 +1,10 @@
 import * as vscode from 'vscode';
 import { parseColor } from './color';
 import { normalizeConfig, statusBarPriority } from './config';
-import {
-  effectiveTimeZone,
-  formatAccessibleDateTime,
-  formatDateTime,
-  formatLongDate,
-  formatOffsetDifference,
-  formatZoneTime,
-  isoWeek,
-  resolveExtraZones,
-  resolveTimeZone,
-  showsSeconds,
-  zoneLabel,
-  zoneOffsetMinutes,
-} from './format';
+import { formatAccessibleDateTime, formatDateTime, showsSeconds } from './format';
 import { insertSections, parseInsertArgs, parseStoredFormat } from './insert';
 import { msUntilNextTick } from './schedule';
+import { buildTooltipMarkdown } from './tooltip';
 import type { Alignment, ClickAction, ClockConfig } from './types';
 
 const SECTION = 'ownClock';
@@ -29,11 +17,6 @@ const CLICK_COMMANDS: Record<ClickAction, string | undefined> = {
   none: undefined,
 };
 
-const CLICK_HINTS: Record<ClickAction, string | undefined> = {
-  copy: 'Click to copy',
-  insert: 'Click to insert',
-  none: undefined,
-};
 const COPY_MESSAGE_MS = 2_000;
 const LAST_CUSTOM_FORMAT_KEY = 'ownClock.lastCustomFormat';
 
@@ -142,6 +125,9 @@ function readConfig(): ClockConfig {
     locale: section.get('locale'),
     timeZone: section.get('timeZone'),
     extraTimeZones: section.get('extraTimeZones'),
+    tooltipCalendar: section.get('tooltipCalendar'),
+    tooltipTodayColor: section.get('tooltipTodayColor'),
+    tooltipHeaderColor: section.get('tooltipHeaderColor'),
     hourCycle: section.get('hourCycle'),
     alignment: section.get('alignment'),
     clickAction: section.get('clickAction'),
@@ -257,30 +243,10 @@ function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined
 }
 
 function buildTooltip(date: Date, config: ClockConfig): vscode.MarkdownString {
-  const clockZone = effectiveTimeZone(config.timeZone);
-  // undefined for an empty or invalid setting, so that the system time zone is used.
-  const timeZone = resolveTimeZone(config.timeZone);
-  const tooltip = new vscode.MarkdownString();
-  // appendText escapes Markdown, because names of the locale are not under our control.
-  tooltip.appendMarkdown('**');
-  tooltip.appendText(formatLongDate(date, config.locale, config.timeZone));
-  tooltip.appendMarkdown('**\n\n');
-  tooltip.appendText(`Week ${isoWeek(date, timeZone)} (ISO 8601) · ${clockZone}`);
-  const extraZones = resolveExtraZones(clockZone, config.extraTimeZones);
-  if (extraZones.length > 0) {
-    tooltip.appendMarkdown('\n\n');
-    const clockOffset = zoneOffsetMinutes(date, timeZone);
-    extraZones.forEach((zone, index) => {
-      const time = formatZoneTime(date, { ...config, timeZone: zone });
-      const difference = formatOffsetDifference(zoneOffsetMinutes(date, zone) - clockOffset);
-      // Two spaces before the newline give a line break without a new paragraph.
-      tooltip.appendMarkdown(index > 0 ? '  \n' : '');
-      tooltip.appendText(`${zoneLabel(zone)}: ${time} (${difference})`);
-    });
-  }
-  const hint = CLICK_HINTS[config.clickAction];
-  if (hint !== undefined) {
-    tooltip.appendMarkdown(`\n\n_${hint}_`);
-  }
+  // The second argument enables theme icons like $(globe) in the table of time zones.
+  const tooltip = new vscode.MarkdownString(buildTooltipMarkdown(date, config), true);
+  // Needed for the colored span of today. The Markdown comes from our own code, and names from
+  // Intl are escaped, so no foreign HTML gets in.
+  tooltip.supportHtml = true;
   return tooltip;
 }

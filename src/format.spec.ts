@@ -4,7 +4,9 @@ import {
   formatAccessibleDateTime,
   formatDateTime,
   formatLongDate,
+  formatMonthYear,
   formatOffsetDifference,
+  formatUtcOffset,
   formatZoneTime,
   isHourCycle,
   isPreset,
@@ -13,6 +15,7 @@ import {
   resolveLocale,
   resolveTimeZone,
   showsSeconds,
+  weekdayNames,
   zonedParts,
   zoneLabel,
   zoneOffsetMinutes,
@@ -376,5 +379,31 @@ describe('formatAccessibleDateTime', () => {
         timeZone: 'Asia/Tokyo',
       }),
     ).toBe('Sunday, December 13, 2026 at 07:41');
+  });
+});
+
+describe('weekdayNames', () => {
+  it('returns the short names from Monday to Sunday', () => {
+    expect(weekdayNames('en-US')).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
+    expect(weekdayNames('de-DE')).toEqual(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+  });
+});
+
+describe('formatMonthYear', () => {
+  it('uses the standalone form of the month', () => {
+    expect(formatMonthYear(2026, 12, 'en-US')).toBe('December 2026');
+    expect(formatMonthYear(2026, 12, 'pl-PL')).toBe('grudzień 2026');
+  });
+});
+
+describe('formatUtcOffset', () => {
+  it.each([
+    [0, 'UTC'],
+    [60, 'UTC+1'],
+    [-300, 'UTC-5'],
+    [345, 'UTC+5:45'],
+    [-210, 'UTC-3:30'],
+  ])('formats %i minutes as %s', (minutes, text) => {
+    expect(formatUtcOffset(minutes)).toBe(text);
   });
 });

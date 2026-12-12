@@ -280,7 +280,37 @@ export function isoWeek(date: Date, timeZone?: string): number {
   return isoWeekOf(zonedParts(date, timeZone));
 }
 
-function isoWeekOf(parts: ZonedParts): number {
+/** Short weekday names of the locale from Monday to Sunday, the order of ISO 8601. */
+export function weekdayNames(locale: string): string[] {
+  const formatter = getFormatter(resolveLocale(locale), { weekday: 'short', timeZone: 'UTC' });
+  // 5 January 2026 is a Monday; UTC dates and a UTC formatter never shift the day.
+  return Array.from({ length: 7 }, (_, index) =>
+    formatter.format(new Date(Date.UTC(2026, 0, 5 + index))),
+  );
+}
+
+/** Month and year as a title, for example "December 2026" or "grudzień 2026"; month is 1-12. */
+export function formatMonthYear(year: number, month: number, locale: string): string {
+  // Without a day Intl uses the standalone form of the month, which is correct for a title.
+  return getFormatter(resolveLocale(locale), {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+/** Offset from UTC for the tooltip, for example "UTC", "UTC+1" or "UTC-3:30". */
+export function formatUtcOffset(minutes: number): string {
+  if (minutes === 0) {
+    return 'UTC';
+  }
+  const sign = minutes > 0 ? '+' : '-';
+  const hours = Math.floor(Math.abs(minutes) / 60);
+  const rest = Math.abs(minutes) % 60;
+  return rest === 0 ? `UTC${sign}${hours}` : `UTC${sign}${hours}:${pad(rest)}`;
+}
+
+function isoWeekOf(parts: Pick<ZonedParts, 'year' | 'month' | 'day'>): number {
   // UTC arithmetic on the calendar date avoids errors from daylight saving time.
   const day = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
   const weekday = day.getUTCDay() || 7;
