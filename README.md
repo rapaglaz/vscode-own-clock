@@ -12,13 +12,13 @@ Date and time in the VS Code status bar.
 
 ## Settings
 
-| Setting              | Default   | Description                                                                                                              |
-| -------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `ownClock.format`    | `time`    | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                    |
-| `ownClock.locale`    | _(empty)_ | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                      |
-| `ownClock.color`     | _(empty)_ | Hex color (`#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme.          |
-| `ownClock.fontStyle` | `normal`  | `normal`, `bold`, `italic` or `boldItalic`; changes only letters, see [Font styles and limits](#font-styles-and-limits). |
-| `ownClock.priority`  | `-10000`  | Position on the right side of the status bar. A lower value moves the clock more to the right.                           |
+| Setting              | Default   | Description                                                                                                                      |
+| -------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ownClock.format`    | `time`    | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                            |
+| `ownClock.locale`    | _(empty)_ | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                              |
+| `ownClock.color`     | _(empty)_ | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme. |
+| `ownClock.fontStyle` | `normal`  | `normal`, `bold`, `italic` or `boldItalic`; changes only letters, see [Font styles and limits](#font-styles-and-limits).         |
+| `ownClock.priority`  | `-10000`  | Position on the right side of the status bar. A lower value moves the clock more to the right.                                   |
 
 Example `settings.json`:
 
