@@ -1,7 +1,7 @@
 {
   "name": "own-clock",
   "displayName": "Own Clock",
-  "description": "Date and time in the status bar, with Intl based formats, a custom color and Unicode font styles.",
+  "description": "Date and time in the status bar, with Intl based formats, 12 or 24 hours and a custom color.",
   "keywords": [
     "clock",
     "time",
@@ -89,27 +89,9 @@
           ],
           "markdownDescription": "12 or 24 hours in the presets `time` and `datetime`, independent of the locale.\n\nPatterns use `HH` or `hh` instead. `iso` always uses 24 hours."
         },
-        "ownClock.fontStyle": {
-          "type": "string",
-          "order": 4,
-          "default": "normal",
-          "enum": [
-            "normal",
-            "bold",
-            "italic",
-            "boldItalic"
-          ],
-          "enumDescriptions": [
-            "Font of the status bar, without changes.",
-            "Bold letters.",
-            "Italic letters.",
-            "Bold italic letters."
-          ],
-          "markdownDescription": "Style of the letters: weekday, month and AM/PM.\n\nDigits always use the font of the status bar, because VS Code allows no other font there."
-        },
         "ownClock.color": {
           "type": "string",
-          "order": 5,
+          "order": 4,
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -117,7 +99,7 @@
         },
         "ownClock.alignment": {
           "type": "string",
-          "order": 6,
+          "order": 5,
           "default": "right",
           "enum": [
             "left",
@@ -131,7 +113,7 @@
         },
         "ownClock.priority": {
           "type": "integer",
-          "order": 7,
+          "order": 6,
           "default": -10000,
           "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
         }

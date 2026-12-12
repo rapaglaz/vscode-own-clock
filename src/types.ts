@@ -2,8 +2,6 @@
 
 export type FormatPreset = 'time' | 'datetime' | 'iso';
 
-export type FontStyle = 'normal' | 'bold' | 'italic' | 'boldItalic';
-
 export type HourCycle = 'auto' | '12h' | '24h';
 
 export type Alignment = 'left' | 'right';
@@ -13,7 +11,6 @@ export type ClockConfig = {
   format: string;
   /** Hex color or theme color id; empty means the theme default. */
   color: string;
-  fontStyle: FontStyle;
   /** BCP 47 locale tag; empty means the default locale of Intl. */
   locale: string;
   /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */

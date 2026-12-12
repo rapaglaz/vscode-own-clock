@@ -6,7 +6,8 @@ Date and time in the VS Code status bar.
 
 - Formats based on `Intl.DateTimeFormat`, so names and separators follow your locale.
 - Custom text color: a hex color or a theme color id.
-- Bold and italic names through Unicode characters.
+- 12 or 24 hours, independent of the locale.
+- Left or right side of the status bar.
 - A click on the clock copies the date and time to the clipboard.
 - The tooltip shows the full date and the ISO week number.
 
@@ -18,7 +19,6 @@ Date and time in the VS Code status bar.
 | `ownClock.locale`    | _(empty)_ | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                              |
 | `ownClock.hourCycle` | `auto`    | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                        |
 | `ownClock.color`     | _(empty)_ | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme. |
-| `ownClock.fontStyle` | `normal`  | `normal`, `bold`, `italic` or `boldItalic`; changes only letters, see [Font styles and limits](#font-styles-and-limits).         |
 | `ownClock.alignment` | `right`   | `left` or `right`: side of the status bar.                                                                                       |
 | `ownClock.priority`  | `-10000`  | Position on the side of the status bar. A lower value puts the clock closer to the outer edge, on both sides.                    |
 
@@ -28,8 +28,7 @@ Example `settings.json`:
 {
   "ownClock.format": "ddd DD.MM. HH:mm",
   "ownClock.locale": "de-DE",
-  "ownClock.color": "#9cdcfe",
-  "ownClock.fontStyle": "bold"
+  "ownClock.color": "#9cdcfe"
 }
 ```
 
@@ -80,18 +79,9 @@ Examples:
 | ----------------------------- | --------------- |
 | Own Clock: Copy Date and Time | `ownClock.copy` |
 
-## Font styles and limits
+## Limits
 
-The status bar API of VS Code has no font family, weight or size. Because of this, `ownClock.fontStyle` replaces the letters A-Z and a-z with characters from the Unicode block "Mathematical Alphanumeric Symbols", for example bold letters from U+1D400.
-
-Digits and all other characters stay unchanged, for two reasons:
-
-- Unicode has no italic digits.
-- The font of the status bar does not contain these characters, so the system draws them with a fallback font. Digits from the real font look better and are the same in all styles.
-
-So the style is visible only in names and AM/PM, for example with the format `ddd HH:mm`. With a format of only digits, such as `HH:mm`, the style changes nothing.
-
-Screen readers get the plain text, not the replaced characters.
+The status bar API of VS Code has no font family, weight or size. The clock always uses the font of the status bar.
 
 ## License
 

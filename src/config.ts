@@ -1,4 +1,3 @@
-import { isFontStyle } from './font-style';
 import { isHourCycle } from './format';
 import type { Alignment, ClockConfig } from './types';
 
@@ -8,7 +7,6 @@ export const DEFAULT_PRIORITY = -10_000;
 export type RawConfig = {
   format?: unknown;
   color?: unknown;
-  fontStyle?: unknown;
   locale?: unknown;
   hourCycle?: unknown;
   alignment?: unknown;
@@ -27,7 +25,6 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
   return {
     format: asString(raw.format, 'time'),
     color: asString(raw.color, ''),
-    fontStyle: isFontStyle(raw.fontStyle) ? raw.fontStyle : 'normal',
     locale: asString(raw.locale, ''),
     hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
     alignment: isAlignment(raw.alignment) ? raw.alignment : 'right',

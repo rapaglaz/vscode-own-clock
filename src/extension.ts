@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 import { parseColor } from './color';
 import { normalizeConfig, statusBarPriority } from './config';
-import { applyFontStyle } from './font-style';
 import { currentTimeZone, formatDateTime, formatLongDate, isoWeek, showsSeconds } from './format';
 import { msUntilNextTick } from './schedule';
 import type { Alignment, ClockConfig } from './types';
@@ -18,10 +17,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const render = (): void => {
     const now = new Date();
-    const plain = formatDateTime(now, config);
-    item.text = applyFontStyle(plain, config.fontStyle);
-    // Screen readers cannot read the math characters, so they get the plain text.
-    item.accessibilityInformation = { label: plain };
+    item.text = formatDateTime(now, config);
     item.tooltip = buildTooltip(now, config.locale);
   };
 
@@ -108,7 +104,6 @@ function readConfig(): ClockConfig {
   return normalizeConfig({
     format: section.get('format'),
     color: section.get('color'),
-    fontStyle: section.get('fontStyle'),
     locale: section.get('locale'),
     hourCycle: section.get('hourCycle'),
     alignment: section.get('alignment'),

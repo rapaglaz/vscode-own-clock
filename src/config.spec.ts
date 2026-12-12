@@ -6,7 +6,6 @@ describe('normalizeConfig', () => {
     expect(normalizeConfig({})).toEqual({
       format: 'time',
       color: '',
-      fontStyle: 'normal',
       locale: '',
       hourCycle: 'auto',
       alignment: 'right',
@@ -19,7 +18,6 @@ describe('normalizeConfig', () => {
       normalizeConfig({
         format: 'HH:mm:ss',
         color: '#9cdcfe',
-        fontStyle: 'bold',
         locale: 'de-DE',
         hourCycle: '24h',
         alignment: 'left',
@@ -28,7 +26,6 @@ describe('normalizeConfig', () => {
     ).toEqual({
       format: 'HH:mm:ss',
       color: '#9cdcfe',
-      fontStyle: 'bold',
       locale: 'de-DE',
       hourCycle: '24h',
       alignment: 'left',
@@ -41,7 +38,6 @@ describe('normalizeConfig', () => {
       normalizeConfig({
         format: 42,
         color: null,
-        fontStyle: 'monospace',
         locale: [],
         hourCycle: 'h23',
         alignment: 'center',
