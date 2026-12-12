@@ -19,6 +19,8 @@ export type ClockConfig = {
   timeZone: string;
   /** IANA time zones which the tooltip shows next to the clock. */
   extraTimeZones: string[];
+  /** Shows the calendar of the month in the tooltip. */
+  tooltipCalendar: boolean;
   /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
   hourCycle: HourCycle;
   /** Side of the status bar. */

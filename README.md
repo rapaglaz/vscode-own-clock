@@ -10,7 +10,7 @@ Date and time in the VS Code status bar.
 - Left or right side of the status bar.
 - A click on the clock copies the date and time to the clipboard, or opens the insert list.
 - A command inserts the date and time at every cursor, in a format of your choice.
-- The tooltip shows the full date and the ISO week number.
+- The tooltip shows the full date, the ISO week, a calendar of the month and the extra time zones.
 - Any IANA time zone for the clock, and more time zones in the tooltip.
 
 ## Settings
@@ -21,6 +21,7 @@ Date and time in the VS Code status bar.
 | `ownClock.locale`              | _(empty)_                                                           | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                                    |
 | `ownClock.timeZone`            | _(empty)_                                                           | IANA time zone of the clock, for example `America/New_York`. Empty or an unknown name uses the time zone of the system.                |
 | `ownClock.extraTimeZones`      | `[]`                                                                | More IANA time zones for the tooltip, see [Time zones](#time-zones).                                                                   |
+| `ownClock.tooltipCalendar`     | `true`                                                              | Show the calendar of the month in the tooltip, see [Tooltip](#tooltip).                                                                |
 | `ownClock.hourCycle`           | `auto`                                                              | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                              |
 | `ownClock.color`               | _(empty)_                                                           | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme.       |
 | `ownClock.alignment`           | `right`                                                             | `left` or `right`: side of the status bar.                                                                                             |
@@ -80,11 +81,22 @@ Examples:
 | `[KW] W, HH:mm:ss`    | `KW 50, 22:41:07`         |
 | `D. MMMM, H:mm [Uhr]` | `12. Dezember, 22:41 Uhr` |
 
+## Tooltip
+
+The tooltip of the clock has these sections:
+
+- The full date, the ISO week and the time zone with its offset from UTC.
+- The calendar of the month with ISO week numbers. Weeks start on Monday, and today is in bold. Set `"ownClock.tooltipCalendar": false` to hide it.
+- A table of the extra time zones, see [Time zones](#time-zones).
+- The action of a click, see `ownClock.clickAction`.
+
+Names of months and weekdays follow `ownClock.locale`. The month and today follow `ownClock.timeZone`.
+
 ## Time zones
 
 `ownClock.timeZone` sets the time zone of the clock. It applies to the status bar, the tooltip, the copy command and the insert command. Names are IANA names, for example `Europe/Berlin`, `America/New_York` or `UTC`; the letter case is not important.
 
-`ownClock.extraTimeZones` adds lines to the tooltip with the weekday, the time and the difference to the clock:
+`ownClock.extraTimeZones` adds a table to the tooltip with the weekday, the time and the difference to the clock:
 
 ```json
 {
@@ -92,10 +104,10 @@ Examples:
 }
 ```
 
-```text
-New York: Sat 16:41 (-6 h)
-Tokyo: Sun 06:41 (+8 h)
-```
+| Time zone | Time      | Difference |
+| --------- | --------- | ---------: |
+| New York  | Sat 16:41 |       -6 h |
+| Tokyo     | Sun 06:41 |       +8 h |
 
 The label is the last part of the IANA name. Unknown names and the time zone of the clock are left out. The difference follows daylight saving time of both time zones.
 

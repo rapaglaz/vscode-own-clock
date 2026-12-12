@@ -1,0 +1,113 @@
+import { monthGrid } from './calendar';
+import {
+  effectiveTimeZone,
+  formatLongDate,
+  formatMonthYear,
+  formatOffsetDifference,
+  formatUtcOffset,
+  formatZoneTime,
+  isoWeek,
+  resolveExtraZones,
+  resolveTimeZone,
+  weekdayNames,
+  zonedParts,
+  zoneLabel,
+  zoneOffsetMinutes,
+} from './format';
+import type { ClickAction, ClockConfig } from './types';
+
+const CLICK_HINTS: Record<ClickAction, string | undefined> = {
+  copy: 'Click to copy',
+  insert: 'Click to insert',
+  none: undefined,
+};
+
+// A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
+const SECTION_RULE = '\n\n---\n\n';
+
+/**
+ * Markdown of the tooltip: header, month calendar, table of extra time zones and click hint.
+ * Theme icons like $(globe) need `supportThemeIcons` on the MarkdownString.
+ */
+export function buildTooltipMarkdown(date: Date, config: ClockConfig): string {
+  const sections = [header(date, config)];
+  if (config.tooltipCalendar) {
+    sections.push(calendar(date, config));
+  }
+  const zones = zoneTable(date, config);
+  if (zones !== undefined) {
+    sections.push(zones);
+  }
+  const hint = CLICK_HINTS[config.clickAction];
+  if (hint !== undefined) {
+    sections.push(`_${hint}_`);
+  }
+  return sections.join(SECTION_RULE);
+}
+
+/**
+ * Escapes Markdown characters with a backslash. Names from Intl are not under our control,
+ * `|` would break a table cell and `$(` would start a theme icon.
+ */
+export function escapeMarkdown(text: string): string {
+  return text.replace(/[\\`*_{}[\]()#+\-.!|<>~$]/g, '\\$&');
+}
+
+function header(date: Date, config: ClockConfig): string {
+  const timeZone = resolveTimeZone(config.timeZone);
+  const offset = formatUtcOffset(zoneOffsetMinutes(date, timeZone));
+  const longDate = formatLongDate(date, config.locale, config.timeZone);
+  const details = `Week ${isoWeek(date, timeZone)} · ${effectiveTimeZone(config.timeZone)} (${offset})`;
+  return `**${escapeMarkdown(longDate)}**\n\n${escapeMarkdown(details)}`;
+}
+
+function calendar(date: Date, config: ClockConfig): string {
+  // "Today" and the month come from the time zone of the clock, not from the system.
+  const today = zonedParts(date, resolveTimeZone(config.timeZone));
+  const title = formatMonthYear(today.year, today.month, config.locale);
+  const head = ['Wk', ...weekdayNames(config.locale)].map(escapeMarkdown);
+  const rows = monthGrid(today.year, today.month).map(row => {
+    const days = row.days.map(day => {
+      if (day === undefined) {
+        return '';
+      }
+      return day === today.day ? `**${day}**` : String(day);
+    });
+    return tableRow([String(row.week), ...days]);
+  });
+  return [
+    `**${escapeMarkdown(title)}**`,
+    '',
+    tableRow(head),
+    // Right alignment keeps one-digit and two-digit days in one column.
+    tableRow(head.map(() => '---:')),
+    ...rows,
+  ].join('\n');
+}
+
+function zoneTable(date: Date, config: ClockConfig): string | undefined {
+  const clockZone = effectiveTimeZone(config.timeZone);
+  const zones = resolveExtraZones(clockZone, config.extraTimeZones);
+  if (zones.length === 0) {
+    return undefined;
+  }
+  const clockOffset = zoneOffsetMinutes(date, resolveTimeZone(config.timeZone));
+  const rows = zones.map(zone => {
+    const time = formatZoneTime(date, { ...config, timeZone: zone });
+    const difference = formatOffsetDifference(zoneOffsetMinutes(date, zone) - clockOffset);
+    return tableRow([
+      `$(globe) ${escapeMarkdown(zoneLabel(zone))}`,
+      escapeMarkdown(time),
+      escapeMarkdown(difference),
+    ]);
+  });
+  return [
+    tableRow(['Time zone', 'Time', 'Difference']),
+    tableRow(['---', '---', '---:']),
+    ...rows,
+  ].join('\n');
+}
+
+function tableRow(cells: readonly string[]): string {
+  return `| ${cells.join(' | ')} |`;
+}

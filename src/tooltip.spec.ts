@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { normalizeConfig, type RawConfig } from './config';
+import { buildTooltipMarkdown, escapeMarkdown } from './tooltip';
+
+// vitest.config.mts sets TZ=UTC, so local time is UTC here.
+const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
+
+const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string =>
+  buildTooltipMarkdown(date, normalizeConfig({ locale: 'en-US', ...raw }));
+
+describe('buildTooltipMarkdown', () => {
+  it('starts with the long date, the week and the time zone with its offset', () => {
+    const text = tooltip({ timeZone: 'Europe/Berlin' });
+    expect(text).toMatch(/^\*\*Saturday, December 12, 2026\*\*\n\n/);
+    expect(text).toContain('Week 50 · Europe/Berlin \\(UTC\\+1\\)');
+  });
+
+  it('shows the calendar of the month with today in bold', () => {
+    const text = tooltip();
+    expect(text).toContain('**December 2026**');
+    expect(text).toContain('| Wk | Mon | Tue | Wed | Thu | Fri | Sat | Sun |');
+    expect(text).toContain('| 49 |  | 1 | 2 | 3 | 4 | 5 | 6 |');
+    expect(text).toContain('| 50 | 7 | 8 | 9 | 10 | 11 | **12** | 13 |');
+  });
+
+  it('takes today from the time zone of the clock', () => {
+    const text = tooltip({ timeZone: 'Asia/Tokyo' });
+    expect(text).toContain('| 50 | 7 | 8 | 9 | 10 | 11 | 12 | **13** |');
+  });
+
+  it('leaves out the calendar when it is turned off', () => {
+    expect(tooltip({ tooltipCalendar: false })).not.toContain('| Wk |');
+  });
+
+  it('shows extra time zones as a table with icons', () => {
+    const text = tooltip({
+      locale: 'en-GB',
+      hourCycle: '24h',
+      extraTimeZones: ['America/New_York', 'Asia/Tokyo'],
+    });
+    expect(text).toContain('| Time zone | Time | Difference |');
+    expect(text).toMatch(/\| \$\(globe\) New York \| Sat 17:41 \| \\-5 h \|/);
+    expect(text).toMatch(/\| \$\(globe\) Tokyo \| Sun 07:41 \| \\\+9 h \|/);
+  });
+
+  it('leaves out the table without extra time zones', () => {
+    expect(tooltip()).not.toContain('Time zone');
+  });
+
+  it('separates the sections with rules which have blank lines around them', () => {
+    const sections = tooltip({ extraTimeZones: ['Asia/Tokyo'] }).split('\n\n---\n\n');
+    expect(sections).toHaveLength(4);
+  });
+
+  it('shows the hint of the click action', () => {
+    expect(tooltip().endsWith('_Click to copy_')).toBe(true);
+    expect(tooltip({ clickAction: 'insert' }).endsWith('_Click to insert_')).toBe(true);
+    expect(tooltip({ clickAction: 'none' })).not.toContain('Click');
+  });
+});
+
+describe('escapeMarkdown', () => {
+  it('escapes characters of Markdown, tables and theme icons', () => {
+    expect(escapeMarkdown('a|b*c_d')).toBe('a\\|b\\*c\\_d');
+    expect(escapeMarkdown('$(globe)')).toBe('\\$\\(globe\\)');
+  });
+
+  it('keeps letters, digits and spaces', () => {
+    expect(escapeMarkdown('grudzień 2026')).toBe('grudzień 2026');
+  });
+});
