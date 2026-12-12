@@ -21,6 +21,7 @@
     "url": "https://github.com/rapaglaz/vscode-own-clock"
   },
   "version": "0.0.0",
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.101.0"
   },
