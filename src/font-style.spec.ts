@@ -9,38 +9,41 @@ describe('applyFontStyle', () => {
   });
 
   it.each([
-    ['bold', 0x1d400, 0x1d433, 0x1d41a, 0x1d7ce, 0x1d7d7],
-    ['sansSerif', 0x1d5a0, 0x1d5d3, 0x1d5ba, 0x1d7e2, 0x1d7eb],
-    ['sansSerifBold', 0x1d5d4, 0x1d607, 0x1d5ee, 0x1d7ec, 0x1d7f5],
-    ['monospace', 0x1d670, 0x1d6a3, 0x1d68a, 0x1d7f6, 0x1d7ff],
-  ] as const)('maps the range ends for %s', (style, upperA, lowerZ, lowerA, digit0, digit9) => {
-    expect(codePoints(applyFontStyle('Aza09', style))).toEqual([
-      upperA,
-      lowerZ,
-      lowerA,
-      digit0,
-      digit9,
-    ]);
+    ['bold', 0x1d400, 0x1d419, 0x1d41a, 0x1d433],
+    ['italic', 0x1d434, 0x1d44d, 0x1d44e, 0x1d467],
+    ['boldItalic', 0x1d468, 0x1d481, 0x1d482, 0x1d49b],
+  ] as const)('maps the range ends for %s', (style, upperA, upperZ, lowerA, lowerZ) => {
+    expect(codePoints(applyFontStyle('AZaz', style))).toEqual([upperA, upperZ, lowerA, lowerZ]);
+  });
+
+  it('uses the Letterlike Symbols character for italic h', () => {
+    expect(applyFontStyle('h', 'italic')).toBe('ℎ');
+  });
+
+  it('keeps digits from the UI font in all styles', () => {
+    for (const style of ['bold', 'italic', 'boldItalic'] as const) {
+      expect(applyFontStyle('22:41', style)).toBe('22:41');
+    }
   });
 
   it('keeps unmapped characters', () => {
-    expect(applyFontStyle(': – ą.', 'monospace')).toBe(': – ą.');
+    expect(applyFontStyle(': – ą.', 'bold')).toBe(': – ą.');
   });
 
   it('keeps characters outside the BMP intact', () => {
-    expect(applyFontStyle('🕐1', 'bold')).toBe('🕐' + String.fromCodePoint(0x1d7cf));
+    expect(applyFontStyle('🕐A', 'bold')).toBe('🕐' + String.fromCodePoint(0x1d400));
   });
 });
 
 describe('isFontStyle', () => {
   it('accepts all styles of the setting', () => {
-    for (const style of ['normal', 'bold', 'sansSerif', 'sansSerifBold', 'monospace']) {
+    for (const style of ['normal', 'bold', 'italic', 'boldItalic']) {
       expect(isFontStyle(style)).toBe(true);
     }
   });
 
   it('rejects other values', () => {
-    expect(isFontStyle('italic')).toBe(false);
+    expect(isFontStyle('monospace')).toBe(false);
     expect(isFontStyle(undefined)).toBe(false);
   });
 });

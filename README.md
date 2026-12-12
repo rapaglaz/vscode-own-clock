@@ -6,19 +6,19 @@ Date and time in the VS Code status bar.
 
 - Formats based on `Intl.DateTimeFormat`, so names and separators follow your locale.
 - Custom text color: a hex color or a theme color id.
-- Font styles through Unicode characters (bold, sans-serif, monospace).
+- Bold and italic names through Unicode characters.
 - A click on the clock copies the date and time to the clipboard.
 - The tooltip shows the full date and the ISO week number.
 
 ## Settings
 
-| Setting              | Default   | Description                                                                                                     |
-| -------------------- | --------- | --------------------------------------------------------------------------------------------------------------- |
-| `ownClock.format`    | `time`    | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                           |
-| `ownClock.locale`    | _(empty)_ | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.             |
-| `ownClock.color`     | _(empty)_ | Hex color (`#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme. |
-| `ownClock.fontStyle` | `normal`  | `normal`, `bold`, `sansSerif`, `sansSerifBold` or `monospace`.                                                  |
-| `ownClock.priority`  | `-10000`  | Position on the right side of the status bar. A lower value moves the clock more to the right.                  |
+| Setting              | Default   | Description                                                                                                              |
+| -------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `ownClock.format`    | `time`    | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                    |
+| `ownClock.locale`    | _(empty)_ | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                      |
+| `ownClock.color`     | _(empty)_ | Hex color (`#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme.          |
+| `ownClock.fontStyle` | `normal`  | `normal`, `bold`, `italic` or `boldItalic`; changes only letters, see [Font styles and limits](#font-styles-and-limits). |
+| `ownClock.priority`  | `-10000`  | Position on the right side of the status bar. A lower value moves the clock more to the right.                           |
 
 Example `settings.json`:
 
@@ -27,7 +27,7 @@ Example `settings.json`:
   "ownClock.format": "ddd DD.MM. HH:mm",
   "ownClock.locale": "de-DE",
   "ownClock.color": "#9cdcfe",
-  "ownClock.fontStyle": "monospace"
+  "ownClock.fontStyle": "bold"
 }
 ```
 
@@ -80,11 +80,16 @@ Examples:
 
 ## Font styles and limits
 
-The status bar API of VS Code has no font family, weight or size. Because of this, `ownClock.fontStyle` replaces digits and letters with characters from the Unicode block "Mathematical Alphanumeric Symbols", for example the monospace digits U+1D7F6 to U+1D7FF. Characters without a mapping, such as `:` or `-`, stay unchanged.
+The status bar API of VS Code has no font family, weight or size. Because of this, `ownClock.fontStyle` replaces the letters A-Z and a-z with characters from the Unicode block "Mathematical Alphanumeric Symbols", for example bold letters from U+1D400.
+
+Digits and all other characters stay unchanged, for two reasons:
+
+- Unicode has no italic digits.
+- The font of the status bar does not contain these characters, so the system draws them with a fallback font. Digits from the real font look better and are the same in all styles.
+
+So the style is visible only in names and AM/PM, for example with the format `ddd HH:mm`. With a format of only digits, such as `HH:mm`, the style changes nothing.
 
 Screen readers get the plain text, not the replaced characters.
-
-How the characters look depends on the fonts of your system.
 
 ## License
 

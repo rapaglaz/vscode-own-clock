@@ -86,18 +86,16 @@
           "enum": [
             "normal",
             "bold",
-            "sansSerif",
-            "sansSerifBold",
-            "monospace"
+            "italic",
+            "boldItalic"
           ],
           "enumDescriptions": [
             "Font of the status bar, without changes.",
-            "Bold serif characters.",
-            "Sans-serif characters.",
-            "Bold sans-serif characters.",
-            "Monospace characters, so that the width of the clock does not change."
+            "Bold letters.",
+            "Italic letters.",
+            "Bold italic letters."
           ],
-          "markdownDescription": "Font style of the clock. The status bar has no font settings, so the characters are replaced with Unicode Mathematical Alphanumeric Symbols. Characters without a mapping stay unchanged."
+          "markdownDescription": "Font style of the letters in the clock, for example weekday and month names or AM/PM. The status bar has no font settings, so the letters are replaced with Unicode Mathematical Alphanumeric Symbols. Digits and other characters always use the font of the status bar."
         }
       }
     }

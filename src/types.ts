@@ -2,7 +2,7 @@
 
 export type FormatPreset = 'time' | 'datetime' | 'iso';
 
-export type FontStyle = 'normal' | 'bold' | 'sansSerif' | 'sansSerifBold' | 'monospace';
+export type FontStyle = 'normal' | 'bold' | 'italic' | 'boldItalic';
 
 export type ClockConfig = {
   /** A preset or a custom pattern. */

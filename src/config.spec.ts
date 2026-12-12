@@ -17,14 +17,14 @@ describe('normalizeConfig', () => {
       normalizeConfig({
         format: 'HH:mm:ss',
         color: '#9cdcfe',
-        fontStyle: 'monospace',
+        fontStyle: 'bold',
         locale: 'de-DE',
         priority: 50,
       }),
     ).toEqual({
       format: 'HH:mm:ss',
       color: '#9cdcfe',
-      fontStyle: 'monospace',
+      fontStyle: 'bold',
       locale: 'de-DE',
       priority: 50,
     });
@@ -32,7 +32,13 @@ describe('normalizeConfig', () => {
 
   it('replaces values of a wrong type with the defaults', () => {
     expect(
-      normalizeConfig({ format: 42, color: null, fontStyle: 'italic', locale: [], priority: '1' }),
+      normalizeConfig({
+        format: 42,
+        color: null,
+        fontStyle: 'monospace',
+        locale: [],
+        priority: '1',
+      }),
     ).toEqual(normalizeConfig({}));
   });
 
