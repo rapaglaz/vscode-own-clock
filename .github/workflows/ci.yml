@@ -1,4 +1,6 @@
 # Runs the same checks as `mise run check` for every pull request and every push to main.
+# Branch protection requires only the job "Checks pass", so the jobs before it can change
+# without a change of the repository settings.
 name: CI
 
 on:
@@ -29,9 +31,21 @@ jobs:
       - name: Install dependencies
         run: mise run install
 
+      # mise runs the dependencies of the task in parallel, so one job with one installation is enough.
       - name: Quality check
         run: mise run check
 
       # Shows the content of the package in the log, so that a wrong .vscodeignore is visible in review.
       - name: List package files
         run: pnpm exec vsce ls --no-dependencies
+
+  checks-pass:
+    name: Checks pass
+    if: always()
+    needs: [check]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fail when a check did not succeed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
