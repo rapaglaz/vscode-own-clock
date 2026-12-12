@@ -21,6 +21,8 @@ export type RawConfig = {
   alignment?: unknown;
   priority?: unknown;
   insertFormats?: unknown;
+  timeZone?: unknown;
+  extraTimeZones?: unknown;
 };
 
 export function isAlignment(value: unknown): value is Alignment {
@@ -36,6 +38,8 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     format: asString(raw.format, 'time'),
     color: asString(raw.color, ''),
     locale: asString(raw.locale, ''),
+    timeZone: asString(raw.timeZone, ''),
+    extraTimeZones: asStringArray(raw.extraTimeZones, []),
     hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
     alignment: isAlignment(raw.alignment) ? raw.alignment : 'right',
     priority:

@@ -13,6 +13,8 @@ describe('normalizeConfig', () => {
       format: 'time',
       color: '',
       locale: '',
+      timeZone: '',
+      extraTimeZones: [],
       hourCycle: 'auto',
       alignment: 'right',
       priority: DEFAULT_PRIORITY,
@@ -26,6 +28,8 @@ describe('normalizeConfig', () => {
         format: 'HH:mm:ss',
         color: '#9cdcfe',
         locale: 'de-DE',
+        timeZone: 'Europe/Berlin',
+        extraTimeZones: ['Asia/Tokyo'],
         hourCycle: '24h',
         alignment: 'left',
         priority: 50,
@@ -35,6 +39,8 @@ describe('normalizeConfig', () => {
       format: 'HH:mm:ss',
       color: '#9cdcfe',
       locale: 'de-DE',
+      timeZone: 'Europe/Berlin',
+      extraTimeZones: ['Asia/Tokyo'],
       hourCycle: '24h',
       alignment: 'left',
       priority: 50,
@@ -48,6 +54,8 @@ describe('normalizeConfig', () => {
         format: 42,
         color: null,
         locale: [],
+        timeZone: 1,
+        extraTimeZones: 'Asia/Tokyo',
         hourCycle: 'h23',
         alignment: 'center',
         priority: '1',
@@ -59,6 +67,13 @@ describe('normalizeConfig', () => {
   it('rejects priorities which are not finite', () => {
     expect(normalizeConfig({ priority: Number.NaN }).priority).toBe(DEFAULT_PRIORITY);
     expect(normalizeConfig({ priority: Number.POSITIVE_INFINITY }).priority).toBe(DEFAULT_PRIORITY);
+  });
+
+  it('drops extra time zones which are not strings', () => {
+    expect(normalizeConfig({ extraTimeZones: ['Asia/Tokyo', 7, 'UTC'] }).extraTimeZones).toEqual([
+      'Asia/Tokyo',
+      'UTC',
+    ]);
   });
 
   it('keeps an empty list of insert formats', () => {

@@ -93,9 +93,36 @@
           ],
           "markdownDescription": "Language and region for names and presets, for example `de-DE` or `en-GB`.\n\nEmpty: the default locale, usually the display language of VS Code. For 12 or 24 hours with any locale, see `#ownClock.hourCycle#`."
         },
-        "ownClock.hourCycle": {
+        "ownClock.timeZone": {
           "type": "string",
           "order": 3,
+          "default": "",
+          "examples": [
+            "Europe/Berlin",
+            "America/New_York",
+            "Asia/Tokyo",
+            "UTC"
+          ],
+          "markdownDescription": "Time zone of the clock as an IANA name, for example `Europe/Berlin` or `America/New_York`. Also used for the tooltip, the copy command and the insert command.\n\nEmpty or an unknown name: the time zone of the system."
+        },
+        "ownClock.extraTimeZones": {
+          "type": "array",
+          "order": 4,
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "examples": [
+            [
+              "America/New_York",
+              "Asia/Tokyo"
+            ]
+          ],
+          "markdownDescription": "More time zones as IANA names, for example `America/New_York`. The tooltip of the clock shows the weekday, the time and the difference to the clock for each of them.\n\nUnknown names and the time zone of the clock are left out."
+        },
+        "ownClock.hourCycle": {
+          "type": "string",
+          "order": 5,
           "default": "auto",
           "enum": [
             "auto",
@@ -111,7 +138,7 @@
         },
         "ownClock.color": {
           "type": "string",
-          "order": 4,
+          "order": 6,
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -119,7 +146,7 @@
         },
         "ownClock.alignment": {
           "type": "string",
-          "order": 5,
+          "order": 7,
           "default": "right",
           "enum": [
             "left",
@@ -133,13 +160,13 @@
         },
         "ownClock.priority": {
           "type": "integer",
-          "order": 6,
+          "order": 8,
           "default": -10000,
           "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
         },
         "ownClock.insertFormats": {
           "type": "array",
-          "order": 7,
+          "order": 9,
           "items": {
             "type": "string"
           },
@@ -154,7 +181,7 @@
         },
         "ownClock.insertInContextMenu": {
           "type": "boolean",
-          "order": 8,
+          "order": 10,
           "default": false,
           "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
         }

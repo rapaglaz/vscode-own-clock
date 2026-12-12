@@ -13,6 +13,10 @@ export type ClockConfig = {
   color: string;
   /** BCP 47 locale tag; empty means the default locale of Intl. */
   locale: string;
+  /** IANA time zone of the clock; empty means the time zone of the system. */
+  timeZone: string;
+  /** IANA time zones which the tooltip shows next to the clock. */
+  extraTimeZones: string[];
   /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
   hourCycle: HourCycle;
   /** Side of the status bar. */

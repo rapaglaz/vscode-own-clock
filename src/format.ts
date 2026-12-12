@@ -10,6 +10,20 @@ export type FormatOptions = {
    * Patterns ignore it, because `HH` and `hh` choose the hours explicitly.
    */
   hourCycle?: HourCycle;
+  /** IANA time zone; empty, missing or invalid means the time zone of the system. */
+  timeZone?: string;
+};
+
+/** Calendar date and wall clock time of an instant in one time zone. */
+export type ZonedParts = {
+  year: number;
+  /** 1-12. */
+  month: number;
+  day: number;
+  /** 0-23. */
+  hour: number;
+  minute: number;
+  second: number;
 };
 
 const HOUR_CYCLES: Record<HourCycle, Intl.DateTimeFormatOptions['hourCycle']> = {
@@ -90,15 +104,49 @@ export function resolveLocale(value: string): string | undefined {
   }
 }
 
+/**
+ * Returns the canonical IANA name, or undefined for an empty or invalid value.
+ * Intl accepts any letter case, for example "europe/berlin" gives "Europe/Berlin".
+ */
+export function resolveTimeZone(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (trimmed === '') {
+    return undefined;
+  }
+  try {
+    return getFormatter('en-US', { timeZone: trimmed }).resolvedOptions().timeZone;
+  } catch {
+    // Intl throws a RangeError for an unknown time zone; the clock must still render.
+    return undefined;
+  }
+}
+
 export function formatDateTime(date: Date, options: FormatOptions): string {
   const locale = resolveLocale(options.locale);
+  const timeZone = resolveTimeZone(options.timeZone ?? '');
   const preset = toPreset(options.format);
   if (preset.kind === 'pattern') {
-    return formatPattern(date, preset.pattern, locale);
+    return formatPattern(date, preset.pattern, locale, timeZone);
   }
-  const hourCycle = HOUR_CYCLES[options.hourCycle ?? 'auto'];
-  const intlOptions = hourCycle === undefined ? preset.options : { ...preset.options, hourCycle };
-  return getFormatter(locale, intlOptions).format(date);
+  return getFormatter(
+    locale,
+    withZone(withHourCycle(preset.options, options.hourCycle), timeZone),
+  ).format(date);
+}
+
+/**
+ * Short weekday and time for another time zone in the tooltip, for example "Sun 06:41".
+ * The weekday shows when the other time zone is already on the next or previous day.
+ */
+export function formatZoneTime(date: Date, options: Omit<FormatOptions, 'format'>): string {
+  const intlOptions = withHourCycle(
+    { weekday: 'short', hour: '2-digit', minute: '2-digit' },
+    options.hourCycle,
+  );
+  return getFormatter(
+    resolveLocale(options.locale),
+    withZone(intlOptions, resolveTimeZone(options.timeZone ?? '')),
+  ).format(date);
 }
 
 /** True when the format renders seconds, so that the timer must tick every second. */
@@ -113,27 +161,132 @@ export function showsSeconds(format: string): boolean {
 }
 
 /** Full date for the tooltip, for example "Saturday, December 12, 2026". */
-export function formatLongDate(date: Date, locale: string): string {
-  return getFormatter(resolveLocale(locale), { dateStyle: 'full' }).format(date);
+export function formatLongDate(date: Date, locale: string, timeZone = ''): string {
+  return getFormatter(
+    resolveLocale(locale),
+    withZone({ dateStyle: 'full' }, resolveTimeZone(timeZone)),
+  ).format(date);
 }
 
-/** IANA name of the time zone that Intl uses, for example "Europe/Berlin". */
-export function currentTimeZone(): string {
-  return new Intl.DateTimeFormat().resolvedOptions().timeZone;
+/** IANA name of the configured time zone, or of the system when the setting is empty or invalid. */
+export function effectiveTimeZone(timeZone = ''): string {
+  return resolveTimeZone(timeZone) ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 /**
- * ISO 8601 week number of the local date: weeks start on Monday, and week 1 is the week
- * with the first Thursday of the year.
+ * Date and time of an instant in a time zone. The Date getters know only the time zone of the
+ * system, so the numbers come from Intl. The locale en-US with h23 gives ASCII digits and 0-23.
  */
-export function isoWeek(date: Date): number {
-  // UTC arithmetic on the local calendar date avoids errors from daylight saving time.
-  const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+export function zonedParts(date: Date, timeZone: string | undefined): ZonedParts {
+  const parts = getFormatter(
+    'en-US',
+    withZone(
+      {
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hourCycle: 'h23',
+      },
+      timeZone,
+    ),
+  ).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPartTypes): number =>
+    Number(parts.find(part => part.type === type)?.value ?? 0);
+  return {
+    year: value('year'),
+    month: value('month'),
+    day: value('day'),
+    hour: value('hour'),
+    minute: value('minute'),
+    second: value('second'),
+  };
+}
+
+/** Offset of a time zone from UTC in minutes at an instant, for example 60 for Berlin in winter. */
+export function zoneOffsetMinutes(date: Date, timeZone: string | undefined): number {
+  const parts = zonedParts(date, timeZone);
+  const wallClock = Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+    parts.second,
+  );
+  // The parts have no milliseconds, so the instant is cut to full seconds as well.
+  const instant = Math.floor(date.getTime() / 1_000) * 1_000;
+  return Math.round((wallClock - instant) / 60_000);
+}
+
+/** Difference of two offsets for the tooltip, for example "+8 h", "-5 h 30 min" or "±0 h". */
+export function formatOffsetDifference(minutes: number): string {
+  if (minutes === 0) {
+    return '±0 h';
+  }
+  const sign = minutes > 0 ? '+' : '-';
+  const hours = Math.floor(Math.abs(minutes) / 60);
+  const rest = Math.abs(minutes) % 60;
+  return rest === 0 ? `${sign}${hours} h` : `${sign}${hours} h ${rest} min`;
+}
+
+/**
+ * Time zones for the tooltip: canonical names, without invalid entries, duplicates and the
+ * time zone of the clock, because a second line with the same time gives no information.
+ */
+export function resolveExtraZones(clockZone: string, zones: readonly string[]): string[] {
+  const result = new Set<string>();
+  for (const zone of zones) {
+    const resolved = resolveTimeZone(zone);
+    if (resolved !== undefined && resolved !== clockZone) {
+      result.add(resolved);
+    }
+  }
+  return [...result];
+}
+
+/**
+ * Label of a time zone for the tooltip: the last part of the IANA name without underscores,
+ * for example "America/Argentina/Buenos_Aires" gives "Buenos Aires".
+ */
+export function zoneLabel(timeZone: string): string {
+  return (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ');
+}
+
+/**
+ * ISO 8601 week number of the date in the time zone (default: the system): weeks start on
+ * Monday, and week 1 is the week with the first Thursday of the year.
+ */
+export function isoWeek(date: Date, timeZone?: string): number {
+  return isoWeekOf(zonedParts(date, timeZone));
+}
+
+function isoWeekOf(parts: ZonedParts): number {
+  // UTC arithmetic on the calendar date avoids errors from daylight saving time.
+  const day = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
   const weekday = day.getUTCDay() || 7;
   // The Thursday of the same week decides the year that the week belongs to.
   day.setUTCDate(day.getUTCDate() + 4 - weekday);
   const yearStart = Date.UTC(day.getUTCFullYear(), 0, 1);
   return Math.ceil(((day.getTime() - yearStart) / 86_400_000 + 1) / 7);
+}
+
+function withHourCycle(
+  options: Intl.DateTimeFormatOptions,
+  hourCycle: HourCycle | undefined,
+): Intl.DateTimeFormatOptions {
+  const value = HOUR_CYCLES[hourCycle ?? 'auto'];
+  return value === undefined ? options : { ...options, hourCycle: value };
+}
+
+// Without a time zone the option stays out, so that the cache key is the same as before.
+function withZone(
+  options: Intl.DateTimeFormatOptions,
+  timeZone: string | undefined,
+): Intl.DateTimeFormatOptions {
+  return timeZone === undefined ? options : { ...options, timeZone };
 }
 
 function toPreset(format: string): Preset {
@@ -162,49 +315,59 @@ function tokenize(pattern: string): Part[] {
   return parts;
 }
 
-function formatPattern(date: Date, pattern: string, locale: string | undefined): string {
+function formatPattern(
+  date: Date,
+  pattern: string,
+  locale: string | undefined,
+  timeZone: string | undefined,
+): string {
   const parts = tokenize(pattern);
+  const zoned = zonedParts(date, timeZone);
+  const names: NameContext = { date, locale, timeZone };
   // Languages like Polish use another month form next to a day ("12 grudnia", "grudzień 2026").
   const monthWithDay = parts.some(
     part => part.kind === 'token' && (part.token === 'D' || part.token === 'DD'),
   );
   return parts
     .map(part =>
-      part.kind === 'literal' ? part.text : tokenValue(part.token, date, locale, monthWithDay),
+      part.kind === 'literal' ? part.text : tokenValue(part.token, zoned, names, monthWithDay),
     )
     .join('');
 }
 
-// Numbers come from the Date getters, so that they are always ASCII digits with a fixed padding.
-// Intl is used only for names, which depend on the locale.
+/** What a name token needs: the instant, the locale for the language and the time zone. */
+type NameContext = { date: Date; locale: string | undefined; timeZone: string | undefined };
+
+// Numbers come from the zoned parts, so that they are always ASCII digits with a fixed padding.
+// Intl formats names with the same time zone, so that a name and a number never disagree.
 function tokenValue(
   token: Token,
-  date: Date,
-  locale: string | undefined,
+  zoned: ZonedParts,
+  names: NameContext,
   monthWithDay: boolean,
 ): string {
-  const hours = date.getHours();
+  const hours = zoned.hour;
   switch (token) {
     case 'YYYY':
-      return String(date.getFullYear()).padStart(4, '0');
+      return String(zoned.year).padStart(4, '0');
     case 'YY':
-      return pad(date.getFullYear() % 100);
+      return pad(zoned.year % 100);
     case 'MMMM':
-      return monthName(date, locale, 'long', monthWithDay);
+      return monthName(names, 'long', monthWithDay);
     case 'MMM':
-      return monthName(date, locale, 'short', monthWithDay);
+      return monthName(names, 'short', monthWithDay);
     case 'MM':
-      return pad(date.getMonth() + 1);
+      return pad(zoned.month);
     case 'M':
-      return String(date.getMonth() + 1);
+      return String(zoned.month);
     case 'DD':
-      return pad(date.getDate());
+      return pad(zoned.day);
     case 'D':
-      return String(date.getDate());
+      return String(zoned.day);
     case 'dddd':
-      return namePart(date, locale, { weekday: 'long' }, 'weekday');
+      return namePart(names, { weekday: 'long' }, 'weekday');
     case 'ddd':
-      return namePart(date, locale, { weekday: 'short' }, 'weekday');
+      return namePart(names, { weekday: 'short' }, 'weekday');
     case 'HH':
       return pad(hours);
     case 'H':
@@ -214,42 +377,36 @@ function tokenValue(
     case 'h':
       return String(hours % 12 || 12);
     case 'mm':
-      return pad(date.getMinutes());
+      return pad(zoned.minute);
     case 'm':
-      return String(date.getMinutes());
+      return String(zoned.minute);
     case 'ss':
-      return pad(date.getSeconds());
+      return pad(zoned.second);
     case 's':
-      return String(date.getSeconds());
+      return String(zoned.second);
     case 'A':
-      return namePart(date, locale, { hour: 'numeric', hourCycle: 'h12' }, 'dayPeriod');
+      return namePart(names, { hour: 'numeric', hourCycle: 'h12' }, 'dayPeriod');
     case 'WW':
-      return pad(isoWeek(date));
+      return pad(isoWeekOf(zoned));
     case 'W':
-      return String(isoWeek(date));
+      return String(isoWeekOf(zoned));
   }
 }
 
-function monthName(
-  date: Date,
-  locale: string | undefined,
-  width: 'long' | 'short',
-  withDay: boolean,
-): string {
+function monthName(names: NameContext, width: 'long' | 'short', withDay: boolean): string {
   const options: Intl.DateTimeFormatOptions = withDay
     ? { day: 'numeric', month: width }
     : { month: width };
-  return namePart(date, locale, options, 'month');
+  return namePart(names, options, 'month');
 }
 
 function namePart(
-  date: Date,
-  locale: string | undefined,
+  names: NameContext,
   options: Intl.DateTimeFormatOptions,
   type: Intl.DateTimeFormatPartTypes,
 ): string {
-  const part = getFormatter(locale, options)
-    .formatToParts(date)
+  const part = getFormatter(names.locale, withZone(options, names.timeZone))
+    .formatToParts(names.date)
     .find(item => item.type === type);
   return part?.value ?? '';
 }
