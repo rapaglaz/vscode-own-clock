@@ -25,7 +25,7 @@ const CLICK_HINTS: Record<ClickAction, string | undefined> = {
 
 // Red of the theme: the default text color of the status bar can be invisible on the hover
 // background, for example white text on a light theme.
-const DEFAULT_TODAY_COLOR = 'var(--vscode-charts-red)';
+const DEFAULT_HIGHLIGHT_COLOR = 'var(--vscode-charts-red)';
 
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
@@ -95,7 +95,6 @@ function calendar(date: Date, config: ClockConfig): string {
   ].join('\n');
 }
 
-/** Today color setting, then the color of the clock, then the red of the theme. */
 /**
  * VS Code keeps a span style only in the exact form `color:<value>;`, so the format here must
  * not change, for example by a space after the colon.
@@ -104,13 +103,17 @@ function colored(text: string, color: string): string {
   return `<span style="color:${color};">${text}</span>`;
 }
 
-/** Header color setting, then the color of today, so that both match by default. */
 function headerColor(config: ClockConfig): string {
-  return toCssColor(config.tooltipHeaderColor) ?? todayColor(config);
+  return settingColor(config.tooltipHeaderColor, config);
 }
 
 function todayColor(config: ClockConfig): string {
-  return toCssColor(config.tooltipTodayColor) ?? toCssColor(config.color) ?? DEFAULT_TODAY_COLOR;
+  return settingColor(config.tooltipTodayColor, config);
+}
+
+/** The color setting, then the color of the clock, then the red of the theme. */
+function settingColor(value: string, config: ClockConfig): string {
+  return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
 }
 
 function zoneTable(date: Date, config: ClockConfig): string | undefined {

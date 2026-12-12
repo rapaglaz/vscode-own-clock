@@ -40,12 +40,6 @@ describe('buildTooltipMarkdown', () => {
     );
   });
 
-  it('colors the date of the header like today', () => {
-    expect(tooltip({ tooltipTodayColor: '#00ff00' })).toMatch(
-      /^#### <span style="color:#00ff00;">Saturday, December 12, 2026<\/span>/,
-    );
-  });
-
   it('uses the header color setting only for the header', () => {
     const text = tooltip({ tooltipHeaderColor: 'editorHoverWidget.foreground' });
     expect(text).toMatch(
@@ -54,9 +48,12 @@ describe('buildTooltipMarkdown', () => {
     expect(text).toContain('<span style="color:var(--vscode-charts-red);"><b>12</b></span>');
   });
 
-  it('follows the today color with an empty or invalid header color', () => {
+  it('falls back to the clock color, then red, for the header, independent of today', () => {
     expect(tooltip({ tooltipTodayColor: '#00ff00', tooltipHeaderColor: '#12' })).toMatch(
-      /^#### <span style="color:#00ff00;">/,
+      /^#### <span style="color:var\(--vscode-charts-red\);">/,
+    );
+    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: '#00ff00' })).toMatch(
+      /^#### <span style="color:#9cdcfe;">/,
     );
   });
 
