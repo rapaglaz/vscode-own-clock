@@ -20,7 +20,11 @@ describe('buildTooltipMarkdown', () => {
   it('shows the calendar of the month with today in the red of the theme', () => {
     const text = tooltip();
     expect(text).toContain('**December 2026**');
-    expect(text).toContain('| Mon | Tue | Wed | Thu | Fri | Sat | Sun |');
+    const pad = (name: string): string => `&nbsp;&nbsp;${name}&nbsp;&nbsp;`;
+    expect(text).toContain(
+      `| ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(pad).join(' | ')} |`,
+    );
+    expect(text).toContain('| :---: | :---: | :---: | :---: | :---: | :---: | :---: |');
     expect(text).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
     expect(text).toContain(
       '| 7 | 8 | 9 | 10 | 11 | <span style="color:var(--vscode-charts-red);"><b>12</b></span> | 13 |',
@@ -73,7 +77,8 @@ describe('buildTooltipMarkdown', () => {
   });
 
   it('leaves out the calendar when it is turned off', () => {
-    expect(tooltip({ tooltipCalendar: false })).not.toContain('| Mon |');
+    expect(tooltip()).toContain(':---:');
+    expect(tooltip({ tooltipCalendar: false })).not.toContain(':---:');
   });
 
   it('shows extra time zones as a table with icons', () => {

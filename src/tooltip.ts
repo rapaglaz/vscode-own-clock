@@ -27,6 +27,11 @@ const CLICK_HINTS: Record<ClickAction, string | undefined> = {
 // background, for example white text on a light theme.
 const DEFAULT_HIGHLIGHT_COLOR = 'var(--vscode-charts-red)';
 
+// Space around the weekday names, because hover tables have no cell padding. An HTML entity and
+// not U+00A0, because the table parser trims Unicode whitespace from cells, but not entities.
+// The widest cell sets the column width, so the header alone widens all columns.
+const HEADER_PADDING = '&nbsp;&nbsp;';
+
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
 
@@ -72,7 +77,9 @@ function calendar(date: Date, config: ClockConfig): string {
   // "Today" and the month come from the time zone of the clock, not from the system.
   const today = zonedParts(date, resolveTimeZone(config.timeZone));
   const title = formatMonthYear(today.year, today.month, config.locale);
-  const head = weekdayNames(config.locale).map(escapeMarkdown);
+  const head = weekdayNames(config.locale).map(
+    name => `${HEADER_PADDING}${escapeMarkdown(name)}${HEADER_PADDING}`,
+  );
   const color = todayColor(config);
   const rows = monthGrid(today.year, today.month).map(row =>
     tableRow(
@@ -89,8 +96,8 @@ function calendar(date: Date, config: ClockConfig): string {
     `**${escapeMarkdown(title)}**`,
     '',
     tableRow(head),
-    // Right alignment keeps one-digit and two-digit days in one column.
-    tableRow(head.map(() => '---:')),
+    // Centered, so that the days stand in the middle under the padded names.
+    tableRow(head.map(() => ':---:')),
     ...rows,
   ].join('\n');
 }
