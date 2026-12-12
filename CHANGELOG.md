@@ -1,0 +1,11 @@
+## [0.1.0](https://github.com/rapaglaz/vscode-own-clock/releases/tag/v0.1.0) (2026-12-12)
+
+### Changes
+
+* add click action setting and a label for screen readers ([#6](https://github.com/rapaglaz/vscode-own-clock/issues/6)) ([c69a1f4](https://github.com/rapaglaz/vscode-own-clock/commit/c69a1f48d32139e801637b90c7b89ddde8d0a08f))
+* add command to insert date and time at the cursor ([#4](https://github.com/rapaglaz/vscode-own-clock/issues/4)) ([472c4ee](https://github.com/rapaglaz/vscode-own-clock/commit/472c4eec9a47fd2462e8dc7f166dcac8d4e013c4))
+* add time zone of the clock and more time zones in the tooltip ([#5](https://github.com/rapaglaz/vscode-own-clock/issues/5)) ([c3e1d83](https://github.com/rapaglaz/vscode-own-clock/commit/c3e1d832dc00646c907f57fe7ce20cb3634fc52d))
+* apply alignment and priority without a window reload ([#3](https://github.com/rapaglaz/vscode-own-clock/issues/3)) ([a092a83](https://github.com/rapaglaz/vscode-own-clock/commit/a092a834c1a2ab52dfc30b1d89a03a8b4061f7a4))
+* set the initial version for the first release with git-cliff ([#7](https://github.com/rapaglaz/vscode-own-clock/issues/7)) ([5aa8ce2](https://github.com/rapaglaz/vscode-own-clock/commit/5aa8ce2b92ddfac0939960d80885a6dc524c97ac))
+* show date and time in the status bar ([#1](https://github.com/rapaglaz/vscode-own-clock/issues/1)) ([cbbe7c4](https://github.com/rapaglaz/vscode-own-clock/commit/cbbe7c43fecd4a71340209c44ac3270985dbd456))
+
