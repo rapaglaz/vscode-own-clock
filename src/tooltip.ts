@@ -63,7 +63,8 @@ function header(date: Date, config: ClockConfig): string {
   const offset = formatUtcOffset(zoneOffsetMinutes(date, timeZone));
   const longDate = formatLongDate(date, config.locale, config.timeZone);
   const details = `Week ${isoWeek(date, timeZone)} · ${effectiveTimeZone(config.timeZone)} (${offset})`;
-  return `**${escapeMarkdown(longDate)}**\n\n${escapeMarkdown(details)}`;
+  // A heading, because hover HTML has no font size; h3 is 1.17em of the hover font, about +2px.
+  return `### ${escapeMarkdown(longDate)}\n\n${escapeMarkdown(details)}`;
 }
 
 function calendar(date: Date, config: ClockConfig): string {

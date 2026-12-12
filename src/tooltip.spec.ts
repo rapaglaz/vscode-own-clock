@@ -11,7 +11,7 @@ const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string =>
 describe('buildTooltipMarkdown', () => {
   it('starts with the long date, the week and the time zone with its offset', () => {
     const text = tooltip({ timeZone: 'Europe/Berlin' });
-    expect(text).toMatch(/^\*\*Saturday, December 12, 2026\*\*\n\n/);
+    expect(text).toMatch(/^### Saturday, December 12, 2026\n\n/);
     expect(text).toContain('Week 50 · Europe/Berlin \\(UTC\\+1\\)');
   });
 
