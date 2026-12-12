@@ -10,4 +10,6 @@ export type ClockConfig = {
   /** Hex color or theme color id; empty means the theme default. */
   color: string;
   fontStyle: FontStyle;
+  /** BCP 47 locale tag; empty means the default locale of Intl. */
+  locale: string;
 };

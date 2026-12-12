@@ -54,9 +54,21 @@
           "examples": [
             "time",
             "datetime",
-            "iso"
+            "iso",
+            "ddd DD.MM. HH:mm",
+            "[KW] W, HH:mm:ss"
           ],
-          "markdownDescription": "Format of the clock. Presets: `time`, `datetime`, `iso`. Any other value is a custom pattern."
+          "markdownDescription": "Format of the clock. Presets: `time` (hours and minutes of the locale), `datetime` (weekday, date and time of the locale), `iso` (`YYYY-MM-DD HH:mm`).\n\nAny other value is a pattern with these tokens: `YYYY` `YY` year, `MMMM` `MMM` month name, `MM` `M` month, `DD` `D` day, `dddd` `ddd` weekday name, `HH` `H` hour (0-23), `hh` `h` hour (1-12), `A` AM/PM, `mm` `m` minute, `ss` `s` second, `WW` `W` ISO week. Text in `[brackets]` stays as it is. With a seconds token the clock updates every second, otherwise every minute."
+        },
+        "ownClock.locale": {
+          "type": "string",
+          "default": "",
+          "examples": [
+            "en-GB",
+            "de-DE",
+            "pl-PL"
+          ],
+          "markdownDescription": "Locale for names and presets as a BCP 47 tag, for example `de-DE`. Empty or an invalid tag uses the default locale."
         },
         "ownClock.color": {
           "type": "string",

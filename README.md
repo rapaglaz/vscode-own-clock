@@ -14,7 +14,8 @@ Date and time in the VS Code status bar.
 
 | Setting              | Default   | Description                                                                                                     |
 | -------------------- | --------- | --------------------------------------------------------------------------------------------------------------- |
-| `ownClock.format`    | `time`    | `time`, `datetime`, `iso` or a custom pattern.                                                                  |
+| `ownClock.format`    | `time`    | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                           |
+| `ownClock.locale`    | _(empty)_ | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.             |
 | `ownClock.color`     | _(empty)_ | Hex color (`#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme. |
 | `ownClock.fontStyle` | `normal`  | `normal`, `bold`, `sansSerif`, `sansSerifBold` or `monospace`.                                                  |
 
@@ -22,11 +23,51 @@ Example `settings.json`:
 
 ```json
 {
-  "ownClock.format": "datetime",
+  "ownClock.format": "ddd DD.MM. HH:mm",
+  "ownClock.locale": "de-DE",
   "ownClock.color": "#9cdcfe",
   "ownClock.fontStyle": "monospace"
 }
 ```
+
+## Format
+
+Presets:
+
+| Preset     | Example (`en-US`)       | Description                                       |
+| ---------- | ----------------------- | ------------------------------------------------- |
+| `time`     | `10:41 PM`              | Hours and minutes in the style of the locale      |
+| `datetime` | `Sat, Dec 12, 10:41 PM` | Weekday, date and time in the style of the locale |
+| `iso`      | `2026-12-12 22:41`      | Same for all locales                              |
+
+Any other value is a pattern. Tokens:
+
+| Token          | Output           | Example (`en-US`)  |
+| -------------- | ---------------- | ------------------ |
+| `YYYY` / `YY`  | Year             | `2026` / `26`      |
+| `MMMM` / `MMM` | Month name       | `December` / `Dec` |
+| `MM` / `M`     | Month            | `01` / `1`         |
+| `DD` / `D`     | Day of the month | `03` / `3`         |
+| `dddd` / `ddd` | Weekday name     | `Saturday` / `Sat` |
+| `HH` / `H`     | Hour, 0-23       | `05` / `5`         |
+| `hh` / `h`     | Hour, 1-12       | `10` / `10`        |
+| `A`            | Day period       | `PM`               |
+| `mm` / `m`     | Minute           | `04` / `4`         |
+| `ss` / `s`     | Second           | `09` / `9`         |
+| `WW` / `W`     | ISO 8601 week    | `05` / `5`         |
+
+- Names come from `Intl.DateTimeFormat` and follow `ownClock.locale`. Numbers are always ASCII digits.
+- Text in `[brackets]` stays as it is. Use brackets for letters which are also tokens, for example `[Uhr]`.
+- When the pattern has a day token, month names use the form for a date. For example in Polish `D MMMM` gives `12 grudnia`, but `MMMM YYYY` gives `grudzień 2026`.
+- With `ss` or `s` the clock updates every second, otherwise at every full minute.
+
+Examples:
+
+| Pattern               | Output (`de-DE`)          |
+| --------------------- | ------------------------- |
+| `ddd DD.MM. HH:mm`    | `Sa 12.12. 22:41`         |
+| `[KW] W, HH:mm:ss`    | `KW 50, 22:41:07`         |
+| `D. MMMM, H:mm [Uhr]` | `12. Dezember, 22:41 Uhr` |
 
 ## Commands
 
