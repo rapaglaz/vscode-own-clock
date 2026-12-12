@@ -63,9 +63,8 @@ function header(date: Date, config: ClockConfig): string {
   const offset = formatUtcOffset(zoneOffsetMinutes(date, timeZone));
   const longDate = formatLongDate(date, config.locale, config.timeZone);
   const details = `Week ${isoWeek(date, timeZone)} · ${effectiveTimeZone(config.timeZone)} (${offset})`;
-  // Hover HTML has no font size: h4 has the size of the text, so the color of today makes the
-  // date stand out.
-  const title = colored(escapeMarkdown(longDate), todayColor(config));
+  // Hover HTML has no font size: h4 has the size of the text, so a color makes the date stand out.
+  const title = colored(escapeMarkdown(longDate), headerColor(config));
   return `#### ${title}\n\n${escapeMarkdown(details)}`;
 }
 
@@ -103,6 +102,11 @@ function calendar(date: Date, config: ClockConfig): string {
  */
 function colored(text: string, color: string): string {
   return `<span style="color:${color};">${text}</span>`;
+}
+
+/** Header color setting, then the color of today, so that both match by default. */
+function headerColor(config: ClockConfig): string {
+  return toCssColor(config.tooltipHeaderColor) ?? todayColor(config);
 }
 
 function todayColor(config: ClockConfig): string {

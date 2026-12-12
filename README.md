@@ -15,21 +15,22 @@ Date and time in the VS Code status bar.
 
 ## Settings
 
-| Setting                        | Default                                                             | Description                                                                                                                                          |
-| ------------------------------ | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ownClock.format`              | `time`                                                              | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                                                |
-| `ownClock.locale`              | _(empty)_                                                           | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                                                  |
-| `ownClock.timeZone`            | _(empty)_                                                           | IANA time zone of the clock, for example `America/New_York`. Empty or an unknown name uses the time zone of the system.                              |
-| `ownClock.extraTimeZones`      | `[]`                                                                | More IANA time zones for the tooltip, see [Time zones](#time-zones).                                                                                 |
-| `ownClock.tooltipCalendar`     | `true`                                                              | Show the calendar of the month in the tooltip, see [Tooltip](#tooltip).                                                                              |
-| `ownClock.tooltipTodayColor`   | _(empty)_                                                           | Color of the current date in the tooltip, in the header and in the calendar: hex color or theme color id. Empty uses the color of the clock, or red. |
-| `ownClock.hourCycle`           | `auto`                                                              | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                                            |
-| `ownClock.color`               | _(empty)_                                                           | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme.                     |
-| `ownClock.alignment`           | `right`                                                             | `left` or `right`: side of the status bar.                                                                                                           |
-| `ownClock.priority`            | `-10000`                                                            | Position on the side of the status bar. A lower value puts the clock closer to the outer edge, on both sides.                                        |
-| `ownClock.clickAction`         | `copy`                                                              | `copy`, `insert` or `none`: action for a click on the clock. `insert` opens the list of [Insert date and time](#insert-date-and-time).               |
-| `ownClock.insertFormats`       | `["iso", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"]` | Formats for the insert command, see [Insert date and time](#insert-date-and-time).                                                                   |
-| `ownClock.insertInContextMenu` | `false`                                                             | Show the insert command in the context menu of the editor.                                                                                           |
+| Setting                        | Default                                                             | Description                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `ownClock.format`              | `time`                                                              | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                                  |
+| `ownClock.locale`              | _(empty)_                                                           | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                                    |
+| `ownClock.timeZone`            | _(empty)_                                                           | IANA time zone of the clock, for example `America/New_York`. Empty or an unknown name uses the time zone of the system.                |
+| `ownClock.extraTimeZones`      | `[]`                                                                | More IANA time zones for the tooltip, see [Time zones](#time-zones).                                                                   |
+| `ownClock.tooltipCalendar`     | `true`                                                              | Show the calendar of the month in the tooltip, see [Tooltip](#tooltip).                                                                |
+| `ownClock.tooltipTodayColor`   | _(empty)_                                                           | Color of today in the calendar of the tooltip: hex color or theme color id. Empty uses the color of the clock, or red.                 |
+| `ownClock.tooltipHeaderColor`  | _(empty)_                                                           | Color of the date in the header of the tooltip: hex color or theme color id. Empty uses the color of today.                            |
+| `ownClock.hourCycle`           | `auto`                                                              | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                              |
+| `ownClock.color`               | _(empty)_                                                           | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme.       |
+| `ownClock.alignment`           | `right`                                                             | `left` or `right`: side of the status bar.                                                                                             |
+| `ownClock.priority`            | `-10000`                                                            | Position on the side of the status bar. A lower value puts the clock closer to the outer edge, on both sides.                          |
+| `ownClock.clickAction`         | `copy`                                                              | `copy`, `insert` or `none`: action for a click on the clock. `insert` opens the list of [Insert date and time](#insert-date-and-time). |
+| `ownClock.insertFormats`       | `["iso", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"]` | Formats for the insert command, see [Insert date and time](#insert-date-and-time).                                                     |
+| `ownClock.insertInContextMenu` | `false`                                                             | Show the insert command in the context menu of the editor.                                                                             |
 
 Example `settings.json`:
 
@@ -86,7 +87,7 @@ Examples:
 
 The tooltip of the clock has these sections:
 
-- The full date in the color of today, the ISO week and the time zone with its offset from UTC.
+- The full date, the ISO week and the time zone with its offset from UTC. The date has the color of `ownClock.tooltipHeaderColor`, by default the color of today. Set `editorHoverWidget.foreground` for the normal text color.
 - The calendar of the month. Weeks start on Monday, and today has a color: `ownClock.tooltipTodayColor`, else the color of the clock, else the red of the theme. Set `"ownClock.tooltipCalendar": false` to hide it.
 - A table of the extra time zones, see [Time zones](#time-zones).
 - The action of a click, see `ownClock.clickAction`.

@@ -132,11 +132,19 @@
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
-          "markdownDescription": "Color of the current date in the tooltip, in the header and in the calendar: a hex color such as `#f14c4c`, or a theme color id such as `editorWarning.foreground`.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+          "markdownDescription": "Color of today in the calendar of the tooltip: a hex color such as `#f14c4c`, or a theme color id such as `editorWarning.foreground`.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+        },
+        "ownClock.tooltipHeaderColor": {
+          "type": "string",
+          "order": 7,
+          "default": "",
+          "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+          "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+          "markdownDescription": "Color of the date in the header of the tooltip: a hex color such as `#4fc1ff`, or a theme color id. Use `editorHoverWidget.foreground` for the normal text color.\n\nEmpty: the color of today in the calendar (`#ownClock.tooltipTodayColor#`)."
         },
         "ownClock.hourCycle": {
           "type": "string",
-          "order": 7,
+          "order": 8,
           "default": "auto",
           "enum": [
             "auto",
@@ -152,7 +160,7 @@
         },
         "ownClock.color": {
           "type": "string",
-          "order": 8,
+          "order": 9,
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -160,7 +168,7 @@
         },
         "ownClock.alignment": {
           "type": "string",
-          "order": 9,
+          "order": 10,
           "default": "right",
           "enum": [
             "left",
@@ -174,13 +182,13 @@
         },
         "ownClock.priority": {
           "type": "integer",
-          "order": 10,
+          "order": 11,
           "default": -10000,
           "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
         },
         "ownClock.clickAction": {
           "type": "string",
-          "order": 11,
+          "order": 12,
           "default": "copy",
           "enum": [
             "copy",
@@ -196,7 +204,7 @@
         },
         "ownClock.insertFormats": {
           "type": "array",
-          "order": 12,
+          "order": 13,
           "items": {
             "type": "string"
           },
@@ -211,7 +219,7 @@
         },
         "ownClock.insertInContextMenu": {
           "type": "boolean",
-          "order": 13,
+          "order": 14,
           "default": false,
           "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
         }

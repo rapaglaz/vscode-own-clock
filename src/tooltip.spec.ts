@@ -46,6 +46,20 @@ describe('buildTooltipMarkdown', () => {
     );
   });
 
+  it('uses the header color setting only for the header', () => {
+    const text = tooltip({ tooltipHeaderColor: 'editorHoverWidget.foreground' });
+    expect(text).toMatch(
+      /^#### <span style="color:var\(--vscode-editorHoverWidget-foreground\);">Saturday/,
+    );
+    expect(text).toContain('<span style="color:var(--vscode-charts-red);"><b>12</b></span>');
+  });
+
+  it('follows the today color with an empty or invalid header color', () => {
+    expect(tooltip({ tooltipTodayColor: '#00ff00', tooltipHeaderColor: '#12' })).toMatch(
+      /^#### <span style="color:#00ff00;">/,
+    );
+  });
+
   it('falls back to the clock color for an invalid today color', () => {
     expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: '#12' })).toContain('color:#9cdcfe;');
   });

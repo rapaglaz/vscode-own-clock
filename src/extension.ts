@@ -127,6 +127,7 @@ function readConfig(): ClockConfig {
     extraTimeZones: section.get('extraTimeZones'),
     tooltipCalendar: section.get('tooltipCalendar'),
     tooltipTodayColor: section.get('tooltipTodayColor'),
+    tooltipHeaderColor: section.get('tooltipHeaderColor'),
     hourCycle: section.get('hourCycle'),
     alignment: section.get('alignment'),
     clickAction: section.get('clickAction'),

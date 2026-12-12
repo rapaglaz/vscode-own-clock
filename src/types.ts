@@ -23,6 +23,8 @@ export type ClockConfig = {
   tooltipCalendar: boolean;
   /** Color of today in the calendar; empty means the color of the clock, then red. */
   tooltipTodayColor: string;
+  /** Color of the date in the header of the tooltip; empty means the color of today. */
+  tooltipHeaderColor: string;
   /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
   hourCycle: HourCycle;
   /** Side of the status bar. */
