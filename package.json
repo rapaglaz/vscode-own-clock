@@ -57,6 +57,13 @@
           "command": "ownClock.insert",
           "when": "editorIsOpen && !editorReadonly"
         }
+      ],
+      "editor/context": [
+        {
+          "command": "ownClock.insert",
+          "when": "config.ownClock.insertInContextMenu && !editorReadonly",
+          "group": "9_cutcopypaste@100"
+        }
       ]
     },
     "configuration": {
@@ -144,6 +151,12 @@
             "HH:mm"
           ],
           "markdownDescription": "Formats for the command **Own Clock: Insert Date and Time**: presets or patterns, the same as in `#ownClock.format#`.\n\nThe format of the clock is always the first entry, so it is not necessary in this list."
+        },
+        "ownClock.insertInContextMenu": {
+          "type": "boolean",
+          "order": 8,
+          "default": false,
+          "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
         }
       }
     }

@@ -14,15 +14,16 @@ Date and time in the VS Code status bar.
 
 ## Settings
 
-| Setting                  | Default                                                             | Description                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `ownClock.format`        | `time`                                                              | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                            |
-| `ownClock.locale`        | _(empty)_                                                           | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                              |
-| `ownClock.hourCycle`     | `auto`                                                              | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                        |
-| `ownClock.color`         | _(empty)_                                                           | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme. |
-| `ownClock.alignment`     | `right`                                                             | `left` or `right`: side of the status bar.                                                                                       |
-| `ownClock.priority`      | `-10000`                                                            | Position on the side of the status bar. A lower value puts the clock closer to the outer edge, on both sides.                    |
-| `ownClock.insertFormats` | `["iso", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"]` | Formats for the insert command, see [Insert date and time](#insert-date-and-time).                                               |
+| Setting                        | Default                                                             | Description                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ownClock.format`              | `time`                                                              | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                            |
+| `ownClock.locale`              | _(empty)_                                                           | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                              |
+| `ownClock.hourCycle`           | `auto`                                                              | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                        |
+| `ownClock.color`               | _(empty)_                                                           | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme. |
+| `ownClock.alignment`           | `right`                                                             | `left` or `right`: side of the status bar.                                                                                       |
+| `ownClock.priority`            | `-10000`                                                            | Position on the side of the status bar. A lower value puts the clock closer to the outer edge, on both sides.                    |
+| `ownClock.insertFormats`       | `["iso", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"]` | Formats for the insert command, see [Insert date and time](#insert-date-and-time).                                               |
+| `ownClock.insertInContextMenu` | `false`                                                             | Show the insert command in the context menu of the editor.                                                                       |
 
 Example `settings.json`:
 
@@ -85,6 +86,8 @@ Examples:
 ## Insert date and time
 
 **Own Clock: Insert Date and Time** shows a list with a preview of every format. The format of the clock is the first entry, then the entries of `ownClock.insertFormats`. The selected format is inserted at every cursor and replaces selected text. Locale and `ownClock.hourCycle` apply the same way as for the clock.
+
+With `"ownClock.insertInContextMenu": true` the command is also in the context menu of the editor, below Cut, Copy and Paste.
 
 To insert a fixed format without the list, give the format as an argument in `keybindings.json`:
 
