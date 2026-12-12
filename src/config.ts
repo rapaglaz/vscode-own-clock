@@ -25,6 +25,7 @@ export type RawConfig = {
   timeZone?: unknown;
   extraTimeZones?: unknown;
   tooltipCalendar?: unknown;
+  tooltipTodayColor?: unknown;
 };
 
 export function isAlignment(value: unknown): value is Alignment {
@@ -47,6 +48,7 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     timeZone: asString(raw.timeZone, ''),
     extraTimeZones: asStringArray(raw.extraTimeZones, []),
     tooltipCalendar: asBoolean(raw.tooltipCalendar, true),
+    tooltipTodayColor: asString(raw.tooltipTodayColor, ''),
     hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
     alignment: isAlignment(raw.alignment) ? raw.alignment : 'right',
     clickAction: isClickAction(raw.clickAction) ? raw.clickAction : 'copy',

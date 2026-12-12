@@ -21,6 +21,8 @@ export type ClockConfig = {
   extraTimeZones: string[];
   /** Shows the calendar of the month in the tooltip. */
   tooltipCalendar: boolean;
+  /** Color of today in the calendar; empty means the color of the clock, then red. */
+  tooltipTodayColor: string;
   /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
   hourCycle: HourCycle;
   /** Side of the status bar. */

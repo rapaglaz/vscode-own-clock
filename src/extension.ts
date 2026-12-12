@@ -126,6 +126,7 @@ function readConfig(): ClockConfig {
     timeZone: section.get('timeZone'),
     extraTimeZones: section.get('extraTimeZones'),
     tooltipCalendar: section.get('tooltipCalendar'),
+    tooltipTodayColor: section.get('tooltipTodayColor'),
     hourCycle: section.get('hourCycle'),
     alignment: section.get('alignment'),
     clickAction: section.get('clickAction'),
@@ -242,5 +243,9 @@ function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined
 
 function buildTooltip(date: Date, config: ClockConfig): vscode.MarkdownString {
   // The second argument enables theme icons like $(globe) in the table of time zones.
-  return new vscode.MarkdownString(buildTooltipMarkdown(date, config), true);
+  const tooltip = new vscode.MarkdownString(buildTooltipMarkdown(date, config), true);
+  // Needed for the colored span of today. The Markdown comes from our own code, and names from
+  // Intl are escaped, so no foreign HTML gets in.
+  tooltip.supportHtml = true;
+  return tooltip;
 }

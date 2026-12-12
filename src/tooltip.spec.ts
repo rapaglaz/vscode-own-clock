@@ -15,12 +15,31 @@ describe('buildTooltipMarkdown', () => {
     expect(text).toContain('Week 50 · Europe/Berlin \\(UTC\\+1\\)');
   });
 
-  it('shows the calendar of the month with today as inline code', () => {
+  it('shows the calendar of the month with today in the red of the theme', () => {
     const text = tooltip();
     expect(text).toContain('**December 2026**');
     expect(text).toContain('| Mon | Tue | Wed | Thu | Fri | Sat | Sun |');
     expect(text).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
-    expect(text).toContain('| 7 | 8 | 9 | 10 | 11 | `12` | 13 |');
+    expect(text).toContain(
+      '| 7 | 8 | 9 | 10 | 11 | <span style="color:var(--vscode-charts-red);"><b>12</b></span> | 13 |',
+    );
+    expect(text).not.toContain('`12`');
+  });
+
+  it('uses the color of the clock for today', () => {
+    expect(tooltip({ color: '#9cdcfe' })).toContain(
+      '<span style="color:#9cdcfe;"><b>12</b></span>',
+    );
+  });
+
+  it('prefers the today color setting, also as a theme color id', () => {
+    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: 'editorWarning.foreground' })).toContain(
+      '<span style="color:var(--vscode-editorWarning-foreground);"><b>12</b></span>',
+    );
+  });
+
+  it('falls back to the clock color for an invalid today color', () => {
+    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: '#12' })).toContain('color:#9cdcfe;');
   });
 
   it('has no column of week numbers', () => {
@@ -29,7 +48,9 @@ describe('buildTooltipMarkdown', () => {
 
   it('takes today from the time zone of the clock', () => {
     const text = tooltip({ timeZone: 'Asia/Tokyo' });
-    expect(text).toContain('| 7 | 8 | 9 | 10 | 11 | 12 | `13` |');
+    expect(text).toContain(
+      '| 7 | 8 | 9 | 10 | 11 | 12 | <span style="color:var(--vscode-charts-red);"><b>13</b></span> |',
+    );
   });
 
   it('leaves out the calendar when it is turned off', () => {

@@ -1,4 +1,5 @@
 import { monthGrid } from './calendar';
+import { toCssColor } from './color';
 import {
   effectiveTimeZone,
   formatLongDate,
@@ -21,6 +22,10 @@ const CLICK_HINTS: Record<ClickAction, string | undefined> = {
   insert: 'Click to insert',
   none: undefined,
 };
+
+// Red of the theme: the default text color of the status bar can be invisible on the hover
+// background, for example white text on a light theme.
+const DEFAULT_TODAY_COLOR = 'var(--vscode-charts-red)';
 
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
@@ -66,15 +71,17 @@ function calendar(date: Date, config: ClockConfig): string {
   const today = zonedParts(date, resolveTimeZone(config.timeZone));
   const title = formatMonthYear(today.year, today.month, config.locale);
   const head = weekdayNames(config.locale).map(escapeMarkdown);
+  const color = todayColor(config);
   const rows = monthGrid(today.year, today.month).map(row =>
     tableRow(
       row.map(day => {
         if (day === undefined) {
           return '';
         }
-        // Inline code gets the code background of the theme; bold digits are hard to see in
-        // the small font of the hover.
-        return day === today.day ? `\`${day}\`` : String(day);
+        // Bold and inline code are not visible in the table cells of the hover, a color is.
+        return day === today.day
+          ? `<span style="color:${color};"><b>${day}</b></span>`
+          : String(day);
       }),
     ),
   );
@@ -86,6 +93,11 @@ function calendar(date: Date, config: ClockConfig): string {
     tableRow(head.map(() => '---:')),
     ...rows,
   ].join('\n');
+}
+
+/** Today color setting, then the color of the clock, then the red of the theme. */
+function todayColor(config: ClockConfig): string {
+  return toCssColor(config.tooltipTodayColor) ?? toCssColor(config.color) ?? DEFAULT_TODAY_COLOR;
 }
 
 function zoneTable(date: Date, config: ClockConfig): string | undefined {

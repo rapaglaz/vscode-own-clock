@@ -18,3 +18,21 @@ export function parseColor(value: string): ParsedColor {
   }
   return { kind: 'theme', id: trimmed };
 }
+
+/**
+ * Converts the color setting into a CSS color for a `<span style>` in a Markdown hover.
+ * VS Code keeps only `color:` with a hex value or `var(--vscode-…)` there, so a theme color id
+ * becomes its CSS variable, for example "charts.red" gives "var(--vscode-charts-red)".
+ * Returns undefined for an empty or invalid value.
+ */
+export function toCssColor(value: string): string | undefined {
+  const color = parseColor(value);
+  switch (color.kind) {
+    case 'hex':
+      return color.value;
+    case 'theme':
+      return `var(--vscode-${color.id.replaceAll('.', '-')})`;
+    case 'default':
+      return undefined;
+  }
+}
