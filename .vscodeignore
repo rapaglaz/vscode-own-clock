@@ -1,0 +1,7 @@
+# Allowlist: exclude everything, then add only the files of the package.
+# vsce adds package.json in any case.
+**
+!dist/extension.js
+!README.md
+!CHANGELOG.md
+!LICENSE

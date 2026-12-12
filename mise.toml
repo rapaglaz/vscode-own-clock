@@ -1,0 +1,49 @@
+[tools]
+node = "26.15.0"
+# Must match "packageManager" in package.json.
+pnpm = "12.29.0"
+git-cliff = "2.14.2"
+
+[tasks.install]
+description = "Install dependencies from the lockfile"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.typecheck]
+description = "Check types with tsc"
+run = "pnpm run typecheck"
+
+[tasks.test]
+description = "Run the unit tests with Vitest"
+run = "pnpm run test"
+
+[tasks.build]
+description = "Bundle the extension with esbuild (production)"
+run = "pnpm run build"
+
+[tasks."format:check"]
+description = "Check formatting with Prettier"
+run = "pnpm exec prettier --check ."
+
+[tasks."format:write"]
+description = "Format files with Prettier"
+run = "pnpm exec prettier --write ."
+
+[tasks.check]
+description = "Run all checks of CI: formatting, types, tests and build"
+depends = ["format:check", "typecheck", "test", "build"]
+
+[tasks.pack]
+description = "Build the .vsix package"
+run = "pnpm exec vsce pack --no-dependencies -o ./"
+
+[tasks."changelog:preview"]
+description = "Print the notes of the next release without writing files"
+run = "git cliff --unreleased --bump"
+
+[tasks."release:prepare"]
+description = "On main: version and CHANGELOG.md on a release branch and a pull request (optional argument vX.Y.Z)"
+run = "bash scripts/release.sh prepare"
+
+[tasks."release:tag"]
+description = "On main after the release pull request: push the signed tag of the release"
+run = "bash scripts/release.sh tag"
