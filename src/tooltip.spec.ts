@@ -11,7 +11,9 @@ const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string =>
 describe('buildTooltipMarkdown', () => {
   it('starts with the long date, the week and the time zone with its offset', () => {
     const text = tooltip({ timeZone: 'Europe/Berlin' });
-    expect(text).toMatch(/^### Saturday, December 12, 2026\n\n/);
+    expect(text).toMatch(
+      /^#### <span style="color:var\(--vscode-charts-red\);">Saturday, December 12, 2026<\/span>\n\n/,
+    );
     expect(text).toContain('Week 50 · Europe/Berlin \\(UTC\\+1\\)');
   });
 
@@ -35,6 +37,12 @@ describe('buildTooltipMarkdown', () => {
   it('prefers the today color setting, also as a theme color id', () => {
     expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: 'editorWarning.foreground' })).toContain(
       '<span style="color:var(--vscode-editorWarning-foreground);"><b>12</b></span>',
+    );
+  });
+
+  it('colors the date of the header like today', () => {
+    expect(tooltip({ tooltipTodayColor: '#00ff00' })).toMatch(
+      /^#### <span style="color:#00ff00;">Saturday, December 12, 2026<\/span>/,
     );
   });
 

@@ -63,8 +63,10 @@ function header(date: Date, config: ClockConfig): string {
   const offset = formatUtcOffset(zoneOffsetMinutes(date, timeZone));
   const longDate = formatLongDate(date, config.locale, config.timeZone);
   const details = `Week ${isoWeek(date, timeZone)} · ${effectiveTimeZone(config.timeZone)} (${offset})`;
-  // A heading, because hover HTML has no font size; h3 is 1.17em of the hover font, about +2px.
-  return `### ${escapeMarkdown(longDate)}\n\n${escapeMarkdown(details)}`;
+  // Hover HTML has no font size: h4 has the size of the text, so the color of today makes the
+  // date stand out.
+  const title = colored(escapeMarkdown(longDate), todayColor(config));
+  return `#### ${title}\n\n${escapeMarkdown(details)}`;
 }
 
 function calendar(date: Date, config: ClockConfig): string {
@@ -80,9 +82,7 @@ function calendar(date: Date, config: ClockConfig): string {
           return '';
         }
         // Bold and inline code are not visible in the table cells of the hover, a color is.
-        return day === today.day
-          ? `<span style="color:${color};"><b>${day}</b></span>`
-          : String(day);
+        return day === today.day ? colored(`<b>${day}</b>`, color) : String(day);
       }),
     ),
   );
@@ -97,6 +97,14 @@ function calendar(date: Date, config: ClockConfig): string {
 }
 
 /** Today color setting, then the color of the clock, then the red of the theme. */
+/**
+ * VS Code keeps a span style only in the exact form `color:<value>;`, so the format here must
+ * not change, for example by a space after the colon.
+ */
+function colored(text: string, color: string): string {
+  return `<span style="color:${color};">${text}</span>`;
+}
+
 function todayColor(config: ClockConfig): string {
   return toCssColor(config.tooltipTodayColor) ?? toCssColor(config.color) ?? DEFAULT_TODAY_COLOR;
 }

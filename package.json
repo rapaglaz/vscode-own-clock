@@ -132,7 +132,7 @@
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
-          "markdownDescription": "Color of today in the calendar of the tooltip: a hex color such as `#f14c4c`, or a theme color id such as `editorWarning.foreground`.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+          "markdownDescription": "Color of the current date in the tooltip, in the header and in the calendar: a hex color such as `#f14c4c`, or a theme color id such as `editorWarning.foreground`.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
         },
         "ownClock.hourCycle": {
           "type": "string",
