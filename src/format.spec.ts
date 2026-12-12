@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatDateTime,
   formatLongDate,
+  isHourCycle,
   isPreset,
   isoWeek,
   resolveLocale,
@@ -35,6 +36,47 @@ describe('formatDateTime presets', () => {
 
   it('uses the time preset for an empty format', () => {
     expect(format('  ', SATURDAY_EVENING, 'de-DE')).toBe('22:41');
+  });
+});
+
+describe('formatDateTime hourCycle', () => {
+  const withCycle = (
+    pattern: string,
+    hourCycle: 'auto' | '12h' | '24h',
+    locale: string,
+    date = SATURDAY_EVENING,
+  ): string => formatDateTime(date, { format: pattern, locale, hourCycle });
+
+  it('forces 24 hours in a 12 hour locale', () => {
+    expect(withCycle('time', '24h', 'en-US')).toBe('22:41');
+    expect(withCycle('datetime', '24h', 'en-US')).toContain('22:41');
+  });
+
+  it('shows midnight as 00 with 24 hours', () => {
+    expect(withCycle('time', '24h', 'en-US', new Date(2026, 11, 12, 0, 5))).toBe('00:05');
+  });
+
+  it('forces 12 hours in a 24 hour locale', () => {
+    expect(withCycle('time', '12h', 'de-DE')).toMatch(/^10:41\sPM$/);
+  });
+
+  it('follows the locale with auto', () => {
+    expect(withCycle('time', 'auto', 'en-US')).toMatch(/^10:41\sPM$/);
+    expect(withCycle('time', 'auto', 'de-DE')).toBe('22:41');
+  });
+
+  it('does not change patterns and the iso preset', () => {
+    expect(withCycle('hh:mm A', '24h', 'en-US')).toBe('10:41 PM');
+    expect(withCycle('HH:mm', '12h', 'en-US')).toBe('22:41');
+    expect(withCycle('iso', '12h', 'en-US')).toBe('2026-12-12 22:41');
+  });
+});
+
+describe('isHourCycle', () => {
+  it('accepts only the values of the setting', () => {
+    expect(isHourCycle('24h')).toBe(true);
+    expect(isHourCycle('h23')).toBe(false);
+    expect(isHourCycle(undefined)).toBe(false);
   });
 });
 

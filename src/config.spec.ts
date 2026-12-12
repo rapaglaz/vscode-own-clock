@@ -8,6 +8,7 @@ describe('normalizeConfig', () => {
       color: '',
       fontStyle: 'normal',
       locale: '',
+      hourCycle: 'auto',
       priority: DEFAULT_PRIORITY,
     });
   });
@@ -19,6 +20,7 @@ describe('normalizeConfig', () => {
         color: '#9cdcfe',
         fontStyle: 'bold',
         locale: 'de-DE',
+        hourCycle: '24h',
         priority: 50,
       }),
     ).toEqual({
@@ -26,6 +28,7 @@ describe('normalizeConfig', () => {
       color: '#9cdcfe',
       fontStyle: 'bold',
       locale: 'de-DE',
+      hourCycle: '24h',
       priority: 50,
     });
   });
@@ -37,6 +40,7 @@ describe('normalizeConfig', () => {
         color: null,
         fontStyle: 'monospace',
         locale: [],
+        hourCycle: 'h23',
         priority: '1',
       }),
     ).toEqual(normalizeConfig({}));

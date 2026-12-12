@@ -1,11 +1,27 @@
-import type { FormatPreset } from './types';
+import type { FormatPreset, HourCycle } from './types';
 
 export type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
   format: string;
   /** BCP 47 locale tag; empty or invalid means the default locale of Intl. */
   locale: string;
+  /**
+   * Forces 12 or 24 hours in the presets `time` and `datetime`; default `auto`.
+   * Patterns ignore it, because `HH` and `hh` choose the hours explicitly.
+   */
+  hourCycle?: HourCycle;
 };
+
+const HOUR_CYCLES: Record<HourCycle, Intl.DateTimeFormatOptions['hourCycle']> = {
+  auto: undefined,
+  '12h': 'h12',
+  // h23 (0-23), not h24 (1-24), so that midnight is 00:05 and not 24:05.
+  '24h': 'h23',
+};
+
+export function isHourCycle(value: unknown): value is HourCycle {
+  return typeof value === 'string' && Object.hasOwn(HOUR_CYCLES, value);
+}
 
 type Preset =
   { kind: 'intl'; options: Intl.DateTimeFormatOptions } | { kind: 'pattern'; pattern: string };
@@ -77,9 +93,12 @@ export function resolveLocale(value: string): string | undefined {
 export function formatDateTime(date: Date, options: FormatOptions): string {
   const locale = resolveLocale(options.locale);
   const preset = toPreset(options.format);
-  return preset.kind === 'intl'
-    ? getFormatter(locale, preset.options).format(date)
-    : formatPattern(date, preset.pattern, locale);
+  if (preset.kind === 'pattern') {
+    return formatPattern(date, preset.pattern, locale);
+  }
+  const hourCycle = HOUR_CYCLES[options.hourCycle ?? 'auto'];
+  const intlOptions = hourCycle === undefined ? preset.options : { ...preset.options, hourCycle };
+  return getFormatter(locale, intlOptions).format(date);
 }
 
 /** True when the format renders seconds, so that the timer must tick every second. */

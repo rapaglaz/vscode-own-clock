@@ -1,4 +1,5 @@
 import { isFontStyle } from './font-style';
+import { isHourCycle } from './format';
 import type { ClockConfig } from './types';
 
 /** Low enough to put the clock right of the items of most other extensions. */
@@ -9,6 +10,7 @@ export type RawConfig = {
   color?: unknown;
   fontStyle?: unknown;
   locale?: unknown;
+  hourCycle?: unknown;
   priority?: unknown;
 };
 
@@ -22,6 +24,7 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     color: asString(raw.color, ''),
     fontStyle: isFontStyle(raw.fontStyle) ? raw.fontStyle : 'normal',
     locale: asString(raw.locale, ''),
+    hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
     priority:
       typeof raw.priority === 'number' && Number.isFinite(raw.priority)
         ? raw.priority

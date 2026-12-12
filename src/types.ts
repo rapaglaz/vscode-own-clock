@@ -4,6 +4,8 @@ export type FormatPreset = 'time' | 'datetime' | 'iso';
 
 export type FontStyle = 'normal' | 'bold' | 'italic' | 'boldItalic';
 
+export type HourCycle = 'auto' | '12h' | '24h';
+
 export type ClockConfig = {
   /** A preset or a custom pattern. */
   format: string;
@@ -12,6 +14,8 @@ export type ClockConfig = {
   fontStyle: FontStyle;
   /** BCP 47 locale tag; empty means the default locale of Intl. */
   locale: string;
+  /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
+  hourCycle: HourCycle;
   /** Status bar priority; a lower value moves the clock more to the right. */
   priority: number;
 };

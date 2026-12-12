@@ -103,6 +103,7 @@ function readConfig(): ClockConfig {
     color: section.get('color'),
     fontStyle: section.get('fontStyle'),
     locale: section.get('locale'),
+    hourCycle: section.get('hourCycle'),
     priority: section.get('priority'),
   });
 }
