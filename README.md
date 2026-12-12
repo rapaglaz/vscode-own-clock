@@ -87,6 +87,8 @@ Examples:
 
 **Own Clock: Insert Date and Time** shows a list with a preview of every format. The format of the clock is the first entry, then the entries of `ownClock.insertFormats`. The selected format is inserted at every cursor and replaces selected text. Locale and `ownClock.hourCycle` apply the same way as for the clock.
 
+The last entry, **Custom format…**, opens an input for a preset or a pattern, see [Format](#format). The preview below the input changes while you type. The next time, the input starts with the last custom format.
+
 With `"ownClock.insertInContextMenu": true` the command is also in the context menu of the editor, below Cut, Copy and Paste.
 
 To insert a fixed format without the list, give the format as an argument in `keybindings.json`:

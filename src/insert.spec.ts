@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insertChoices, parseInsertArgs } from './insert';
+import { insertChoices, parseInsertArgs, parseStoredFormat } from './insert';
 
 describe('insertChoices', () => {
   it('puts the format of the clock first', () => {
@@ -42,5 +42,26 @@ describe('parseInsertArgs', () => {
     expect(parseInsertArgs({})).toBeUndefined();
     expect(parseInsertArgs({ format: 42 })).toBeUndefined();
     expect(parseInsertArgs({ format: '   ' })).toBeUndefined();
+  });
+});
+
+describe('parseStoredFormat', () => {
+  it('reads a stored format', () => {
+    expect(parseStoredFormat('[KW] W')).toBe('[KW] W');
+  });
+
+  it('trims the format', () => {
+    expect(parseStoredFormat('  DD.MM.YYYY ')).toBe('DD.MM.YYYY');
+  });
+
+  it('returns undefined for an empty format', () => {
+    expect(parseStoredFormat('')).toBeUndefined();
+    expect(parseStoredFormat('   ')).toBeUndefined();
+  });
+
+  it('returns undefined for values which are not strings', () => {
+    expect(parseStoredFormat(undefined)).toBeUndefined();
+    expect(parseStoredFormat(42)).toBeUndefined();
+    expect(parseStoredFormat({ format: 'iso' })).toBeUndefined();
   });
 });

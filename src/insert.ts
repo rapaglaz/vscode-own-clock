@@ -21,9 +21,20 @@ export function parseInsertArgs(args: unknown): string | undefined {
   if (typeof args !== 'object' || args === null || !('format' in args)) {
     return undefined;
   }
-  const format = args.format;
-  if (typeof format !== 'string' || format.trim() === '') {
+  return asFormat(args.format);
+}
+
+/**
+ * Reads the last custom format from the global state. The state can hold anything, for example
+ * after a sync conflict, so a wrong value means "no custom format yet".
+ */
+export function parseStoredFormat(value: unknown): string | undefined {
+  return asFormat(value);
+}
+
+function asFormat(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.trim() === '') {
     return undefined;
   }
-  return format.trim();
+  return value.trim();
 }
