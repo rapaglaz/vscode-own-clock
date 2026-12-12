@@ -45,7 +45,12 @@ package_version() {
 
 prepare() { # [version]
     require_current_main
-    local version="${1:-$(git cliff --bumped-version 2>/dev/null)}"
+    # A separate assignment, because "local" hides the exit code of the command substitution.
+    local version="${1:-}"
+    if [[ -z "$version" ]]; then
+        version="$(git cliff --bumped-version 2>/dev/null)" ||
+            fail "git-cliff could not compute the next version; run mise run changelog:preview for details."
+    fi
     # git-cliff returns the latest tag when no commit since then raises the version.
     # Before the first release there is no tag, so the comparison uses an empty string.
     local latest_tag
