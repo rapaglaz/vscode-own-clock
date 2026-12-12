@@ -6,6 +6,8 @@ export type HourCycle = 'auto' | '12h' | '24h';
 
 export type Alignment = 'left' | 'right';
 
+export type ClickAction = 'copy' | 'insert' | 'none';
+
 export type ClockConfig = {
   /** A preset or a custom pattern. */
   format: string;
@@ -21,6 +23,8 @@ export type ClockConfig = {
   hourCycle: HourCycle;
   /** Side of the status bar. */
   alignment: Alignment;
+  /** What a click on the clock does. */
+  clickAction: ClickAction;
   /** A lower value puts the clock closer to the outer edge, on both sides. */
   priority: number;
   /** Presets or patterns offered by the insert command, after the format of the clock. */

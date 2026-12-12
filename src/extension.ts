@@ -3,6 +3,7 @@ import { parseColor } from './color';
 import { normalizeConfig, statusBarPriority } from './config';
 import {
   effectiveTimeZone,
+  formatAccessibleDateTime,
   formatDateTime,
   formatLongDate,
   formatOffsetDifference,
@@ -16,11 +17,23 @@ import {
 } from './format';
 import { insertSections, parseInsertArgs, parseStoredFormat } from './insert';
 import { msUntilNextTick } from './schedule';
-import type { Alignment, ClockConfig } from './types';
+import type { Alignment, ClickAction, ClockConfig } from './types';
 
 const SECTION = 'ownClock';
 const COPY_COMMAND = 'ownClock.copy';
 const INSERT_COMMAND = 'ownClock.insert';
+
+const CLICK_COMMANDS: Record<ClickAction, string | undefined> = {
+  copy: COPY_COMMAND,
+  insert: INSERT_COMMAND,
+  none: undefined,
+};
+
+const CLICK_HINTS: Record<ClickAction, string | undefined> = {
+  copy: 'Click to copy',
+  insert: 'Click to insert',
+  none: undefined,
+};
 const COPY_MESSAGE_MS = 2_000;
 const LAST_CUSTOM_FORMAT_KEY = 'ownClock.lastCustomFormat';
 
@@ -33,6 +46,8 @@ export function activate(context: vscode.ExtensionContext): void {
     const now = new Date();
     item.text = formatDateTime(now, config);
     item.tooltip = buildTooltip(now, config);
+    // Screen readers get a full sentence instead of the short text of the status bar.
+    item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
   };
 
   // A chain of timeouts instead of setInterval: every tick aligns again to the boundary,
@@ -65,6 +80,8 @@ export function activate(context: vscode.ExtensionContext): void {
       item = createItem(config);
     }
     item.color = toStatusBarColor(config.color);
+    // The command of an item is writable, so a change of the click action needs no new item.
+    item.command = CLICK_COMMANDS[config.clickAction];
     restart();
     item.show();
   };
@@ -110,7 +127,6 @@ function createItem(config: ClockConfig): vscode.StatusBarItem {
     statusBarPriority(config.alignment, config.priority),
   );
   item.name = 'Own Clock';
-  item.command = COPY_COMMAND;
   return item;
 }
 
@@ -128,6 +144,7 @@ function readConfig(): ClockConfig {
     extraTimeZones: section.get('extraTimeZones'),
     hourCycle: section.get('hourCycle'),
     alignment: section.get('alignment'),
+    clickAction: section.get('clickAction'),
     priority: section.get('priority'),
     insertFormats: section.get('insertFormats'),
   });
@@ -261,6 +278,9 @@ function buildTooltip(date: Date, config: ClockConfig): vscode.MarkdownString {
       tooltip.appendText(`${zoneLabel(zone)}: ${time} (${difference})`);
     });
   }
-  tooltip.appendMarkdown('\n\n_Click to copy_');
+  const hint = CLICK_HINTS[config.clickAction];
+  if (hint !== undefined) {
+    tooltip.appendMarkdown(`\n\n_${hint}_`);
+  }
   return tooltip;
 }

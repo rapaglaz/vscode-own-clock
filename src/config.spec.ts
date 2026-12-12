@@ -3,6 +3,7 @@ import {
   DEFAULT_INSERT_FORMATS,
   DEFAULT_PRIORITY,
   isAlignment,
+  isClickAction,
   normalizeConfig,
   statusBarPriority,
 } from './config';
@@ -17,6 +18,7 @@ describe('normalizeConfig', () => {
       extraTimeZones: [],
       hourCycle: 'auto',
       alignment: 'right',
+      clickAction: 'copy',
       priority: DEFAULT_PRIORITY,
       insertFormats: [...DEFAULT_INSERT_FORMATS],
     });
@@ -32,6 +34,7 @@ describe('normalizeConfig', () => {
         extraTimeZones: ['Asia/Tokyo'],
         hourCycle: '24h',
         alignment: 'left',
+        clickAction: 'insert',
         priority: 50,
         insertFormats: ['YYYY-MM-DD'],
       }),
@@ -43,6 +46,7 @@ describe('normalizeConfig', () => {
       extraTimeZones: ['Asia/Tokyo'],
       hourCycle: '24h',
       alignment: 'left',
+      clickAction: 'insert',
       priority: 50,
       insertFormats: ['YYYY-MM-DD'],
     });
@@ -58,6 +62,7 @@ describe('normalizeConfig', () => {
         extraTimeZones: 'Asia/Tokyo',
         hourCycle: 'h23',
         alignment: 'center',
+        clickAction: 'paste',
         priority: '1',
         insertFormats: 42,
       }),
@@ -98,6 +103,16 @@ describe('isAlignment', () => {
     expect(isAlignment('right')).toBe(true);
     expect(isAlignment('center')).toBe(false);
     expect(isAlignment(undefined)).toBe(false);
+  });
+});
+
+describe('isClickAction', () => {
+  it('accepts only the values of the setting', () => {
+    expect(isClickAction('copy')).toBe(true);
+    expect(isClickAction('insert')).toBe(true);
+    expect(isClickAction('none')).toBe(true);
+    expect(isClickAction('paste')).toBe(false);
+    expect(isClickAction(undefined)).toBe(false);
   });
 });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   effectiveTimeZone,
+  formatAccessibleDateTime,
   formatDateTime,
   formatLongDate,
   formatOffsetDifference,
@@ -353,5 +354,27 @@ describe('resolveExtraZones', () => {
 
   it('leaves out the time zone of the clock', () => {
     expect(resolveExtraZones('Europe/Berlin', ['europe/berlin', 'UTC'])).toEqual(['UTC']);
+  });
+});
+
+describe('formatAccessibleDateTime', () => {
+  it('formats a full sentence of the locale', () => {
+    // ICU puts a narrow no-break space before AM/PM.
+    expect(formatAccessibleDateTime(SATURDAY_EVENING, { locale: 'en-US' })).toMatch(
+      /^Saturday, December 12, 2026 at 10:41\sPM$/,
+    );
+    expect(formatAccessibleDateTime(SATURDAY_EVENING, { locale: 'de-DE' })).toBe(
+      'Samstag, 12. Dezember 2026 um 22:41',
+    );
+  });
+
+  it('follows the hour cycle and the time zone of the clock', () => {
+    expect(
+      formatAccessibleDateTime(SATURDAY_EVENING, {
+        locale: 'en-US',
+        hourCycle: '24h',
+        timeZone: 'Asia/Tokyo',
+      }),
+    ).toBe('Sunday, December 13, 2026 at 07:41');
   });
 });
