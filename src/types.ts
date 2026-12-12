@@ -6,6 +6,8 @@ export type FontStyle = 'normal' | 'bold' | 'italic' | 'boldItalic';
 
 export type HourCycle = 'auto' | '12h' | '24h';
 
+export type Alignment = 'left' | 'right';
+
 export type ClockConfig = {
   /** A preset or a custom pattern. */
   format: string;
@@ -16,6 +18,8 @@ export type ClockConfig = {
   locale: string;
   /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
   hourCycle: HourCycle;
-  /** Status bar priority; a lower value moves the clock more to the right. */
+  /** Side of the status bar. */
+  alignment: Alignment;
+  /** A lower value puts the clock closer to the outer edge, on both sides. */
   priority: number;
 };

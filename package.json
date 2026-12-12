@@ -115,11 +115,25 @@
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
           "markdownDescription": "Text color: a hex color such as `#fff` or `#9cdcfe`, or a theme color id such as `statusBar.foreground`.\n\nEmpty: the color of the theme."
         },
+        "ownClock.alignment": {
+          "type": "string",
+          "order": 6,
+          "default": "right",
+          "enum": [
+            "left",
+            "right"
+          ],
+          "enumDescriptions": [
+            "Left side of the status bar.",
+            "Right side of the status bar."
+          ],
+          "markdownDescription": "Side of the status bar for the clock."
+        },
         "ownClock.priority": {
           "type": "integer",
-          "order": 6,
+          "order": 7,
           "default": -10000,
-          "markdownDescription": "Position in the status bar. A lower value moves the clock to the right, a higher value to the left."
+          "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
         }
       }
     }
