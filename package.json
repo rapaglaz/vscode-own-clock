@@ -44,8 +44,21 @@
         "command": "ownClock.copy",
         "title": "Copy Date and Time",
         "category": "Own Clock"
+      },
+      {
+        "command": "ownClock.insert",
+        "title": "Insert Date and Time",
+        "category": "Own Clock"
       }
     ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "ownClock.insert",
+          "when": "editorIsOpen && !editorReadonly"
+        }
+      ]
+    },
     "configuration": {
       "title": "Own Clock",
       "properties": {
@@ -116,6 +129,21 @@
           "order": 6,
           "default": -10000,
           "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
+        },
+        "ownClock.insertFormats": {
+          "type": "array",
+          "order": 7,
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "iso",
+            "datetime",
+            "YYYY-MM-DD",
+            "YYYY-MM-DD HH:mm:ss",
+            "HH:mm"
+          ],
+          "markdownDescription": "Formats for the command **Own Clock: Insert Date and Time**: presets or patterns, the same as in `#ownClock.format#`.\n\nThe format of the clock is always the first entry, so it is not necessary in this list."
         }
       }
     }

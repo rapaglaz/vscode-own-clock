@@ -2,11 +2,13 @@ import * as vscode from 'vscode';
 import { parseColor } from './color';
 import { normalizeConfig, statusBarPriority } from './config';
 import { currentTimeZone, formatDateTime, formatLongDate, isoWeek, showsSeconds } from './format';
+import { insertChoices, parseInsertArgs } from './insert';
 import { msUntilNextTick } from './schedule';
 import type { Alignment, ClockConfig } from './types';
 
 const SECTION = 'ownClock';
 const COPY_COMMAND = 'ownClock.copy';
+const INSERT_COMMAND = 'ownClock.insert';
 const COPY_MESSAGE_MS = 2_000;
 
 export function activate(context: vscode.ExtensionContext): void {
@@ -78,6 +80,9 @@ export function activate(context: vscode.ExtensionContext): void {
       await vscode.env.clipboard.writeText(text);
       vscode.window.setStatusBarMessage(`Copied: ${text}`, COPY_MESSAGE_MS);
     }),
+    vscode.commands.registerCommand(INSERT_COMMAND, (args?: unknown) =>
+      insertDateTime(config, args),
+    ),
   );
 
   applyConfig();
@@ -109,7 +114,43 @@ function readConfig(): ClockConfig {
     hourCycle: section.get('hourCycle'),
     alignment: section.get('alignment'),
     priority: section.get('priority'),
+    insertFormats: section.get('insertFormats'),
   });
+}
+
+async function insertDateTime(config: ClockConfig, args: unknown): Promise<void> {
+  const editor = vscode.window.activeTextEditor;
+  if (editor === undefined) {
+    vscode.window.showWarningMessage('Own Clock: open a text editor to insert the date and time.');
+    return;
+  }
+  const format = parseInsertArgs(args) ?? (await pickInsertFormat(config));
+  if (format === undefined) {
+    return;
+  }
+  // Formatted now and not when the QuickPick opened, so that a long open QuickPick never
+  // inserts an old time. The preview can differ by one minute or second.
+  const text = formatDateTime(new Date(), { ...config, format });
+  await editor.edit(builder => {
+    for (const selection of editor.selections) {
+      builder.replace(selection, text);
+    }
+  });
+}
+
+async function pickInsertFormat(config: ClockConfig): Promise<string | undefined> {
+  const now = new Date();
+  const items = insertChoices(config.format, config.insertFormats).map(format => ({
+    label: formatDateTime(now, { ...config, format }),
+    description: format,
+    format,
+  }));
+  const picked = await vscode.window.showQuickPick(items, {
+    title: 'Insert Date and Time',
+    placeHolder: 'Select a format',
+    matchOnDescription: true,
+  });
+  return picked?.format;
 }
 
 function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined {

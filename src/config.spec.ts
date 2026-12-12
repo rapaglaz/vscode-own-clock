@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PRIORITY, isAlignment, normalizeConfig, statusBarPriority } from './config';
+import {
+  DEFAULT_INSERT_FORMATS,
+  DEFAULT_PRIORITY,
+  isAlignment,
+  normalizeConfig,
+  statusBarPriority,
+} from './config';
 
 describe('normalizeConfig', () => {
   it('returns the defaults for missing values', () => {
@@ -10,6 +16,7 @@ describe('normalizeConfig', () => {
       hourCycle: 'auto',
       alignment: 'right',
       priority: DEFAULT_PRIORITY,
+      insertFormats: [...DEFAULT_INSERT_FORMATS],
     });
   });
 
@@ -22,6 +29,7 @@ describe('normalizeConfig', () => {
         hourCycle: '24h',
         alignment: 'left',
         priority: 50,
+        insertFormats: ['YYYY-MM-DD'],
       }),
     ).toEqual({
       format: 'HH:mm:ss',
@@ -30,6 +38,7 @@ describe('normalizeConfig', () => {
       hourCycle: '24h',
       alignment: 'left',
       priority: 50,
+      insertFormats: ['YYYY-MM-DD'],
     });
   });
 
@@ -42,6 +51,7 @@ describe('normalizeConfig', () => {
         hourCycle: 'h23',
         alignment: 'center',
         priority: '1',
+        insertFormats: 42,
       }),
     ).toEqual(normalizeConfig({}));
   });
@@ -49,6 +59,21 @@ describe('normalizeConfig', () => {
   it('rejects priorities which are not finite', () => {
     expect(normalizeConfig({ priority: Number.NaN }).priority).toBe(DEFAULT_PRIORITY);
     expect(normalizeConfig({ priority: Number.POSITIVE_INFINITY }).priority).toBe(DEFAULT_PRIORITY);
+  });
+
+  it('keeps an empty list of insert formats', () => {
+    expect(normalizeConfig({ insertFormats: [] }).insertFormats).toEqual([]);
+  });
+
+  it('drops insert formats which are not strings and keeps the others', () => {
+    expect(normalizeConfig({ insertFormats: ['iso', 1, null, 'HH:mm'] }).insertFormats).toEqual([
+      'iso',
+      'HH:mm',
+    ]);
+  });
+
+  it('returns a copy of the default insert formats', () => {
+    expect(normalizeConfig({}).insertFormats).not.toBe(DEFAULT_INSERT_FORMATS);
   });
 });
 
