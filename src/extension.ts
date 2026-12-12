@@ -6,7 +6,6 @@ import { msUntilNextTick } from './schedule';
 import type { Alignment, ClockConfig } from './types';
 
 const SECTION = 'ownClock';
-const ITEM_ID = 'ownClock.clock';
 const COPY_COMMAND = 'ownClock.copy';
 const COPY_MESSAGE_MS = 2_000;
 
@@ -84,9 +83,11 @@ export function activate(context: vscode.ExtensionContext): void {
   applyConfig();
 }
 
+// No item id on purpose: VS Code (checked in 1.150) remembers every entry with an id and gives a
+// re-created item with the same id the old alignment and priority, so changes would need a reload.
+// Without an id, "Hide" in the status bar menu uses the extension id, which is also stable.
 function createItem(config: ClockConfig): vscode.StatusBarItem {
   const item = vscode.window.createStatusBarItem(
-    ITEM_ID,
     toStatusBarAlignment(config.alignment),
     statusBarPriority(config.alignment, config.priority),
   );
