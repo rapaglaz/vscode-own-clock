@@ -164,9 +164,25 @@
           "default": -10000,
           "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
         },
+        "ownClock.clickAction": {
+          "type": "string",
+          "order": 9,
+          "default": "copy",
+          "enum": [
+            "copy",
+            "insert",
+            "none"
+          ],
+          "enumDescriptions": [
+            "Copy the date and time to the clipboard.",
+            "Insert the date and time at the cursor, with the list of formats.",
+            "Nothing; the clock is only a display."
+          ],
+          "markdownDescription": "Action for a click on the clock. `insert` opens the list of the command **Own Clock: Insert Date and Time**, see `#ownClock.insertFormats#`."
+        },
         "ownClock.insertFormats": {
           "type": "array",
-          "order": 9,
+          "order": 10,
           "items": {
             "type": "string"
           },
@@ -181,7 +197,7 @@
         },
         "ownClock.insertInContextMenu": {
           "type": "boolean",
-          "order": 10,
+          "order": 11,
           "default": false,
           "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
         }

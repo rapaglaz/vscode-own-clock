@@ -168,6 +168,23 @@ export function formatLongDate(date: Date, locale: string, timeZone = ''): strin
   ).format(date);
 }
 
+/**
+ * Date and time for screen readers, for example "Saturday, December 12, 2026 at 10:41 PM".
+ * Intl builds a sentence of the locale, which reads better than a custom pattern like "[KW] W".
+ */
+export function formatAccessibleDateTime(
+  date: Date,
+  options: Omit<FormatOptions, 'format'>,
+): string {
+  return getFormatter(
+    resolveLocale(options.locale),
+    withZone(
+      withHourCycle({ dateStyle: 'full', timeStyle: 'short' }, options.hourCycle),
+      resolveTimeZone(options.timeZone ?? ''),
+    ),
+  ).format(date);
+}
+
 /** IANA name of the configured time zone, or of the system when the setting is empty or invalid. */
 export function effectiveTimeZone(timeZone = ''): string {
   return resolveTimeZone(timeZone) ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;

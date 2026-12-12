@@ -1,5 +1,5 @@
 import { isHourCycle } from './format';
-import type { Alignment, ClockConfig } from './types';
+import type { Alignment, ClickAction, ClockConfig } from './types';
 
 /** Low enough to put the clock at the outer edge, past the items of most other extensions. */
 export const DEFAULT_PRIORITY = -10_000;
@@ -19,6 +19,7 @@ export type RawConfig = {
   locale?: unknown;
   hourCycle?: unknown;
   alignment?: unknown;
+  clickAction?: unknown;
   priority?: unknown;
   insertFormats?: unknown;
   timeZone?: unknown;
@@ -27,6 +28,10 @@ export type RawConfig = {
 
 export function isAlignment(value: unknown): value is Alignment {
   return value === 'left' || value === 'right';
+}
+
+export function isClickAction(value: unknown): value is ClickAction {
+  return value === 'copy' || value === 'insert' || value === 'none';
 }
 
 /**
@@ -42,6 +47,7 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     extraTimeZones: asStringArray(raw.extraTimeZones, []),
     hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
     alignment: isAlignment(raw.alignment) ? raw.alignment : 'right',
+    clickAction: isClickAction(raw.clickAction) ? raw.clickAction : 'copy',
     priority:
       typeof raw.priority === 'number' && Number.isFinite(raw.priority)
         ? raw.priority
