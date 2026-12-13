@@ -1,3 +1,9 @@
+## [0.4.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.3.0...v0.4.0) (2026-12-13)
+
+### Changes
+
+* add week start, rfc3339 preset, copy format and toggle ([#13](https://github.com/rapaglaz/vscode-own-clock/issues/13)) ([bc5d87d](https://github.com/rapaglaz/vscode-own-clock/commit/bc5d87d05c077fba817a96a48c0e88cc011a5522))
+
 ## [0.3.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.2.0...v0.3.0) (2026-12-13)
 
 ### Changes
