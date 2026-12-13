@@ -1,17 +1,12 @@
 import * as vscode from 'vscode';
 import { statusBarPriority } from '../config/normalize';
 import type { Alignment, ClockConfig } from '../config/types';
-import {
-  compileFormat,
-  formatAccessibleDateTime,
-  formatCompiled,
-  resolveLocale,
-} from '../date-time/format';
+import { compileFormat, formatAccessibleDateTime, formatCompiled } from '../date-time/format';
 import { effectiveTimeZone, resolveTimeZone } from '../date-time/time-zone';
 import { parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
 import { msUntilNextTick, type TickUnit } from './schedule';
-import { createTooltipRenderer, resolveTooltipZones } from './tooltip';
+import { createTooltipRenderer, resolveTooltipContext } from './tooltip';
 import {
   resolveStatusBarZones,
   separatorColor,
@@ -30,12 +25,12 @@ type ZoneItem = {
 };
 
 export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean) {
-  let config = initialConfig;
+  let settings = initialConfig;
   let configuredZone: string | undefined;
   let icon = '';
-  let item = createItem(config);
+  let item = createItem(settings);
   let zoneItems: ZoneItem[] = [];
-  let tooltipZones = new Map<string, string>();
+  let tooltipContext: ReturnType<typeof resolveTooltipContext> | undefined;
   let clockFormat = compileFormat(initialConfig.format);
   let tickUnit: TickUnit = 'minute';
   let lastRenderedMinute: number;
@@ -47,20 +42,17 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     const minute = Math.floor(now.getTime() / 60_000);
     const refreshMinute = force || minute !== lastRenderedMinute;
     // Keep a single zone for the whole render, including second ticks between refreshes.
-    if (refreshMinute) {
+    if (!tooltipContext || refreshMinute) {
       const timeZone = configuredZone ?? effectiveTimeZone();
-      if (config.timeZone !== timeZone || tooltipZones.size === 0) {
-        const name = configuredZone ? config.timeZone : timeZone;
-        config = { ...config, timeZone };
-        tooltipZones = resolveTooltipZones(config, name);
+      if (tooltipContext?.config.timeZone !== timeZone) {
+        tooltipContext = resolveTooltipContext(settings, timeZone);
       }
     }
+    const { config } = tooltipContext;
     if (refreshMinute || clockFormat.showsSeconds) {
       item.text = withIcon(formatCompiled(now, config, clockFormat), icon, config.iconPosition);
     }
-    const renderTooltip = refreshMinute
-      ? createTooltipRenderer(now, config, tooltipZones)
-      : undefined;
+    const renderTooltip = refreshMinute ? createTooltipRenderer(now, tooltipContext) : undefined;
     if (renderTooltip) {
       // The main clock's accessible label and all tooltips show time to minute precision.
       item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
@@ -120,14 +112,14 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     });
   };
 
-  const applyConfig = (nextConfig: ClockConfig, command: string | undefined): void => {
-    if (config.format !== nextConfig.format) {
-      clockFormat = compileFormat(nextConfig.format);
+  const applyConfig = (config: ClockConfig, command: string | undefined): void => {
+    if (settings.format !== config.format) {
+      clockFormat = compileFormat(config.format);
     }
-    config = { ...nextConfig, locale: resolveLocale(nextConfig.locale) ?? '' };
-    configuredZone = resolveTimeZone(nextConfig.timeZone);
+    settings = config;
+    configuredZone = resolveTimeZone(config.timeZone);
     icon = resolveIcon(config.icon, config.customIcon);
-    tooltipZones.clear();
+    tooltipContext = undefined;
     // Alignment and priority of a status bar item are read-only, so a change needs a new item.
     if (
       item.alignment !== toStatusBarAlignment(config.alignment) ||

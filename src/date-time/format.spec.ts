@@ -58,8 +58,8 @@ describe('Gregorian calendar consistency', () => {
       for (const pattern of ['D MMMM YYYY', 'MMM', 'datetime']) {
         expect(format(pattern, date, locale)).toBe(format(pattern, date, gregorian));
       }
-      expect(formatAccessibleDateTime(date, { locale })).toBe(
-        formatAccessibleDateTime(date, { locale: gregorian }),
+      expect(formatAccessibleDateTime(date, { locale, timeZone: 'UTC' })).toBe(
+        formatAccessibleDateTime(date, { locale: gregorian, timeZone: 'UTC' }),
       );
     },
   );
@@ -183,7 +183,7 @@ describe('resolveLocale', () => {
 
 describe('formatLongDate', () => {
   it('formats the full date of the locale', () => {
-    expect(formatLongDate(SATURDAY_EVENING, 'en-US')).toBe('Saturday, December 12, 2026');
+    expect(formatLongDate(SATURDAY_EVENING, 'en-US', 'UTC')).toBe('Saturday, December 12, 2026');
   });
 });
 
@@ -273,10 +273,10 @@ describe('formatLongDate timeZone', () => {
 describe('formatAccessibleDateTime', () => {
   it('formats a full sentence of the locale', () => {
     // ICU puts a narrow no-break space before AM/PM.
-    expect(formatAccessibleDateTime(SATURDAY_EVENING, { locale: 'en-US' })).toMatch(
-      /^Saturday, December 12, 2026 at 10:41\sPM$/,
-    );
-    expect(formatAccessibleDateTime(SATURDAY_EVENING, { locale: 'de-DE' })).toBe(
+    expect(
+      formatAccessibleDateTime(SATURDAY_EVENING, { locale: 'en-US', timeZone: 'UTC' }),
+    ).toMatch(/^Saturday, December 12, 2026 at 10:41\sPM$/);
+    expect(formatAccessibleDateTime(SATURDAY_EVENING, { locale: 'de-DE', timeZone: 'UTC' })).toBe(
       'Samstag, 12. Dezember 2026 um 22:41',
     );
   });

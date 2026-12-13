@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeConfig, type RawConfig } from '../config/normalize';
-import { createTooltipRenderer, escapeMarkdown } from './tooltip';
+import { createTooltipRenderer, escapeMarkdown, resolveTooltipContext } from './tooltip';
 
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.
 const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
 
 const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string => {
   const config = normalizeConfig({ locale: 'en-US', ...raw });
-  return createTooltipRenderer(date, config)();
+  return createTooltipRenderer(date, resolveTooltipContext(config))();
 };
 
 describe('createTooltipRenderer', () => {
@@ -24,6 +24,16 @@ describe('createTooltipRenderer', () => {
       /^#### <span style="color:var\(--vscode-charts-red\);">Saturday, December 12, 2026<\/span>\n\n/,
     );
     expect(text).toContain('Week 50 · Europe/Berlin \\(UTC\\+1\\)');
+  });
+
+  it('names the fallback zone when the configured zone is not in effect', () => {
+    const config = normalizeConfig({ locale: 'en-US', timeZone: 'Europe/Kyiv' });
+    const text = createTooltipRenderer(
+      SATURDAY_EVENING,
+      resolveTooltipContext(config, 'Asia/Tokyo'),
+    )();
+    expect(text).toContain('Week 50 · Asia/Tokyo \\(UTC\\+9\\)');
+    expect(text).not.toContain('Kyiv');
   });
 
   it('shows the calendar of the month with today in the red of the theme', () => {
@@ -167,7 +177,7 @@ describe('createTooltipRenderer', () => {
     });
     const text = createTooltipRenderer(
       SATURDAY_EVENING,
-      config,
+      resolveTooltipContext(config),
     )({
       timeZone: 'Asia/Tokyo',
       configuredName: 'Asia/Tokyo',

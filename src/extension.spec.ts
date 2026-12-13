@@ -83,7 +83,7 @@ function startClock(
   settings: Record<string, unknown>,
   subscriptions: ExtensionContext['subscriptions'] = [],
 ) {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date('2026-12-12T14:59:58Z'));
   const items: ReturnType<typeof statusBarItem>[] = [];
   vscode.items.mockImplementation((alignment: number, priority: number) => {
@@ -386,6 +386,29 @@ describe('status bar updates', () => {
     expect(locales).not.toHaveBeenCalled();
     expect(resolved).not.toHaveBeenCalled();
   });
+
+  it.for(['pl-PL', 'de_DE', ''])(
+    'reuses locale "%s" and explicit zones across minute updates',
+    (locale, { onTestFinished }) => {
+      const [main, tokyo] = startClock({
+        locale,
+        timeZone: 'Europe/Berlin',
+        statusBarTimeZones: ['Asia/Tokyo'],
+        extraTimeZones: ['America/New_York'],
+      });
+      const locales = vi.spyOn(Intl, 'getCanonicalLocales');
+      const resolved = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions');
+      onTestFinished(() => {
+        locales.mockRestore();
+        resolved.mockRestore();
+      });
+      vi.advanceTimersByTime(62_000);
+      expect(main?.setAccessibility).toHaveBeenCalledTimes(3);
+      expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) New York');
+      expect(locales).not.toHaveBeenCalled();
+      expect(resolved).not.toHaveBeenCalled();
+    },
+  );
 
   it('reuses patterns between ticks and switches both clocks to minute precision', ({
     onTestFinished,

@@ -1,7 +1,7 @@
 import type { FormatPreset, HourCycle, WeekStart } from '../config/types';
 import { getFormatter } from './formatter-cache';
 import { compilePattern, formatPattern, type CompiledPattern } from './pattern';
-import { effectiveTimeZone, resolveTimeZone, withZone } from './time-zone';
+import { effectiveTimeZone, withZone } from './time-zone';
 
 export type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
@@ -92,10 +92,12 @@ export function formatDateTime(date: Date, options: FormatOptions): string {
   );
 }
 
-/** Clock settings are resolved once before rendering, outside the per-second path. */
+/** Status bar helpers receive validated settings. An empty locale selects the Intl default. */
+type ResolvedFormatOptions = { locale: string; timeZone: string; hourCycle?: HourCycle };
+
 export function formatCompiled(
   date: Date,
-  options: { locale: string; timeZone: string; hourCycle?: HourCycle },
+  options: ResolvedFormatOptions,
   format: CompiledFormat,
 ): string {
   const { timeZone, hourCycle } = options;
@@ -112,38 +114,31 @@ export function formatCompiled(
  * Short weekday and time for another time zone in the tooltip, for example "Sun 06:41".
  * The weekday shows when the other time zone is already on the next or previous day.
  */
-export function formatZoneTime(date: Date, options: Omit<FormatOptions, 'format'>): string {
+export function formatZoneTime(date: Date, options: ResolvedFormatOptions): string {
   const intlOptions = withHourCycle(
     { weekday: 'short', hour: '2-digit', minute: '2-digit' },
     options.hourCycle,
   );
-  return getFormatter(
-    resolveLocale(options.locale),
-    withZone(intlOptions, resolveTimeZone(options.timeZone ?? '')),
-  ).format(date);
+  return getFormatter(options.locale || undefined, withZone(intlOptions, options.timeZone)).format(
+    date,
+  );
 }
 
 /** Full date for the tooltip, for example "Saturday, December 12, 2026". */
-export function formatLongDate(date: Date, locale: string, timeZone = ''): string {
-  return getFormatter(
-    resolveLocale(locale),
-    withZone({ dateStyle: 'full' }, resolveTimeZone(timeZone)),
-  ).format(date);
+export function formatLongDate(date: Date, locale: string, timeZone: string): string {
+  return getFormatter(locale || undefined, withZone({ dateStyle: 'full' }, timeZone)).format(date);
 }
 
 /**
  * Date and time for screen readers, for example "Saturday, December 12, 2026 at 10:41 PM".
  * Intl builds a sentence of the locale, which reads better than a custom pattern like "[KW] W".
  */
-export function formatAccessibleDateTime(
-  date: Date,
-  options: Omit<FormatOptions, 'format'>,
-): string {
+export function formatAccessibleDateTime(date: Date, options: ResolvedFormatOptions): string {
   return getFormatter(
-    resolveLocale(options.locale),
+    options.locale || undefined,
     withZone(
       withHourCycle({ dateStyle: 'full', timeStyle: 'short' }, options.hourCycle),
-      resolveTimeZone(options.timeZone ?? ''),
+      options.timeZone,
     ),
   ).format(date);
 }
@@ -164,7 +159,7 @@ export function formatOffsetDifference(minutes: number): string {
  * 7 is Sunday). The default is Monday, the order of ISO 8601.
  */
 export function weekdayNames(locale: string, firstDay = 1): string[] {
-  const formatter = getFormatter(resolveLocale(locale), { weekday: 'short', timeZone: 'UTC' });
+  const formatter = getFormatter(locale || undefined, { weekday: 'short', timeZone: 'UTC' });
   // 5 January 2026 is a Monday; UTC dates and a UTC formatter never shift the day.
   return Array.from({ length: 7 }, (_, index) =>
     formatter.format(new Date(Date.UTC(2026, 0, 4 + firstDay + index))),
@@ -198,7 +193,7 @@ export function resolveWeekStart(weekStart: WeekStart, locale: string): number {
 /** Month and year as a title, for example "December 2026" or "grudzień 2026"; month is 1-12. */
 export function formatMonthYear(year: number, month: number, locale: string): string {
   // Without a day Intl uses the standalone form of the month, which is correct for a title.
-  return getFormatter(resolveLocale(locale), {
+  return getFormatter(locale || undefined, {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',

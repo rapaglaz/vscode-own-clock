@@ -6,6 +6,7 @@ import {
   formatOffsetDifference,
   formatUtcOffset,
   formatZoneTime,
+  resolveLocale,
   resolveWeekStart,
   weekdayNames,
 } from '../date-time/format';
@@ -14,6 +15,7 @@ import {
   effectiveTimeZone,
   offsetMinutesFromParts,
   resolveExtraZones,
+  resolveTimeZone,
   zonedParts,
   zoneLabel,
   type ZonedParts,
@@ -44,19 +46,26 @@ const CELL_PADDING = '&nbsp;&nbsp;';
 const SECTION_RULE = '\n\n---\n\n';
 
 /** Shared comparison order for all tooltips: main clock, status bar clocks, then extra zones. */
-export function resolveTooltipZones(
+export function resolveTooltipContext(
   config: ClockConfig,
-  mainName = config.timeZone,
-): Map<string, string> {
-  const mainZone = effectiveTimeZone(config.timeZone);
+  mainZone = effectiveTimeZone(config.timeZone),
+) {
   const additionalZones = [
     ...config.statusBarTimeZones.map(zone => zone.timeZone),
     ...config.extraTimeZones,
   ];
-  return new Map([
-    [mainZone, configuredZoneName(mainName, mainZone)],
-    ...resolveExtraZones(mainZone, additionalZones),
-  ]);
+  // A configured name that Intl rejects falls back to another zone, so it must not label that zone.
+  const mainName =
+    resolveTimeZone(config.timeZone) === mainZone
+      ? configuredZoneName(config.timeZone, mainZone)
+      : mainZone;
+  const zones = new Map([[mainZone, mainName], ...resolveExtraZones(mainZone, additionalZones)]);
+  const firstDay = config.tooltipCalendar ? resolveWeekStart(config.weekStart, config.locale) : 1;
+  return {
+    config: { ...config, timeZone: mainZone, locale: resolveLocale(config.locale) ?? '' },
+    firstDay,
+    zones,
+  };
 }
 
 type ZoneSnapshot = {
@@ -70,31 +79,35 @@ type ZoneSnapshot = {
 /** Share wall times and offsets across all tooltips for this refresh only. */
 export function createTooltipRenderer(
   date: Date,
-  config: ClockConfig,
-  tooltipZones: ReadonlyMap<string, string> = resolveTooltipZones(config),
+  context: ReturnType<typeof resolveTooltipContext>,
 ) {
+  const { config } = context;
+  const { locale, hourCycle } = config;
   const zones = new Map<string, ZoneSnapshot>();
-  for (const [timeZone, name] of tooltipZones) {
+  for (const [timeZone, name] of context.zones) {
     const parts = zonedParts(date, timeZone);
     zones.set(timeZone, {
       timeZone,
       parts,
       offset: offsetMinutesFromParts(date, parts),
       label: escapeHtml(zoneLabel(name)),
-      time: tooltipZones.size > 1 ? escapeHtml(formatZoneTime(date, { ...config, timeZone })) : '',
+      time:
+        context.zones.size > 1
+          ? escapeHtml(formatZoneTime(date, { locale, hourCycle, timeZone }))
+          : '',
     });
   }
 
   return (zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName'>): string => {
-    const timeZone = zone?.timeZone ?? effectiveTimeZone(config.timeZone);
+    const timeZone = zone?.timeZone ?? config.timeZone;
     const current = zones.get(timeZone);
     if (!current) {
       throw new Error(`Missing tooltip data for ${timeZone}`);
     }
-    const name = zone?.configuredName ?? tooltipZones.get(timeZone) ?? timeZone;
+    const name = zone?.configuredName ?? context.zones.get(timeZone) ?? timeZone;
     const sections = [header(date, config, current, name)];
     if (config.tooltipCalendar) {
-      const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
+      const firstDay = zone?.firstDay ?? context.firstDay;
       sections.push(calendar(current.parts, config, firstDay));
     }
     if (zones.size > 1) {
