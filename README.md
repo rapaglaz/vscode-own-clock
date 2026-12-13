@@ -72,26 +72,29 @@ Dates always use the Gregorian calendar, even when the locale specifies another 
 
 Any other value is a pattern. Tokens:
 
-| Token          | Output           | Example (`en-US`)  |
-| -------------- | ---------------- | ------------------ |
-| `YYYY` / `YY`  | Year             | `2026` / `26`      |
-| `MMMM` / `MMM` | Month name       | `December` / `Dec` |
-| `MM` / `M`     | Month            | `01` / `1`         |
-| `DD` / `D`     | Day of the month | `03` / `3`         |
-| `dddd` / `ddd` | Weekday name     | `Saturday` / `Sat` |
-| `HH` / `H`     | Hour, 0-23       | `05` / `5`         |
-| `hh` / `h`     | Hour, 1-12       | `10` / `10`        |
-| `A`            | Day period       | `PM`               |
-| `mm` / `m`     | Minute           | `04` / `4`         |
-| `ss` / `s`     | Second           | `09` / `9`         |
-| `WW` / `W`     | ISO 8601 week    | `05` / `5`         |
-| `Z`            | Offset from UTC  | `+01:00`           |
+| Token          | Output            | Example (`en-US`)  |
+| -------------- | ----------------- | ------------------ |
+| `YYYY` / `YY`  | Year              | `2026` / `26`      |
+| `MMMM` / `MMM` | Month name        | `December` / `Dec` |
+| `MM` / `M`     | Month             | `01` / `1`         |
+| `DD` / `D`     | Day of the month  | `03` / `3`         |
+| `dddd` / `ddd` | Weekday name      | `Saturday` / `Sat` |
+| `HH` / `H`     | Hour, 0-23        | `05` / `5`         |
+| `hh` / `h`     | Hour, 1-12        | `10` / `10`        |
+| `A`            | Day period        | `PM`               |
+| `mm` / `m`     | Minute            | `04` / `4`         |
+| `ss` / `s`     | Second            | `09` / `9`         |
+| `WW` / `W`     | ISO 8601 week     | `05` / `5`         |
+| `Z`            | Offset from UTC   | `+01:00`           |
+| `X`            | Unix seconds      | `1797111667`       |
+| `x`            | Unix milliseconds | `1797111667123`    |
 
 - Names come from `Intl.DateTimeFormat` and follow `ownClock.locale`. Numeric pattern tokens use ASCII digits.
 - Text in `[brackets]` stays as it is. Use brackets for letters which are also tokens, for example `[Uhr]`, or `[Z]` for the letter Z.
 - `Z` gives the offset of `ownClock.timeZone`, also `+00:00` for UTC.
 - When the pattern has a day token, month names use the form for a date. For example in Polish `D MMMM` gives `12 grudnia`, but `MMMM YYYY` gives `grudzień 2026`.
-- With `ss` or `s` the clock updates every second, otherwise at every full minute. The preset `rfc3339` has seconds.
+- `X` and `x` count seconds and milliseconds since 1970-01-01 00:00:00 UTC, independent of the time zone. Use `[X]` and `[x]` for literal letters.
+- The status bar updates once per second for `ss`, `s`, `X`, `x` and the `rfc3339` preset. Other formats update on the minute. Copy and insert use the milliseconds at the time of the command for `x`.
 
 Examples:
 

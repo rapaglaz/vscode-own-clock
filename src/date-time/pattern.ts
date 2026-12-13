@@ -24,13 +24,15 @@ type Token =
   | 'A'
   | 'WW'
   | 'W'
-  | 'Z';
+  | 'Z'
+  | 'X'
+  | 'x';
 
 type Part = { kind: 'literal'; text: string } | { kind: 'token'; token: Token };
 
 // Longer tokens come first, so that "MMMM" is not read as "MM" + "MM".
 const TOKEN_PATTERN =
-  /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|H|hh|h|mm|m|ss|s|A|WW|W|Z/g;
+  /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|H|hh|h|mm|m|ss|s|A|WW|W|Z|X|x/g;
 
 export type CompiledPattern = {
   kind: 'pattern';
@@ -49,7 +51,9 @@ export function compilePattern(pattern: string): CompiledPattern {
       part => part.kind === 'token' && (part.token === 'D' || part.token === 'DD'),
     ),
     showsSeconds: parts.some(
-      part => part.kind === 'token' && (part.token === 'ss' || part.token === 's'),
+      part =>
+        part.kind === 'token' &&
+        (part.token === 'ss' || part.token === 's' || part.token === 'X' || part.token === 'x'),
     ),
   };
 }
@@ -95,7 +99,7 @@ export function formatPattern(
 /** What a name token needs: the instant, the locale for the language and the time zone. */
 type NameContext = { date: Date; locale: string | undefined; timeZone: string };
 
-// Numbers come from the zoned parts, so that they are always ASCII digits with a fixed padding.
+// Use zoned parts for calendar and clock numbers to keep ASCII digits and fixed padding.
 // Intl formats names with the same time zone, so that a name and a number never disagree.
 function tokenValue(
   token: Token,
@@ -148,6 +152,10 @@ function tokenValue(
       return pad(isoWeekOf(zoned));
     case 'W':
       return String(isoWeekOf(zoned));
+    case 'X':
+      return String(Math.floor(names.date.getTime() / 1000));
+    case 'x':
+      return String(names.date.getTime());
     case 'Z':
       return formatIsoOffset(offsetMinutesFromParts(names.date, zoned));
   }

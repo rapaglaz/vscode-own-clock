@@ -5,8 +5,16 @@
       "type": "string",
       "order": 1,
       "default": "time",
-      "examples": ["time", "datetime", "iso", "rfc3339", "ddd DD.MM. HH:mm", "[KW] W, HH:mm:ss"],
-      "markdownDescription": "Text of the clock: a preset or a pattern.\n\n**Presets**\n- `time`: localized hours and minutes, for example `22:41`\n- `datetime`: localized weekday, date and time, for example `Sat 12 Dec, 22:41`\n- `iso`: fixed 24-hour format, for example `2026-12-12 22:41`\n- `rfc3339`: fixed 24-hour format with seconds and a UTC offset, for example `2026-12-12T22:41:07+01:00`\n\n**Pattern tokens**\n- `YYYY` `YY`: year\n- `MMMM` `MMM`: month name, `MM` `M`: month\n- `dddd` `ddd`: weekday, `DD` `D`: day\n- `HH` `H`: hour 0-23, `hh` `h`: hour 1-12, `A`: localized day period\n- `mm` `m`: minute, `ss` `s`: second\n- `WW` `W`: ISO week\n- `Z`: offset from UTC, for example `+01:00`\n- `[text]`: text as it is\n\nExample: `ddd DD.MM. HH:mm` gives `Sat 12.12. 22:41`. With seconds in the pattern the clock updates every second."
+      "examples": [
+        "time",
+        "datetime",
+        "iso",
+        "rfc3339",
+        "ddd DD.MM. HH:mm",
+        "[KW] W, HH:mm:ss",
+        "X"
+      ],
+      "markdownDescription": "Text of the clock: a preset or a pattern.\n\n**Presets**\n- `time`: localized hours and minutes, for example `22:41`\n- `datetime`: localized weekday, date and time, for example `Sat 12 Dec, 22:41`\n- `iso`: fixed 24-hour format, for example `2026-12-12 22:41`\n- `rfc3339`: fixed 24-hour format with seconds and a UTC offset, for example `2026-12-12T22:41:07+01:00`\n\n**Pattern tokens**\n- `YYYY` `YY`: year\n- `MMMM` `MMM`: month name, `MM` `M`: month\n- `dddd` `ddd`: weekday, `DD` `D`: day\n- `HH` `H`: hour 0-23, `hh` `h`: hour 1-12, `A`: localized day period\n- `mm` `m`: minute, `ss` `s`: second\n- `WW` `W`: ISO week\n- `Z`: offset from UTC, for example `+01:00`\n- `X`: Unix time in seconds, `x`: Unix time in milliseconds\n- `[text]`: text as it is\n\nExample: `ddd DD.MM. HH:mm` gives `Sat 12.12. 22:41`. Patterns with seconds, `X` or `x` update once per second."
     },
     "ownClock.locale": {
       "type": "string",
