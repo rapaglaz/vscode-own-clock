@@ -1,3 +1,9 @@
+## [0.5.6](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.5...v0.5.6) (2026-12-13)
+
+### Bug Fixes
+
+* left-align difference column in time zone tooltip ([15ba5b8](https://github.com/rapaglaz/vscode-own-clock/commit/15ba5b882e653723558a03abb0155fd281dc86b3))
+
 ## [0.5.5](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.4...v0.5.5) (2026-12-13)
 
 ### Bug Fixes
