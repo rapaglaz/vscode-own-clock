@@ -1,4 +1,5 @@
 import type { FormatPreset, HourCycle, WeekStart } from '../config/types';
+import { getFormatter, getSystemTimeZone } from './formatter-cache';
 
 export type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
@@ -224,16 +225,7 @@ export function formatAccessibleDateTime(
 
 /** IANA name of the configured time zone, or of the system when the setting is empty or invalid. */
 export function effectiveTimeZone(timeZone = ''): string {
-  const configured = resolveTimeZone(timeZone);
-  if (configured !== undefined) {
-    return configured;
-  }
-  const systemZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (lastSystemZone !== undefined && lastSystemZone !== systemZone) {
-    clearFormatterCache();
-  }
-  lastSystemZone = systemZone;
-  return systemZone;
+  return resolveTimeZone(timeZone) ?? getSystemTimeZone();
 }
 
 /**
@@ -529,27 +521,4 @@ function namePart(
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
-}
-
-// The clock renders up to every second; a new Intl.DateTimeFormat for every render is expensive.
-const formatters = new Map<string, Intl.DateTimeFormat>();
-let lastSystemZone: string | undefined;
-
-export function clearFormatterCache(): void {
-  formatters.clear();
-  lastSystemZone = undefined;
-}
-
-function getFormatter(
-  locale: string | undefined,
-  options: Intl.DateTimeFormatOptions,
-): Intl.DateTimeFormat {
-  const key = `${locale ?? ''}|${JSON.stringify(options)}`;
-  let formatter = formatters.get(key);
-  if (formatter === undefined) {
-    // Localized names must match the Gregorian numeric tokens, ISO weeks and calendar grid.
-    formatter = new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory' });
-    formatters.set(key, formatter);
-  }
-  return formatter;
 }

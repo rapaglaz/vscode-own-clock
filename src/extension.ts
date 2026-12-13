@@ -3,7 +3,7 @@ import { copyDateTime } from './commands/copy';
 import { insertDateTime } from './commands/insert';
 import { CONFIG_SECTION, readConfig } from './config/read';
 import type { ClickAction, ClockConfig } from './config/types';
-import { clearFormatterCache } from './date-time/format';
+import { clearFormatterCache } from './date-time/formatter-cache';
 import { createClock } from './status-bar/clock';
 
 const COPY_COMMAND = 'ownClock.copy';

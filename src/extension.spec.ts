@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ExtensionContext } from 'vscode';
 import { activate } from './extension';
 import * as dateTime from './date-time/format';
+import { getFormatter } from './date-time/formatter-cache';
 
 const vscode = vi.hoisted(() => ({
   items: vi.fn(),
@@ -151,36 +152,25 @@ describe('copy and insert commands', () => {
 });
 
 describe('formatter lifetime', () => {
-  function watchFormatter() {
-    const constructor = vi.spyOn(Intl, 'DateTimeFormat');
-    // Use a zone outside the clock configuration to detect retained, unused entries.
-    return () => {
-      constructor.mockClear();
-      expect(dateTime.resolveTimeZone('Pacific/Chatham')).toBe('Pacific/Chatham');
-      return constructor.mock.calls.length;
-    };
-  }
-
-  afterEach(() => vi.restoreAllMocks());
+  // Track an entry outside the clock configuration to detect retained, unused formatters.
+  const formatter = () => getFormatter('en-US', { timeZone: 'Pacific/Chatham' });
 
   it('releases cached formatters and cancels the timer on disposal', () => {
     const subscriptions: ExtensionContext['subscriptions'] = [];
     startClock({ format: 'HH:mm:ss' }, subscriptions);
-    const creations = watchFormatter();
-    creations();
+    const initial = formatter();
     expect(vi.getTimerCount()).toBe(1);
     subscriptions.forEach(subscription => subscription.dispose());
     expect(vi.getTimerCount()).toBe(0);
-    expect(creations()).toBe(1);
+    expect(formatter()).not.toBe(initial);
   });
 
   it('reuses formatters across ticks and appearance changes, then releases them on locale changes', () => {
     const settings = { locale: 'en-GB', timeZone: 'UTC', icon: 'none' };
     startClock(settings);
-    const creations = watchFormatter();
-    creations();
+    const initial = formatter();
     vi.advanceTimersByTime(60_000);
-    expect(creations()).toBe(0);
+    expect(formatter()).toBe(initial);
     const change = (key: string) =>
       vscode.onDidChangeConfiguration.mock.lastCall?.[0]({
         affectsConfiguration: (section: string) =>
@@ -188,22 +178,21 @@ describe('formatter lifetime', () => {
       });
     settings.icon = 'default';
     change('icon');
-    expect(creations()).toBe(0);
+    expect(formatter()).toBe(initial);
     settings.locale = 'pl-PL';
     change('locale');
-    expect(creations()).toBe(1);
+    expect(formatter()).not.toBe(initial);
   });
 
   it('releases old formatters only when the system zone actually changes on focus', () => {
     startClock({});
-    const creations = watchFormatter();
-    creations();
+    const initial = formatter();
     const focus = () => vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
     focus();
-    expect(creations()).toBe(0);
+    expect(formatter()).toBe(initial);
     vi.stubEnv('TZ', 'Asia/Tokyo');
     focus();
-    expect(creations()).toBe(1);
+    expect(formatter()).not.toBe(initial);
   });
 });
 
