@@ -5,7 +5,7 @@ import { compileFormat, formatAccessibleDateTime, formatCompiled } from '../date
 import { effectiveTimeZone, resolveTimeZone } from '../date-time/time-zone';
 import { parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
-import { msUntilNextTick, type TickUnit } from './schedule';
+import { createClockSchedule } from './schedule';
 import { createTooltipRenderer, resolveTooltipContext } from './tooltip';
 import {
   resolveStatusBarZones,
@@ -32,15 +32,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
   let zoneItems: ZoneItem[] = [];
   let tooltipContext: ReturnType<typeof resolveTooltipContext> | undefined;
   let clockFormat = compileFormat(initialConfig.format);
-  let tickUnit: TickUnit = 'minute';
-  let lastRenderedMinute: number;
-  let renderFailed = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let hidden = initiallyHidden;
 
-  const render = (now: Date, force: boolean): void => {
-    const minute = Math.floor(now.getTime() / 60_000);
-    const refreshMinute = force || minute !== lastRenderedMinute;
+  const schedule = createClockSchedule((now, refreshMinute) => {
     // Keep a single zone for the whole render, including second ticks between refreshes.
     if (!tooltipContext || refreshMinute) {
       const timeZone = configuredZone ?? effectiveTimeZone();
@@ -68,35 +62,12 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
         item.tooltip = buildTooltip(renderTooltip(zone));
       }
     }
-    lastRenderedMinute = minute;
-  };
-
-  const tick = (force = false): void => {
-    const now = new Date();
-    const started = now.getTime();
-    const deadline = started + msUntilNextTick(started, tickUnit);
-    try {
-      render(now, force || renderFailed);
-      renderFailed = false;
-    } catch (error) {
-      if (!renderFailed) {
-        console.error('Own Clock: could not refresh the clock.', error);
-      }
-      renderFailed = true;
-      // Wait for the next boundary to avoid a tight retry loop on slow failures.
-      timer = setTimeout(tick, msUntilNextTick(Date.now(), tickUnit));
-      return;
-    }
-    // Catch up immediately if rendering crossed the boundary or the system clock went back.
-    const finished = Date.now();
-    const delay = finished < started ? 0 : Math.max(0, deadline - finished);
-    timer = setTimeout(tick, delay);
-  };
+  });
 
   // A hidden clock has no timer, so that it costs nothing while nobody sees it.
   const restart = (): void => {
-    clearTimeout(timer);
     if (hidden) {
+      schedule.stop();
       item.hide();
       zoneItems.forEach(({ item, separator }) => {
         separator?.hide();
@@ -104,7 +75,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       });
       return;
     }
-    tick(true);
+    const showsSeconds =
+      clockFormat.showsSeconds || zoneItems.some(({ zone }) => zone.format.showsSeconds);
+    schedule.restart(showsSeconds ? 'second' : 'minute');
     item.show();
     zoneItems.forEach(({ item, separator }) => {
       separator?.show();
@@ -160,10 +133,6 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
         entry.separator = undefined;
       }
     });
-    tickUnit =
-      clockFormat.showsSeconds || zoneItems.some(({ zone }) => zone.format.showsSeconds)
-        ? 'second'
-        : 'minute';
     restart();
   };
 
@@ -176,7 +145,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     },
     // The items can be replaced after a change of the settings.
     dispose(): void {
-      clearTimeout(timer);
+      schedule.stop();
       item.dispose();
       zoneItems.forEach(disposeZoneItem);
     },

@@ -1,7 +1,34 @@
-import { describe, expect, it } from 'vitest';
-import { msUntilNextTick } from './schedule';
+import { describe, expect, it, vi } from 'vitest';
+import { createClockSchedule, msUntilNextTick } from './schedule';
 
 const at = (iso: string): number => Date.parse(iso);
+
+describe('createClockSchedule', () => {
+  it('refreshes the whole clock on restart and at minute boundaries', ({ onTestFinished }) => {
+    vi.useFakeTimers({ now: at('2026-12-12T22:41:58.500Z') });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const render = vi.fn();
+    const schedule = createClockSchedule(render);
+    schedule.restart('second');
+    vi.advanceTimersByTime(1_500);
+    expect(render.mock.calls.map(([, refreshMinute]) => refreshMinute)).toEqual([
+      true,
+      false,
+      true,
+    ]);
+
+    schedule.restart('minute');
+    expect(render).toHaveBeenCalledTimes(4);
+    expect(render).toHaveBeenLastCalledWith(new Date('2026-12-12T22:42:00Z'), true);
+    vi.advanceTimersByTime(59_999);
+    expect(render).toHaveBeenCalledTimes(4);
+    expect(vi.getTimerCount()).toBe(1);
+    schedule.stop();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
 
 describe('msUntilNextTick', () => {
   it('returns the rest of the current second', () => {

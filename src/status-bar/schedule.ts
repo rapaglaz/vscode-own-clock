@@ -17,3 +17,47 @@ export function msUntilNextTick(now: number, unit: TickUnit): number {
   const elapsed = ((now % size) + size) % size;
   return size - elapsed;
 }
+
+/** Drive all clocks with one timer. Restarts and recovery always refresh the entire display. */
+export function createClockSchedule(render: (now: Date, refreshMinute: boolean) => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let renderFailed = false;
+
+  function stop(): void {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+
+  function restart(unit: TickUnit): void {
+    stop();
+    let lastRenderedMinute: number | undefined;
+
+    function tick(): void {
+      const now = new Date();
+      const started = now.getTime();
+      const minute = Math.floor(started / UNIT_MS.minute);
+      const deadline = started + msUntilNextTick(started, unit);
+      try {
+        render(now, renderFailed || minute !== lastRenderedMinute);
+        lastRenderedMinute = minute;
+        renderFailed = false;
+      } catch (error) {
+        if (!renderFailed) {
+          console.error('Own Clock: could not refresh the clock.', error);
+        }
+        renderFailed = true;
+        // Wait for the next boundary to avoid a tight retry loop on slow failures.
+        timer = setTimeout(tick, msUntilNextTick(Date.now(), unit));
+        return;
+      }
+      // Catch up immediately if rendering crossed the boundary or the system clock went back.
+      const finished = Date.now();
+      const delay = finished < started ? 0 : Math.max(0, deadline - finished);
+      timer = setTimeout(tick, delay);
+    }
+
+    tick();
+  }
+
+  return { restart, stop };
+}
