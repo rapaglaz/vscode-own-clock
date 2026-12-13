@@ -22,6 +22,10 @@ export async function insertDateTime(
   // Formatted now and not when the QuickPick opened, so that a long open QuickPick never
   // inserts an old time. The preview can differ by one minute or second.
   const text = formatDateTime(new Date(), { ...config, format });
+  if (text === '') {
+    void vscode.window.showWarningMessage('Own Clock: the date format produced no text.');
+    return;
+  }
   let applied: boolean;
   try {
     applied = await editor.edit(builder => {
@@ -89,16 +93,19 @@ async function promptCustomFormat(
     prompt: 'Preset or pattern, for example DD.MM.YYYY or [KW] W',
     value: initial,
     valueSelection: [0, initial.length],
-    validateInput: input =>
-      input.trim() === ''
+    validateInput: input => {
+      const preview =
+        input.trim() === '' ? '' : formatDateTime(new Date(), { ...config, format: input });
+      return preview === ''
         ? {
-            message: 'Type a preset or a pattern.',
+            message: 'Type a preset or a pattern that produces text.',
             severity: vscode.InputBoxValidationSeverity.Error,
           }
         : {
-            message: `Preview: ${formatDateTime(new Date(), { ...config, format: input })}`,
+            message: `Preview: ${preview}`,
             severity: vscode.InputBoxValidationSeverity.Info,
-          },
+          };
+    },
   });
   const format = parseStoredFormat(value);
   if (format !== undefined) {

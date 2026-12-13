@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ExtensionContext } from 'vscode';
+import { InputBoxValidationSeverity, type ExtensionContext } from 'vscode';
 import { activate } from './extension';
 import * as dateTime from './date-time/format';
 import { getFormatter } from './date-time/formatter-cache';
@@ -23,6 +23,7 @@ const vscode = vi.hoisted(() => ({
 }));
 
 vi.mock('vscode', () => ({
+  InputBoxValidationSeverity: { Info: 1, Error: 3 },
   QuickPickItemKind: { Separator: -1 },
   StatusBarAlignment: { Left: 1, Right: 2 },
   MarkdownString: class {
@@ -112,6 +113,35 @@ afterEach(() => {
 });
 
 describe('copy and insert commands', () => {
+  it('keeps the clipboard when the configured copy format produces no text', async () => {
+    startClock({ copyFormat: '[]' });
+    await vscode.commands.get('ownClock.copy')?.();
+    expect(vscode.writeText).not.toHaveBeenCalled();
+    expect(vscode.setStatusBarMessage).not.toHaveBeenCalled();
+    expect(vscode.showWarningMessage).toHaveBeenCalledOnce();
+  });
+
+  it.each(['argument', 'picker'])('keeps selections for empty output from the %s', async source => {
+    startClock({ insertFormats: ['[]'] });
+    const args = { format: '[]' };
+    if (source === 'picker') {
+      vscode.showQuickPick.mockResolvedValueOnce(args);
+    }
+    await vscode.commands.get('ownClock.insert')?.(source === 'argument' ? args : undefined);
+    expect(vscode.edit).not.toHaveBeenCalled();
+    expect(vscode.showWarningMessage).toHaveBeenCalledOnce();
+  });
+
+  it('rejects custom formats with an empty preview before saving', async () => {
+    startClock({});
+    vscode.showQuickPick.mockResolvedValueOnce({ custom: true });
+    await vscode.commands.get('ownClock.insert')?.();
+    const { validateInput } = vscode.showInputBox.mock.calls[0]![0];
+    expect(validateInput('[]').severity).toBe(InputBoxValidationSeverity.Error);
+    expect(validateInput('[]YYYY').severity).toBe(InputBoxValidationSeverity.Info);
+    expect(vscode.updateState).not.toHaveBeenCalled();
+  });
+
   it('warns without reporting success when the clipboard is unavailable', async () => {
     startClock({});
     vscode.writeText.mockRejectedValueOnce(new Error('Clipboard busy'));
