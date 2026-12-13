@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import metadata from '../../package.json';
 import { properties } from '../../manifest/settings.json';
 import { isHourCycle, isWeekStart } from '../date-time/format';
 import { parseColor } from '../status-bar/color';
@@ -102,5 +103,12 @@ describe('settings manifest', () => {
         value === '' || resolveIcon('custom', value) !== DEFAULT_ICON,
       );
     }
+  });
+});
+
+it('declares separate entry points for the desktop and web hosts', () => {
+  expect(metadata).toMatchObject({
+    main: './dist/extension.js',
+    browser: './dist/extension-web.js',
   });
 });

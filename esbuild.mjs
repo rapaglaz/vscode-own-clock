@@ -33,7 +33,7 @@ const extensionFiles = {
     build.onLoad({ filter: /[/\\]src[/\\]extension\.ts$/ }, async () => {
       try {
         const manifest = await createExtensionManifest();
-        if (manifest.main !== metadata.main) {
+        if (manifest.main !== metadata.main || manifest.browser !== metadata.browser) {
           throw new Error('Restart watch after changing the extension entry point.');
         }
         await mkdir(join(extensionRoot, 'images'), { recursive: true });
@@ -51,27 +51,41 @@ const extensionFiles = {
   },
 };
 
-const context = await esbuild.context({
+const shared = {
   entryPoints: ['src/extension.ts'],
-  outfile: join(extensionRoot, metadata.main),
-  plugins: [extensionFiles],
   bundle: true,
   // The extension host loads extensions with require(), so the bundle stays CommonJS.
   format: 'cjs',
-  platform: 'node',
-  // Node version of the oldest supported VS Code (engines.vscode ^1.101.0, Electron 35, Node 22.15).
-  target: 'node22',
   // Provided by the extension host at runtime, there is no package to bundle.
   external: ['vscode'],
   minify: production,
   sourcemap: !production,
   sourcesContent: false,
   logLevel: 'info',
-});
+};
 
-if (watch) {
-  await context.watch();
-} else {
-  await context.rebuild();
-  await context.dispose();
+// Only the desktop build writes the shared manifest and assets.
+await Promise.all([
+  build({
+    platform: 'node',
+    // Node version of the oldest supported VS Code (engines.vscode ^1.101.0).
+    target: 'node22',
+    outfile: join(extensionRoot, metadata.main),
+    plugins: [extensionFiles],
+  }),
+  build({
+    platform: 'browser',
+    target: 'es2022',
+    outfile: join(extensionRoot, metadata.browser),
+  }),
+]);
+
+async function build(options) {
+  const config = { ...shared, ...options };
+  if (watch) {
+    const context = await esbuild.context(config);
+    await context.watch();
+  } else {
+    await esbuild.build(config);
+  }
 }
