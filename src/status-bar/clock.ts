@@ -42,8 +42,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hidden = initiallyHidden;
 
-  const render = (force = false): void => {
-    const now = new Date();
+  const render = (now: Date, force: boolean): void => {
     const minute = Math.floor(now.getTime() / 60_000);
     const refreshMinute = force || minute !== lastRenderedMinute;
     // Keep a single zone for the whole render, including second ticks between refreshes.
@@ -78,16 +77,15 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     lastRenderedMinute = minute;
   };
 
-  // A chain of timeouts instead of setInterval: every tick aligns again to the boundary,
-  // so that the clock does not drift and changes exactly at the full second or minute.
-  const scheduleNext = (): void => {
-    timer = setTimeout(
-      () => {
-        render();
-        scheduleNext();
-      },
-      msUntilNextTick(Date.now(), tickUnit),
-    );
+  const tick = (force = false): void => {
+    const now = new Date();
+    const started = now.getTime();
+    const deadline = started + msUntilNextTick(started, tickUnit);
+    render(now, force);
+    // Catch up immediately if rendering crossed the boundary or the system clock went back.
+    const finished = Date.now();
+    const delay = finished < started ? 0 : Math.max(0, deadline - finished);
+    timer = setTimeout(tick, delay);
   };
 
   // A hidden clock has no timer, so that it costs nothing while nobody sees it.
@@ -101,8 +99,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       });
       return;
     }
-    render(true);
-    scheduleNext();
+    tick(true);
     item.show();
     zoneItems.forEach(({ item, separator }) => {
       separator?.show();

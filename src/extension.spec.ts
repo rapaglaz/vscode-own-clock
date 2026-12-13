@@ -481,6 +481,40 @@ describe('status bar updates', () => {
     expect(tokyo?.setTooltip).toHaveBeenCalledTimes(3);
   });
 
+  it.each([
+    ['HH:mm', '15:00', '15:01', 60_000],
+    ['HH:mm:ss', '15:00:00', '15:00:01', 1_000],
+  ] as const)(
+    'catches up when rendering %s crosses a tick boundary',
+    (format, current, next, interval) => {
+      const [main] = startClock({ format, timeZone: 'UTC' });
+      vi.setSystemTime(new Date('2026-12-12T14:59:59.998Z'));
+      main?.setText.mockImplementationOnce(() => {
+        vi.setSystemTime(new Date('2026-12-12T15:00:00.002Z'));
+      });
+      vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
+
+      vi.advanceTimersByTime(1);
+      expect(main?.setText).toHaveBeenLastCalledWith(current);
+      expect(vi.getTimerCount()).toBe(1);
+      vi.advanceTimersByTime(interval - 3);
+      expect(main?.setText).toHaveBeenLastCalledWith(next);
+    },
+  );
+
+  it('catches up when the system clock moves backwards during rendering', () => {
+    const [main] = startClock({ format: 'HH:mm', timeZone: 'UTC' });
+    main?.setText.mockImplementationOnce(() => {
+      vi.setSystemTime(new Date('2026-12-12T13:59:58Z'));
+    });
+    vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
+
+    vi.advanceTimersByTime(1);
+    expect(main?.setText).toHaveBeenLastCalledWith('13:59');
+    vi.advanceTimersByTime(1_999);
+    expect(main?.setText).toHaveBeenLastCalledWith('14:00');
+  });
+
   it('switches from minute ticks to second ticks when the main clock gains seconds', () => {
     const settings = { format: 'HH:mm' };
     const [main] = startClock(settings);
