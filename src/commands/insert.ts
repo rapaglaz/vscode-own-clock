@@ -102,7 +102,11 @@ async function promptCustomFormat(
   });
   const format = parseStoredFormat(value);
   if (format !== undefined) {
-    await state.update(LAST_CUSTOM_FORMAT_KEY, format);
+    try {
+      await state.update(LAST_CUSTOM_FORMAT_KEY, format);
+    } catch (error) {
+      console.warn('Own Clock: could not save the last custom format.', error);
+    }
   }
   return format;
 }

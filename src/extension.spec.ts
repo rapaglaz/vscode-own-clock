@@ -144,6 +144,29 @@ describe('copy and insert commands', () => {
     expect(vscode.showWarningMessage).not.toHaveBeenCalled();
   });
 
+  it('inserts at every selection even if saving the custom format fails', async ({
+    onTestFinished,
+  }) => {
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    onTestFinished(() => log.mockRestore());
+    startClock({ timeZone: 'UTC' });
+    vscode.showQuickPick.mockResolvedValueOnce({ custom: true });
+    vscode.showInputBox.mockResolvedValueOnce(' YYYY-MM-DD ');
+    const error = new Error('Storage unavailable');
+    vscode.updateState.mockRejectedValueOnce(error);
+
+    await vscode.commands.get('ownClock.insert')?.();
+
+    expect(vscode.updateState).toHaveBeenCalledWith('ownClock.lastCustomFormat', 'YYYY-MM-DD');
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('Own Clock'), error);
+    expect(vscode.edit).toHaveBeenCalledOnce();
+    expect(vscode.replace.mock.calls).toEqual([
+      [{ index: 0 }, '2026-12-12'],
+      [{ index: 1 }, '2026-12-12'],
+    ]);
+    expect(vscode.showWarningMessage).not.toHaveBeenCalled();
+  });
+
   it.each(['picker', 'custom format'])('cancels the %s without editing or warning', async step => {
     startClock({});
     vscode.showQuickPick.mockResolvedValueOnce(step === 'picker' ? undefined : { custom: true });
