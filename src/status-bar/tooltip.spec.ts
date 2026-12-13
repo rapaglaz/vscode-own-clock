@@ -99,18 +99,24 @@ describe('buildTooltipMarkdown', () => {
     expect(tooltip({ tooltipCalendar: false })).not.toContain(':---:');
   });
 
-  it('shows extra time zones as a table with icons', () => {
+  it('shows extra time zones in a full-width table with icons', () => {
     const text = tooltip({
       locale: 'en-GB',
       hourCycle: '24h',
       extraTimeZones: ['America/New_York', 'Asia/Tokyo', 'Australia/Broken_Hill'],
     });
-    expect(text).toContain('| Time zone | &nbsp;&nbsp;Time | &nbsp;&nbsp;Difference |');
-    expect(text).toContain('| :--- | ---: | ---: |');
-    expect(text).toContain('| $(globe) New York | &nbsp;&nbsp;Sat 17:41 | &nbsp;&nbsp;\\-5 h |');
-    expect(text).toContain('| $(globe) Tokyo | &nbsp;&nbsp;Sun 07:41 | &nbsp;&nbsp;\\+9 h |');
+    expect(text).toContain('<table width="100%">');
+    expect(text).toContain('<th align="left">&nbsp;&nbsp;Time zone</th>');
+    expect(text).toContain('<th align="left">&nbsp;&nbsp;Time</th>');
+    expect(text).toContain('<th align="right">&nbsp;&nbsp;Difference&nbsp;&nbsp;</th>');
     expect(text).toContain(
-      '| $(globe) Broken Hill | &nbsp;&nbsp;Sun 09:11 | &nbsp;&nbsp;\\+10 h 30 min |',
+      '<td>&nbsp;&nbsp;$(globe) New York</td><td>&nbsp;&nbsp;Sat 17:41</td><td align="right">&nbsp;&nbsp;-5 h&nbsp;&nbsp;</td>',
+    );
+    expect(text).toContain(
+      '<td>&nbsp;&nbsp;$(globe) Tokyo</td><td>&nbsp;&nbsp;Sun 07:41</td><td align="right">&nbsp;&nbsp;+9 h&nbsp;&nbsp;</td>',
+    );
+    expect(text).toContain(
+      '<td>&nbsp;&nbsp;$(globe) Broken Hill</td><td>&nbsp;&nbsp;Sun 09:11</td><td align="right">&nbsp;&nbsp;+10 h 30 min&nbsp;&nbsp;</td>',
     );
   });
 
@@ -118,15 +124,19 @@ describe('buildTooltipMarkdown', () => {
     expect(tooltip()).not.toContain('Time zone');
   });
 
-  it('keeps the calendar and comparison as distinct tables with a compact gap', () => {
+  it('uses the same separator between the header, calendar and comparison', () => {
     const sections = tooltip({ extraTimeZones: ['Asia/Tokyo'] }).split('\n\n---\n\n');
-    expect(sections).toHaveLength(3);
-    expect(sections[1]).toMatch(/\|\n\n\| Time zone \|/);
+    expect(sections).toEqual([
+      expect.stringMatching(/^#### /),
+      expect.stringMatching(/^\*\*December 2026\*\*/),
+      expect.stringMatching(/^<p><\/p>\n\n<table width="100%">/),
+      '_Click to copy_',
+    ]);
   });
 
   it('separates the comparison from the date header with a rule when the calendar is hidden', () => {
     const text = tooltip({ extraTimeZones: ['Asia/Tokyo'], tooltipCalendar: false });
-    expect(text).toContain('\n\n---\n\n| Time zone |');
+    expect(text).toContain('\n\n---\n\n<p></p>\n\n<table width="100%">');
   });
 
   it('shows the hint of the click action', () => {
@@ -150,8 +160,10 @@ describe('buildTooltipMarkdown', () => {
     expect(text).toContain('Sunday, 13 December 2026');
     expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
     expect(text).toContain('<b>13</b>');
-    expect(text).toContain('| $(globe) London | &nbsp;&nbsp;Sat 22:41 | &nbsp;&nbsp;\\-9 h |');
-    expect(text).not.toContain('| $(globe) Tokyo |');
+    expect(text).toContain(
+      '<td>&nbsp;&nbsp;$(globe) London</td><td>&nbsp;&nbsp;Sat 22:41</td><td align="right">&nbsp;&nbsp;-9 h&nbsp;&nbsp;</td>',
+    );
+    expect(text).not.toContain('$(globe) Tokyo');
     expect(text).toMatch(/_Click to copy from the main clock_$/);
   });
 });

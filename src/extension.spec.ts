@@ -89,23 +89,23 @@ describe('status bar updates', () => {
       item.setTooltip.mock.lastCall?.[0].value
         .replaceAll('&nbsp;', '')
         .split('\n')
-        .filter(line => line.startsWith('| $(globe)')),
+        .filter(line => line.startsWith('<tr><td>$(globe)')),
     );
     expect(rows).toEqual([
       [
-        '| $(globe) New York | Sat 09:59 | \\-6 h |',
-        '| $(globe) London | Sat 14:59 | \\-1 h |',
-        '| $(globe) Tokyo | Sat 23:59 | \\+8 h |',
+        '<tr><td>$(globe) New York</td><td>Sat 09:59</td><td align="right">-6 h</td></tr>',
+        '<tr><td>$(globe) London</td><td>Sat 14:59</td><td align="right">-1 h</td></tr>',
+        '<tr><td>$(globe) Tokyo</td><td>Sat 23:59</td><td align="right">+8 h</td></tr>',
       ],
       [
-        '| $(globe) Berlin | Sat 15:59 | \\+6 h |',
-        '| $(globe) London | Sat 14:59 | \\+5 h |',
-        '| $(globe) Tokyo | Sat 23:59 | \\+14 h |',
+        '<tr><td>$(globe) Berlin</td><td>Sat 15:59</td><td align="right">+6 h</td></tr>',
+        '<tr><td>$(globe) London</td><td>Sat 14:59</td><td align="right">+5 h</td></tr>',
+        '<tr><td>$(globe) Tokyo</td><td>Sat 23:59</td><td align="right">+14 h</td></tr>',
       ],
       [
-        '| $(globe) Berlin | Sat 15:59 | \\+1 h |',
-        '| $(globe) New York | Sat 09:59 | \\-5 h |',
-        '| $(globe) Tokyo | Sat 23:59 | \\+9 h |',
+        '<tr><td>$(globe) Berlin</td><td>Sat 15:59</td><td align="right">+1 h</td></tr>',
+        '<tr><td>$(globe) New York</td><td>Sat 09:59</td><td align="right">-5 h</td></tr>',
+        '<tr><td>$(globe) Tokyo</td><td>Sat 23:59</td><td align="right">+9 h</td></tr>',
       ],
     ]);
   });

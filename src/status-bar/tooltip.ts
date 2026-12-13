@@ -63,12 +63,12 @@ export function buildTooltipMarkdown(
 ): string {
   const tooltipConfig = zone === undefined ? config : { ...config, timeZone: zone.timeZone };
   const sections = [header(date, tooltipConfig)];
-  const zones = zoneTable(date, tooltipConfig, tooltipZones);
   if (tooltipConfig.tooltipCalendar) {
     const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
-    const month = calendar(date, tooltipConfig, firstDay);
-    sections.push(zones === undefined ? month : `${month}\n\n${zones}`);
-  } else if (zones !== undefined) {
+    sections.push(calendar(date, tooltipConfig, firstDay));
+  }
+  const zones = zoneTable(date, tooltipConfig, tooltipZones);
+  if (zones !== undefined) {
     sections.push(zones);
   }
   const hints = zone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
@@ -80,8 +80,7 @@ export function buildTooltipMarkdown(
 }
 
 /**
- * Escapes Markdown characters with a backslash. Names from Intl are not under our control,
- * `|` would break a table cell and `$(` would start a theme icon.
+ * Escapes Markdown characters with a backslash, including table separators and theme icons.
  */
 export function escapeMarkdown(text: string): string {
   return text.replace(/[\\`*_{}[\]()#+\-.!|<>~$]/g, '\\$&');
@@ -161,21 +160,28 @@ function zoneTable(
   const rows = zones.map(zone => {
     const time = formatZoneTime(date, { ...config, timeZone: zone });
     const difference = formatOffsetDifference(zoneOffsetMinutes(date, zone) - clockOffset);
-    return zoneTableRow(
-      `$(globe) ${escapeMarkdown(zoneLabel(zone))}`,
-      escapeMarkdown(time),
-      escapeMarkdown(difference),
-    );
+    return `<tr><td>${CELL_PADDING}$(globe) ${escapeHtml(zoneLabel(zone))}</td><td>${CELL_PADDING}${escapeHtml(time)}</td><td align="right">${CELL_PADDING}${escapeHtml(difference)}${CELL_PADDING}</td></tr>`;
   });
   return [
-    zoneTableRow('Time zone', 'Time', 'Difference'),
-    tableRow([':---', '---:', '---:']),
+    // Use the hover's paragraph margin above the table, like the calendar title.
+    '<p></p>',
+    '',
+    // VS Code preserves the width attribute on tables in Markdown tooltips.
+    '<table width="100%">',
+    `<thead><tr><th align="left">${CELL_PADDING}Time zone</th><th align="left">${CELL_PADDING}Time</th><th align="right">${CELL_PADDING}Difference${CELL_PADDING}</th></tr></thead>`,
+    '<tbody>',
     ...rows,
+    '</tbody>',
+    '</table>',
   ].join('\n');
 }
 
-function zoneTableRow(zone: string, time: string, difference: string): string {
-  return tableRow([zone, `${CELL_PADDING}${time}`, `${CELL_PADDING}${difference}`]);
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('$', '&#36;');
 }
 
 function tableRow(cells: readonly string[]): string {
