@@ -1,0 +1,80 @@
+import { parseColor } from './color';
+import { DEFAULT_FORMAT, formatDateTime, resolveTimeZone, showsSeconds, zoneLabel } from './format';
+import type { ClockConfig, StatusBarZone } from './types';
+
+/** A time zone of the status bar with a known IANA name and all defaults applied. */
+export type ResolvedZone = {
+  /** Canonical IANA name. */
+  timeZone: string;
+  label: string;
+  format: string;
+  /** Hex color or theme color id; empty means the color of the clock. */
+  color: string;
+};
+
+// Steps between the priorities of the zones. Small enough that a thousand zones stay between the
+// clock and an item of another extension at the next integer priority.
+const ZONE_PRIORITY_STEP = 1 / 1000;
+
+/**
+ * Time zones for the status bar: unknown names are left out, the label defaults to the city of
+ * the IANA name and the format to the `time` preset. The time zone of the clock stays, because
+ * the user lists these zones explicitly, for example to show the own zone with a label.
+ */
+export function resolveStatusBarZones(zones: readonly StatusBarZone[]): ResolvedZone[] {
+  const result: ResolvedZone[] = [];
+  for (const zone of zones) {
+    const timeZone = resolveTimeZone(zone.timeZone);
+    if (timeZone !== undefined) {
+      result.push({
+        timeZone,
+        label: zone.label.trim() || zoneLabel(timeZone),
+        format: zone.format.trim() || DEFAULT_FORMAT,
+        color: zone.color.trim(),
+      });
+    }
+  }
+  return result;
+}
+
+/**
+ * Label and time of one zone, for example "London 21:41", for the status bar and for screen
+ * readers. Locale and hour cycle of the clock apply.
+ */
+export function zoneText(date: Date, config: ClockConfig, zone: ResolvedZone): string {
+  const time = formatDateTime(date, {
+    format: zone.format,
+    locale: config.locale,
+    hourCycle: config.hourCycle,
+    timeZone: zone.timeZone,
+  });
+  return `${zone.label} ${time}`;
+}
+
+/** VS Code supplies the gap before the separator. Pad the label on the other side. */
+export function statusBarText(separator: string, zoneText: string): string {
+  const trimmed = separator.trim();
+  return trimmed === '' ? zoneText : `${trimmed}\u00a0\u00a0\u00a0${zoneText}`;
+}
+
+/**
+ * Priority of VS Code for the zone at `index`, from the priority of VS Code of the clock. VS Code
+ * puts a higher priority more to the left on both sides, so a slightly lower priority puts the
+ * zones right after the clock, in the order of the setting.
+ */
+export function zonePriority(clockPriority: number, index: number): number {
+  return clockPriority - (index + 1) * ZONE_PRIORITY_STEP;
+}
+
+/**
+ * Color setting of a zone: its own color, or the color of the clock when the own color is empty
+ * or an invalid hex value. A typo then keeps the look of the clock and not the theme default.
+ */
+export function zoneColor(zone: ResolvedZone, clockColor: string): string {
+  return parseColor(zone.color).kind === 'default' ? clockColor : zone.color;
+}
+
+/** True when the clock or one of the zones renders seconds, so that the timer ticks every second. */
+export function anyShowsSeconds(clockFormat: string, zones: readonly ResolvedZone[]): boolean {
+  return showsSeconds(clockFormat) || zones.some(zone => showsSeconds(zone.format));
+}

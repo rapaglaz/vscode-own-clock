@@ -14,6 +14,18 @@ export type IconMode = 'none' | 'default' | 'custom';
 
 export type IconPosition = 'before' | 'after';
 
+/** A time zone of the status bar; empty label and format mean the defaults. */
+export type StatusBarZone = {
+  /** IANA time zone. */
+  timeZone: string;
+  /** Text before the time; empty means the city of the IANA name. */
+  label: string;
+  /** Preset or pattern; empty means the `time` preset. */
+  format: string;
+  /** Hex color or theme color id; empty means the color of the clock. */
+  color: string;
+};
+
 export type ClockConfig = {
   /** A preset or a custom pattern. */
   format: string;
@@ -25,6 +37,10 @@ export type ClockConfig = {
   timeZone: string;
   /** IANA time zones which the tooltip shows next to the clock. */
   extraTimeZones: string[];
+  /** Time zones which the status bar shows after the clock. */
+  statusBarTimeZones: StatusBarZone[];
+  /** Text before every zone in the status bar, for example `|`; empty means none. */
+  statusBarTimeZoneSeparator: string;
   /** Shows the calendar of the month in the tooltip. */
   tooltipCalendar: boolean;
   /** First day of the week in the calendar; `default` follows the locale. */
