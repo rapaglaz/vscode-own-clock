@@ -6,14 +6,14 @@
       "order": 1,
       "default": "time",
       "examples": ["time", "datetime", "iso", "rfc3339", "ddd DD.MM. HH:mm", "[KW] W, HH:mm:ss"],
-      "markdownDescription": "Text of the clock: a preset or a pattern.\n\n**Presets** (follow the locale)\n- `time`: hours and minutes, for example `22:41`\n- `datetime`: weekday, date and time, for example `Sat 12 Dec, 22:41`\n- `iso`: `2026-12-12 22:41`\n- `rfc3339`: `2026-12-12T22:41:07+01:00`, with seconds and the offset from UTC\n\n**Pattern tokens**\n- `YYYY` `YY`: year\n- `MMMM` `MMM`: month name, `MM` `M`: month\n- `dddd` `ddd`: weekday, `DD` `D`: day\n- `HH` `H`: hour 0-23, `hh` `h`: hour 1-12, `A`: AM/PM\n- `mm` `m`: minute, `ss` `s`: second\n- `WW` `W`: ISO week\n- `Z`: offset from UTC, for example `+01:00`\n- `[text]`: text as it is\n\nExample: `ddd DD.MM. HH:mm` gives `Sat 12.12. 22:41`. With seconds in the pattern the clock updates every second."
+      "markdownDescription": "Text of the clock: a preset or a pattern.\n\n**Presets**\n- `time`: localized hours and minutes, for example `22:41`\n- `datetime`: localized weekday, date and time, for example `Sat 12 Dec, 22:41`\n- `iso`: fixed 24-hour format, for example `2026-12-12 22:41`\n- `rfc3339`: fixed 24-hour format with seconds and a UTC offset, for example `2026-12-12T22:41:07+01:00`\n\n**Pattern tokens**\n- `YYYY` `YY`: year\n- `MMMM` `MMM`: month name, `MM` `M`: month\n- `dddd` `ddd`: weekday, `DD` `D`: day\n- `HH` `H`: hour 0-23, `hh` `h`: hour 1-12, `A`: localized day period\n- `mm` `m`: minute, `ss` `s`: second\n- `WW` `W`: ISO week\n- `Z`: offset from UTC, for example `+01:00`\n- `[text]`: text as it is\n\nExample: `ddd DD.MM. HH:mm` gives `Sat 12.12. 22:41`. With seconds in the pattern the clock updates every second."
     },
     "ownClock.locale": {
       "type": "string",
       "order": 2,
       "default": "",
       "examples": ["en-GB", "de-DE", "pl-PL"],
-      "markdownDescription": "Language and region for names and presets, for example `de-DE` or `en-GB`.\n\nEmpty: the default locale, usually the display language of VS Code. For 12 or 24 hours with any locale, see `#ownClock.hourCycle#`."
+      "markdownDescription": "Language and region for names and localized presets, for example `de-DE` or `en-GB`.\n\nAn empty value or an invalid locale tag uses the default locale of `Intl`. For 12 or 24 hours with any locale, see `#ownClock.hourCycle#`."
     },
     "ownClock.timeZone": {
       "type": "string",
@@ -136,10 +136,10 @@
       "enum": ["auto", "12h", "24h"],
       "enumDescriptions": [
         "Hours as usual in the locale.",
-        "Always 12 hours with AM/PM.",
+        "Always 12 hours, with the day period in the locale.",
         "Always 24 hours, midnight is 00:00."
       ],
-      "markdownDescription": "12 or 24 hours in the presets `time` and `datetime`, independent of the locale.\n\nPatterns use `HH` or `hh` instead. `iso` always uses 24 hours."
+      "markdownDescription": "12 or 24 hours in the presets `time` and `datetime`, independent of the locale.\n\nIn custom patterns, use `HH` or `H` for 24-hour time and `hh` or `h` for 12-hour time. The `iso` and `rfc3339` presets always use 24-hour time."
     },
     "ownClock.color": {
       "type": "string",
@@ -168,7 +168,7 @@
       "pattern": "^\\s*(|[A-Za-z0-9-]+(~[A-Za-z]+)?|\\$\\([A-Za-z0-9-]+(~[A-Za-z]+)?\\))\\s*$",
       "patternErrorMessage": "Use an icon id, for example watch, calendar or $(globe). Text, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.",
       "examples": ["watch", "calendar", "$(globe)", "sync~spin"],
-      "markdownDescription": "Icon for `\"ownClock.icon\": \"custom\"`: the id of a [codicon](https://code.visualstudio.com/api/references/icons-in-labels#icon-listing) or of an icon of another extension, with or without `$(...)`, for example `watch` or `$(watch)`. The modifier `~spin` is possible, for example `sync~spin`.\n\nText, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.\n\nEmpty or invalid: the built-in clock icon."
+      "markdownDescription": "Icon for `\"ownClock.icon\": \"custom\"`: the id of a [codicon](https://code.visualstudio.com/api/references/icons-in-labels#icon-listing) or of an icon of another extension, with or without `$(...)`, for example `watch` or `$(watch)`. The modifier `~spin` is possible, for example `sync~spin`.\n\nText, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.\n\nAn empty value or a malformed icon id shows the built-in icon."
     },
     "ownClock.iconPosition": {
       "type": "string",
@@ -218,7 +218,7 @@
         "type": "string"
       },
       "default": ["iso", "rfc3339", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"],
-      "markdownDescription": "Formats for the command **Own Clock: Insert Date and Time**: presets or patterns, the same as in `#ownClock.format#`.\n\nThe format of the clock is always the first entry, so it is not necessary in this list."
+      "markdownDescription": "Formats for the command **Own Clock: Insert Date and Time**: presets or patterns, the same as in `#ownClock.format#`.\n\nThe clock format appears first. The list trims whitespace and skips empty entries, duplicates and the clock format."
     },
     "ownClock.insertInContextMenu": {
       "type": "boolean",

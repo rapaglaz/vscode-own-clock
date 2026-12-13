@@ -49,7 +49,7 @@ export type ClockConfig = {
   weekStart: WeekStart;
   /** Color of today in the calendar; empty means the color of the clock, then red. */
   tooltipTodayColor: string;
-  /** Color of the date in the header of the tooltip; empty means the color of today. */
+  /** Color of the date in the tooltip header. An empty value uses the clock color, then theme red. */
   tooltipHeaderColor: string;
   /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
   hourCycle: HourCycle;

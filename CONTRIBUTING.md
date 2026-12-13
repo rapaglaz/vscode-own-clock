@@ -45,6 +45,8 @@ Press F5 ("Run Extension"). The launch configuration builds the extension with a
 
 A release has two steps, because `main` accepts changes only through pull requests.
 
+Both steps require a clean working tree on `main` at the same commit as `origin/main`. Run the tag step while the release commit `chore(release): vX.Y.Z` is at the tip of `main`. The version in that commit's subject must match `package.json`.
+
 Requirements:
 
 - A GPG key for signed commits and tags (`git commit -S`, `git tag -s`).

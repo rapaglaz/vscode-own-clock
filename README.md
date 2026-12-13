@@ -13,15 +13,15 @@ Date and time in the VS Code status bar.
 - The preset `rfc3339` gives a date and time with the offset from UTC, for logs, bug reports and JSON.
 - A command inserts the date and time at every cursor, in a format of your choice.
 - The tooltip shows the full date, the ISO week, a calendar of the month and the extra time zones.
-- Any IANA time zone for the clock, and more time zones in the tooltip and in the status bar.
+- A choice of IANA time zones for the clock, with additional zones in the tooltip and status bar.
 - A command hides and shows the clock, for example for presentations and screen recordings.
 
 ## Settings
 
 | Setting                               | Default                                                                        | Description                                                                                                                            |
 | ------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `ownClock.format`                     | `time`                                                                         | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                                  |
-| `ownClock.locale`                     | _(empty)_                                                                      | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                                    |
+| `ownClock.format`                     | `time`                                                                         | `time`, `datetime`, `iso`, `rfc3339` or a custom pattern, see [Format](#format).                                                       |
+| `ownClock.locale`                     | _(empty)_                                                                      | Locale for names and localized presets, for example `de-DE`. Empty or an invalid tag uses the default locale of `Intl`.                |
 | `ownClock.timeZone`                   | _(empty)_                                                                      | IANA time zone of the clock, for example `America/New_York`. Empty or an unknown name uses the time zone of the system.                |
 | `ownClock.extraTimeZones`             | `[]`                                                                           | More IANA time zones for the tooltip, see [Time zones](#time-zones).                                                                   |
 | `ownClock.statusBarTimeZones`         | `[]`                                                                           | Time zones in the status bar after the clock, see [Time zones](#time-zones).                                                           |
@@ -63,7 +63,7 @@ Presets:
 | `iso`      | `2026-12-12 22:41`          | Same for all locales                                                                                          |
 | `rfc3339`  | `2026-12-12T22:41:07+01:00` | [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) with seconds and the offset from UTC, same for all locales |
 
-With an empty `ownClock.locale` the presets follow the default locale, which is usually the display language of VS Code. With an English UI this gives a 12 hour clock. Set `"ownClock.hourCycle": "24h"` for 24 hours with any locale. In patterns, `HH` and `hh` choose the hours, and `ownClock.hourCycle` has no effect there.
+The `time` and `datetime` presets use `ownClock.locale`, with the default locale of `Intl` when the setting is empty or invalid. Set `"ownClock.hourCycle": "24h"` to force 24-hour time in these presets. The `iso` and `rfc3339` presets use fixed formats with 24-hour time. In custom patterns, use `HH` or `H` for 24-hour time and `hh` or `h` for 12-hour time.
 
 Any other value is a pattern. Tokens:
 
@@ -82,7 +82,7 @@ Any other value is a pattern. Tokens:
 | `WW` / `W`     | ISO 8601 week    | `05` / `5`         |
 | `Z`            | Offset from UTC  | `+01:00`           |
 
-- Names come from `Intl.DateTimeFormat` and follow `ownClock.locale`. Numbers are always ASCII digits.
+- Names come from `Intl.DateTimeFormat` and follow `ownClock.locale`. Numeric pattern tokens use ASCII digits.
 - Text in `[brackets]` stays as it is. Use brackets for letters which are also tokens, for example `[Uhr]`, or `[Z]` for the letter Z.
 - `Z` gives the offset of `ownClock.timeZone`, also `+00:00` for UTC.
 - When the pattern has a day token, month names use the form for a date. For example in Polish `D MMMM` gives `12 grudnia`, but `MMMM YYYY` gives `grudzień 2026`.
@@ -104,7 +104,7 @@ Examples:
 - `default`: the built-in clock icon, `clock-3` from [Lucide](https://lucide.dev).
 - `custom`: the value of `ownClock.customIcon`.
 
-`ownClock.customIcon` accepts the id of a [codicon](https://code.visualstudio.com/api/references/icons-in-labels#icon-listing) or of an icon of another extension, with or without `$(...)`, for example `watch` or `$(calendar)`. The modifier `~spin` is possible, for example `sync~spin`. An empty or invalid value shows the built-in icon.
+`ownClock.customIcon` accepts the id of a [codicon](https://code.visualstudio.com/api/references/icons-in-labels#icon-listing) or of an icon of another extension, with or without `$(...)`, for example `watch` or `$(calendar)`. The modifier `~spin` is possible, for example `sync~spin`. An empty value or a malformed icon id shows the built-in icon.
 
 The built-in icon and codicons have the color of the clock, see `ownClock.color`. `ownClock.iconPosition` puts the icon `before` or `after` the text. The copy command, the insert command and screen readers do not use the icon.
 
@@ -132,7 +132,7 @@ Names of months and weekdays follow `ownClock.locale`. The month and today follo
 
 ## Time zones
 
-`ownClock.timeZone` sets the time zone of the clock. It applies to the status bar, the tooltip, the copy command and the insert command. In Settings, choose **System time zone** or an IANA name such as `Europe/Berlin`, `America/New_York` or `UTC`. Use the spelling from the dropdown in `settings.json`.
+`ownClock.timeZone` sets the time zone of the clock. It applies to the status bar, the tooltip, the copy command and the insert command. The Settings dropdown lists the available options, including **System time zone** and names such as `Europe/Berlin` and `America/New_York`. When editing `settings.json`, use the spelling shown in Settings. Use `UTC` for Coordinated Universal Time.
 
 `ownClock.extraTimeZones` adds zones to the comparison tables. Use the dropdown under **Extra Time Zones** in Settings. The main clock and every clock in `ownClock.statusBarTimeZones` are included automatically.
 
@@ -214,7 +214,7 @@ To copy another format with a key, give the format as an argument in `keybinding
 
 ## Insert date and time
 
-**Own Clock: Insert Date and Time** shows a list with a preview of every format. Every entry shows the preview and, below it, the format. The format of the clock is at the top, under **Clock**, then the entries of `ownClock.insertFormats` under **Formats**. The selected format is inserted at every cursor and replaces selected text. Locale and `ownClock.hourCycle` apply the same way as for the clock.
+**Own Clock: Insert Date and Time** shows a preview of each format, with the format below it. The clock's format appears first, under **Clock**. The **Formats** section shows the entries from `ownClock.insertFormats` after trimming whitespace and removing empty entries, duplicates and the clock's format. The selected format is inserted at every cursor and replaces selected text. Locale and `ownClock.hourCycle` apply the same way as for the clock.
 
 The last entry, **Custom format…**, opens an input for a preset or a pattern, see [Format](#format). The preview below the input changes while you type. The next time, the input starts with the last custom format.
 
@@ -237,7 +237,7 @@ The status bar API of VS Code has no font family, weight or size. The clock alwa
 
 ## Accessibility
 
-Screen readers read the full date and time of the locale, for example "Saturday, December 12, 2026 at 10:41 PM", and not the text of the status bar. Time zone and `ownClock.hourCycle` apply.
+For the main clock, screen readers read the full date and the time to the minute in the selected locale, time zone and hour cycle, for example "Saturday, December 12, 2026 at 10:41 PM". For each additional status bar clock, they read the zone label and the time in that clock's configured format. The separator is omitted from the accessible label.
 
 ## License
 

@@ -2,7 +2,7 @@
 // Territories come from zone.tab. Links in backward inherit their preferred (#=) or actual
 // target territory unless zone.tab assigns a territory to the link itself.
 // https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz
-// After changing this list, run pnpm run sync:time-zones.
+// The build uses this list to populate the time zone options in the extension manifest.
 export const TIME_ZONE_TERRITORIES: Readonly<Record<string, string | undefined>> = {
   'Africa/Abidjan': 'CI',
   'Africa/Accra': 'GH',
