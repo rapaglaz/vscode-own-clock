@@ -1,0 +1,105 @@
+import { describe, expect, it, vi } from 'vitest';
+import { properties } from '../../manifest/settings.json';
+import { isHourCycle, isWeekStart } from '../date-time/format';
+import { parseColor } from '../status-bar/color';
+import { DEFAULT_ICON, resolveIcon } from '../status-bar/icon';
+import {
+  isAlignment,
+  isClickAction,
+  isIconMode,
+  isIconPosition,
+  normalizeConfig,
+} from './normalize';
+import { CONFIG_SECTION, readConfig } from './read';
+
+const get = vi.hoisted(() => vi.fn());
+vi.mock('vscode', () => ({ workspace: { getConfiguration: () => ({ get }) } }));
+
+describe('settings manifest', () => {
+  const zone = properties['ownClock.statusBarTimeZones'].items.anyOf.find(
+    item => item.properties,
+  )?.properties;
+
+  it('declares the same defaults and keys that the extension reads', () => {
+    // VS Code reads the menu condition directly, outside readConfig.
+    const { 'ownClock.insertInContextMenu': menu, ...settings } = properties;
+    expect(menu.default).toBe(false);
+    const defaults = Object.fromEntries(
+      Object.entries(settings).map(([key, setting]) => [
+        key.slice(CONFIG_SECTION.length + 1),
+        setting.default,
+      ]),
+    );
+    expect(normalizeConfig({})).toStrictEqual(defaults);
+    expect(readConfig()).toStrictEqual(defaults);
+    expect(get.mock.calls.map(([key]) => CONFIG_SECTION + '.' + key).sort()).toEqual(
+      Object.keys(settings).sort(),
+    );
+  });
+
+  it.each([
+    ['ownClock.alignment', isAlignment],
+    ['ownClock.clickAction', isClickAction],
+    ['ownClock.icon', isIconMode],
+    ['ownClock.iconPosition', isIconPosition],
+    ['ownClock.hourCycle', isHourCycle],
+    ['ownClock.weekStart', isWeekStart],
+  ] as const)('accepts all declared choices for %s', (key, accepts) => {
+    for (const value of properties[key].enum) {
+      expect(accepts(value), value).toBe(true);
+    }
+  });
+
+  it('accepts the week start choices of additional clocks', () => {
+    if (!zone) throw new Error('Missing status bar time zone settings');
+    for (const weekStart of zone.weekStart.enum) {
+      const config = normalizeConfig({ statusBarTimeZones: [{ timeZone: 'UTC', weekStart }] });
+      expect(config.statusBarTimeZones[0]?.weekStart).toBe(weekStart || 'default');
+    }
+  });
+
+  it('uses the same color syntax for the main clock, additional clocks and tooltips', () => {
+    const { pattern } = properties['ownClock.color'];
+    expect(zone?.color.pattern).toBe(pattern);
+    expect(properties['ownClock.tooltipHeaderColor'].pattern).toBe(pattern);
+    expect(properties['ownClock.tooltipTodayColor'].pattern).toBe(pattern);
+    const schema = new RegExp(pattern);
+    for (const value of [
+      '',
+      '#abc',
+      ' #abc ',
+      '#abcd',
+      '#123456',
+      '#12345678',
+      'theme-2.color',
+      '#12',
+      'a b',
+      'bad"id',
+      '1color',
+      'a_b',
+    ]) {
+      // Runtime trims surrounding whitespace before validating a color.
+      expect(schema.test(value.trim()), value).toBe(
+        value === '' || parseColor(value).kind !== 'default',
+      );
+    }
+  });
+
+  it('matches the custom icon syntax including wrappers and modifiers', () => {
+    const schema = new RegExp(properties['ownClock.customIcon'].pattern);
+    for (const value of [
+      '',
+      ' watch ',
+      'sync~spin',
+      '$(sync~spin)',
+      '$(watch',
+      'a b',
+      'watch~2',
+      '🕐',
+    ]) {
+      expect(schema.test(value), value).toBe(
+        value === '' || resolveIcon('custom', value) !== DEFAULT_ICON,
+      );
+    }
+  });
+});
