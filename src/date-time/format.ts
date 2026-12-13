@@ -227,7 +227,10 @@ export function zonedParts(date: Date, timeZone: string | undefined): ZonedParts
 
 /** Offset of a time zone from UTC in minutes at an instant, for example 60 for Berlin in winter. */
 export function zoneOffsetMinutes(date: Date, timeZone: string | undefined): number {
-  const parts = zonedParts(date, timeZone);
+  return offsetMinutesFromParts(date, zonedParts(date, timeZone));
+}
+
+function offsetMinutesFromParts(date: Date, parts: ZonedParts): number {
   const wallClock = Date.UTC(
     parts.year,
     parts.month - 1,
@@ -475,7 +478,7 @@ function tokenValue(
     case 'W':
       return String(isoWeekOf(zoned));
     case 'Z':
-      return formatIsoOffset(zoneOffsetMinutes(names.date, names.timeZone));
+      return formatIsoOffset(offsetMinutesFromParts(names.date, zoned));
   }
 }
 

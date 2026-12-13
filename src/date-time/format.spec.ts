@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   effectiveTimeZone,
   formatAccessibleDateTime,
@@ -158,6 +158,13 @@ describe('formatDateTime patterns', () => {
 describe('formatDateTime offset token', () => {
   const zoned = (pattern: string, timeZone: string): string =>
     formatDateTime(SATURDAY_EVENING, { format: pattern, locale: 'en-US', timeZone });
+
+  it('reads the wall clock only once for an RFC 3339 timestamp', ({ onTestFinished }) => {
+    const readParts = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts');
+    onTestFinished(() => readParts.mockRestore());
+    expect(zoned('rfc3339', 'Asia/Kathmandu')).toBe('2026-12-13T04:26:07+05:45');
+    expect(readParts).toHaveBeenCalledOnce();
+  });
 
   it('formats the offset of the time zone of the clock', () => {
     expect(zoned('rfc3339', 'Europe/Berlin')).toBe('2026-12-12T23:41:07+01:00');
