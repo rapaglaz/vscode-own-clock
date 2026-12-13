@@ -1,3 +1,13 @@
+## [0.5.8](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.7...v0.5.8) (2026-12-13)
+
+### Bug Fixes
+
+* preserve month suffixes in Japanese and Chinese patterns ([8cce893](https://github.com/rapaglaz/vscode-own-clock/commit/8cce893722002fb068131d2c293835f8e7dc8e5d))
+* prevent empty date output from clearing user content ([cb60512](https://github.com/rapaglaz/vscode-own-clock/commit/cb605122eebf7a6bc130be257f3a0a95b8ab8d27))
+* refresh the clock soon after sleep or a clock jump ([8695566](https://github.com/rapaglaz/vscode-own-clock/commit/8695566775e7894cc1e93931f1caee00d1f34598))
+* show current IANA names for renamed system time zones ([20c6e76](https://github.com/rapaglaz/vscode-own-clock/commit/20c6e7600b1e6b2262e789562ee9444ebecbdb1c))
+* turn CSS color names into hex colors instead of no color ([09221be](https://github.com/rapaglaz/vscode-own-clock/commit/09221be1c29612bd86c73e7139caaf761a313fb6))
+
 ## [0.5.7](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.6...v0.5.7) (2026-12-13)
 
 ### Bug Fixes
