@@ -231,6 +231,52 @@ describe('clock lifecycle', () => {
     statusBarTimeZoneSeparator: '|',
   };
 
+  it('updates copy and insert formats without touching the status bar or formatter cache', async () => {
+    const config = { ...settings, copyFormat: 'HH:mm', insertFormats: ['YYYY'] };
+    const items = startClock(config);
+    const initial = getFormatter('en-US', { timeZone: 'Pacific/Chatham' });
+    const change = vscode.onDidChangeConfiguration.mock.lastCall?.[0];
+    config.copyFormat = 'YYYY-MM-DD';
+    config.insertFormats = ['DD.MM.YYYY'];
+    change({
+      affectsConfiguration: (key: string) =>
+        ['ownClock', 'ownClock.copyFormat', 'ownClock.insertFormats'].includes(key),
+    });
+    await vscode.commands.get('ownClock.copy')?.();
+    await vscode.commands.get('ownClock.insert')?.();
+    expect(vscode.writeText).toHaveBeenCalledWith('2026-12-12');
+    expect(vscode.showQuickPick.mock.lastCall?.[0]).toContainEqual(
+      expect.objectContaining({ label: '12.12.2026', format: 'DD.MM.YYYY' }),
+    );
+    expect(items).toHaveLength(3);
+    for (const item of items) {
+      expect(item.dispose).not.toHaveBeenCalled();
+      expect(item.show).toHaveBeenCalledOnce();
+    }
+    expect(getFormatter('en-US', { timeZone: 'Pacific/Chatham' })).toBe(initial);
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('leaves the context menu to VS Code and handles simultaneous clock and command changes', async () => {
+    const config = { ...settings, copyFormat: 'HH:mm' };
+    const [main] = startClock(config);
+    const change = vscode.onDidChangeConfiguration.mock.lastCall?.[0];
+    change({
+      affectsConfiguration: (key: string) =>
+        key === 'ownClock' || key === 'ownClock.insertInContextMenu',
+    });
+    expect(vscode.getConfiguration).toHaveBeenCalledOnce();
+    config.format = 'HH:mm';
+    config.copyFormat = 'YYYY';
+    change({
+      affectsConfiguration: (key: string) =>
+        ['ownClock', 'ownClock.format', 'ownClock.copyFormat'].includes(key),
+    });
+    expect(main?.setText).toHaveBeenLastCalledWith('14:59');
+    await vscode.commands.get('ownClock.copy')?.();
+    expect(vscode.writeText).toHaveBeenCalledWith('2026');
+  });
+
   it('hides clocks and separators, stops the timer and resumes at the current time', async () => {
     const items = startClock(settings);
     const toggle = vscode.commands.get('ownClock.toggle');

@@ -17,8 +17,6 @@ const FORMATTER_SETTINGS: readonly (keyof ClockConfig)[] = [
   'statusBarTimeZones',
   'hourCycle',
   'format',
-  'copyFormat',
-  'insertFormats',
 ];
 
 const CLICK_COMMANDS: Record<ClickAction, string | undefined> = {
@@ -45,15 +43,24 @@ export function activate(context: vscode.ExtensionContext): void {
     clock,
     { dispose: clearFormatterCache },
     vscode.workspace.onDidChangeConfiguration(event => {
-      if (event.affectsConfiguration(CONFIG_SECTION)) {
-        if (
-          FORMATTER_SETTINGS.some(key => event.affectsConfiguration(`${CONFIG_SECTION}.${key}`))
-        ) {
-          clearFormatterCache();
-        }
-        config = readConfig();
-        applyConfig();
+      if (!event.affectsConfiguration(CONFIG_SECTION)) {
+        return;
       }
+      // VS Code handles insertInContextMenu directly. Only inspect settings read by the extension.
+      const changed = Object.keys(config).filter(key =>
+        event.affectsConfiguration(`${CONFIG_SECTION}.${key}`),
+      );
+      if (changed.length === 0) {
+        return;
+      }
+      config = readConfig();
+      if (changed.every(key => key === 'copyFormat' || key === 'insertFormats')) {
+        return;
+      }
+      if (FORMATTER_SETTINGS.some(key => changed.includes(key))) {
+        clearFormatterCache();
+      }
+      applyConfig();
     }),
     // Timers can stay behind after sleep of the computer; the window focus corrects the clock.
     vscode.window.onDidChangeWindowState(state => {
