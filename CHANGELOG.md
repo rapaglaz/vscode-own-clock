@@ -1,3 +1,10 @@
+## [0.5.5](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.4...v0.5.5) (2026-12-13)
+
+### Changes
+
+* add screenshots of the status bar ([0f38e1f](https://github.com/rapaglaz/vscode-own-clock/commit/0f38e1f4aaa681f237d11c1820b199412f189d52))
+* allow one color for all time zone separators ([b598600](https://github.com/rapaglaz/vscode-own-clock/commit/b598600d366d0edd1dcab642091e184d78053348))
+
 ## [0.5.4](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.3...v0.5.4) (2026-12-13)
 
 ### Changes
