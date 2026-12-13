@@ -6,6 +6,11 @@ const vscode = vi.hoisted(() => ({
   items: vi.fn(),
   commands: new Map<string, (args?: unknown) => Promise<void>>(),
   writeText: vi.fn(),
+  setStatusBarMessage: vi.fn(),
+  showWarningMessage: vi.fn(),
+  showQuickPick: vi.fn(),
+  showInputBox: vi.fn(),
+  edit: vi.fn(),
   replace: vi.fn(),
   getConfiguration: vi.fn(),
   onDidChangeConfiguration: vi.fn(),
@@ -13,19 +18,20 @@ const vscode = vi.hoisted(() => ({
 }));
 
 vi.mock('vscode', () => ({
+  QuickPickItemKind: { Separator: -1 },
   StatusBarAlignment: { Left: 1, Right: 2 },
   MarkdownString: class {
     constructor(readonly value: string) {}
   },
   env: { clipboard: { writeText: vscode.writeText } },
   window: {
-    setStatusBarMessage: vi.fn(),
+    setStatusBarMessage: vscode.setStatusBarMessage,
+    showWarningMessage: vscode.showWarningMessage,
+    showQuickPick: vscode.showQuickPick,
+    showInputBox: vscode.showInputBox,
     activeTextEditor: {
-      selections: [{}],
-      edit: async (callback: (builder: { replace: typeof vscode.replace }) => void) => {
-        callback({ replace: vscode.replace });
-        return true;
-      },
+      selections: [{ index: 0 }, { index: 1 }],
+      edit: vscode.edit,
     },
     createStatusBarItem: vscode.items,
     onDidChangeWindowState: vscode.onDidChangeWindowState,
@@ -78,6 +84,10 @@ function startClock(settings: Record<string, unknown>) {
     return item;
   });
   vscode.getConfiguration.mockReturnValue({ get: (name: string) => settings[name] });
+  vscode.edit.mockImplementation(async callback => {
+    callback({ replace: vscode.replace });
+    return true;
+  });
   vscode.onDidChangeConfiguration.mockReturnValue({ dispose: vi.fn() });
   vscode.onDidChangeWindowState.mockReturnValue({ dispose: vi.fn() });
   activate({ subscriptions: [], globalState: { get: () => false } } as unknown as ExtensionContext);
@@ -90,6 +100,50 @@ afterEach(() => {
   vi.clearAllTimers();
   vi.useRealTimers();
   vi.clearAllMocks();
+});
+
+describe('copy and insert commands', () => {
+  it('warns without reporting success when the clipboard is unavailable', async () => {
+    startClock({});
+    vscode.writeText.mockRejectedValueOnce(new Error('Clipboard busy'));
+    await vscode.commands.get('ownClock.copy')?.();
+    expect(vscode.showWarningMessage).toHaveBeenCalledWith(expect.stringContaining('clipboard'));
+    expect(vscode.setStatusBarMessage).not.toHaveBeenCalled();
+  });
+
+  it.each(['declined', 'rejected'])('warns when an edit is %s', async outcome => {
+    startClock({});
+    if (outcome === 'declined') {
+      vscode.edit.mockResolvedValueOnce(false);
+    } else {
+      vscode.edit.mockRejectedValueOnce(new Error('Editor closed'));
+    }
+    await vscode.commands.get('ownClock.insert')?.({ format: 'HH:mm' });
+    expect(vscode.showWarningMessage).toHaveBeenCalledWith(
+      expect.stringContaining('could not insert'),
+    );
+  });
+
+  it('inserts the same time at every selection in one edit', async () => {
+    startClock({ timeZone: 'UTC' });
+    await vscode.commands.get('ownClock.insert')?.({ format: 'HH:mm' });
+    expect(vscode.edit).toHaveBeenCalledTimes(1);
+    expect(vscode.replace.mock.calls).toEqual([
+      [{ index: 0 }, '14:59'],
+      [{ index: 1 }, '14:59'],
+    ]);
+    expect(vscode.showWarningMessage).not.toHaveBeenCalled();
+  });
+
+  it.each(['picker', 'custom format'])('cancels the %s without editing or warning', async step => {
+    startClock({});
+    vscode.showQuickPick.mockResolvedValueOnce(step === 'picker' ? undefined : { custom: true });
+    await vscode.commands.get('ownClock.insert')?.();
+    expect(vscode.showQuickPick).toHaveBeenCalledOnce();
+    expect(vscode.showInputBox).toHaveBeenCalledTimes(step === 'picker' ? 0 : 1);
+    expect(vscode.edit).not.toHaveBeenCalled();
+    expect(vscode.showWarningMessage).not.toHaveBeenCalled();
+  });
 });
 
 describe('status bar updates', () => {

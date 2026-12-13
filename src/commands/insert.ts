@@ -22,11 +22,19 @@ export async function insertDateTime(
   // Formatted now and not when the QuickPick opened, so that a long open QuickPick never
   // inserts an old time. The preview can differ by one minute or second.
   const text = formatDateTime(new Date(), { ...config, format });
-  await editor.edit(builder => {
-    for (const selection of editor.selections) {
-      builder.replace(selection, text);
-    }
-  });
+  let applied: boolean;
+  try {
+    applied = await editor.edit(builder => {
+      for (const selection of editor.selections) {
+        builder.replace(selection, text);
+      }
+    });
+  } catch {
+    applied = false;
+  }
+  if (!applied) {
+    void vscode.window.showWarningMessage('Own Clock: could not insert the date and time.');
+  }
 }
 
 type FormatItem = vscode.QuickPickItem & {
