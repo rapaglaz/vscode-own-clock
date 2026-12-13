@@ -103,20 +103,30 @@ describe('buildTooltipMarkdown', () => {
     const text = tooltip({
       locale: 'en-GB',
       hourCycle: '24h',
-      extraTimeZones: ['America/New_York', 'Asia/Tokyo'],
+      extraTimeZones: ['America/New_York', 'Asia/Tokyo', 'Australia/Broken_Hill'],
     });
-    expect(text).toContain('| Time zone | Time | Difference |');
-    expect(text).toMatch(/\| \$\(globe\) New York \| Sat 17:41 \| \\-5 h \|/);
-    expect(text).toMatch(/\| \$\(globe\) Tokyo \| Sun 07:41 \| \\\+9 h \|/);
+    expect(text).toContain('| Time zone | &nbsp;&nbsp;Time | &nbsp;&nbsp;Difference |');
+    expect(text).toContain('| :--- | ---: | ---: |');
+    expect(text).toContain('| $(globe) New York | &nbsp;&nbsp;Sat 17:41 | &nbsp;&nbsp;\\-5 h |');
+    expect(text).toContain('| $(globe) Tokyo | &nbsp;&nbsp;Sun 07:41 | &nbsp;&nbsp;\\+9 h |');
+    expect(text).toContain(
+      '| $(globe) Broken Hill | &nbsp;&nbsp;Sun 09:11 | &nbsp;&nbsp;\\+10 h 30 min |',
+    );
   });
 
   it('leaves out the table with only one distinct time zone', () => {
     expect(tooltip()).not.toContain('Time zone');
   });
 
-  it('separates the sections with rules which have blank lines around them', () => {
+  it('keeps the calendar and comparison as distinct tables with a compact gap', () => {
     const sections = tooltip({ extraTimeZones: ['Asia/Tokyo'] }).split('\n\n---\n\n');
-    expect(sections).toHaveLength(4);
+    expect(sections).toHaveLength(3);
+    expect(sections[1]).toMatch(/\|\n\n\| Time zone \|/);
+  });
+
+  it('separates the comparison from the date header with a rule when the calendar is hidden', () => {
+    const text = tooltip({ extraTimeZones: ['Asia/Tokyo'], tooltipCalendar: false });
+    expect(text).toContain('\n\n---\n\n| Time zone |');
   });
 
   it('shows the hint of the click action', () => {
@@ -140,7 +150,7 @@ describe('buildTooltipMarkdown', () => {
     expect(text).toContain('Sunday, 13 December 2026');
     expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
     expect(text).toContain('<b>13</b>');
-    expect(text).toContain('| $(globe) London | Sat 22:41 | \\-9 h |');
+    expect(text).toContain('| $(globe) London | &nbsp;&nbsp;Sat 22:41 | &nbsp;&nbsp;\\-9 h |');
     expect(text).not.toContain('| $(globe) Tokyo |');
     expect(text).toMatch(/_Click to copy from the main clock_$/);
   });

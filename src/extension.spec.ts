@@ -87,6 +87,7 @@ describe('status bar updates', () => {
 
     const rows = items.map(item =>
       item.setTooltip.mock.lastCall?.[0].value
+        .replaceAll('&nbsp;', '')
         .split('\n')
         .filter(line => line.startsWith('| $(globe)')),
     );

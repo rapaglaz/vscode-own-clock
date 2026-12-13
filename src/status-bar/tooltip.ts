@@ -35,10 +35,8 @@ const ZONE_CLICK_HINTS: Record<ClickAction, string | undefined> = {
 // background, for example white text on a light theme.
 const DEFAULT_HIGHLIGHT_COLOR = 'var(--vscode-charts-red)';
 
-// Space around the weekday names, because hover tables have no cell padding. An HTML entity and
-// not U+00A0, because the table parser trims Unicode whitespace from cells, but not entities.
-// The widest cell sets the column width, so the header alone widens all columns.
-const HEADER_PADDING = '&nbsp;&nbsp;';
+// Hover tables have no cell padding. HTML entities survive Markdown table cell trimming.
+const CELL_PADDING = '&nbsp;&nbsp;';
 
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
@@ -65,12 +63,12 @@ export function buildTooltipMarkdown(
 ): string {
   const tooltipConfig = zone === undefined ? config : { ...config, timeZone: zone.timeZone };
   const sections = [header(date, tooltipConfig)];
+  const zones = zoneTable(date, tooltipConfig, tooltipZones);
   if (tooltipConfig.tooltipCalendar) {
     const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
-    sections.push(calendar(date, tooltipConfig, firstDay));
-  }
-  const zones = zoneTable(date, tooltipConfig, tooltipZones);
-  if (zones !== undefined) {
+    const month = calendar(date, tooltipConfig, firstDay);
+    sections.push(zones === undefined ? month : `${month}\n\n${zones}`);
+  } else if (zones !== undefined) {
     sections.push(zones);
   }
   const hints = zone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
@@ -104,7 +102,7 @@ function calendar(date: Date, config: ClockConfig, firstDay: number): string {
   const today = zonedParts(date, resolveTimeZone(config.timeZone));
   const title = formatMonthYear(today.year, today.month, config.locale);
   const head = weekdayNames(config.locale, firstDay).map(
-    name => `${HEADER_PADDING}${escapeMarkdown(name)}${HEADER_PADDING}`,
+    name => `${CELL_PADDING}${escapeMarkdown(name)}${CELL_PADDING}`,
   );
   const color = todayColor(config);
   const rows = monthGrid(today.year, today.month, firstDay).map(row =>
@@ -163,17 +161,21 @@ function zoneTable(
   const rows = zones.map(zone => {
     const time = formatZoneTime(date, { ...config, timeZone: zone });
     const difference = formatOffsetDifference(zoneOffsetMinutes(date, zone) - clockOffset);
-    return tableRow([
+    return zoneTableRow(
       `$(globe) ${escapeMarkdown(zoneLabel(zone))}`,
       escapeMarkdown(time),
       escapeMarkdown(difference),
-    ]);
+    );
   });
   return [
-    tableRow(['Time zone', 'Time', 'Difference']),
-    tableRow(['---', '---', '---:']),
+    zoneTableRow('Time zone', 'Time', 'Difference'),
+    tableRow([':---', '---:', '---:']),
     ...rows,
   ].join('\n');
+}
+
+function zoneTableRow(zone: string, time: string, difference: string): string {
+  return tableRow([zone, `${CELL_PADDING}${time}`, `${CELL_PADDING}${difference}`]);
 }
 
 function tableRow(cells: readonly string[]): string {
