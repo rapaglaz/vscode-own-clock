@@ -1,3 +1,9 @@
+## [0.5.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.4.0...v0.5.0) (2026-12-13)
+
+### Changes
+
+* add time zones to the status bar ([#15](https://github.com/rapaglaz/vscode-own-clock/issues/15)) ([a1df82e](https://github.com/rapaglaz/vscode-own-clock/commit/a1df82e491532dacd239de128b2ccddd232f0bf8))
+
 ## [0.4.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.3.0...v0.4.0) (2026-12-13)
 
 ### Changes
