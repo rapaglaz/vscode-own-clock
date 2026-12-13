@@ -181,7 +181,7 @@ With a clock in `Europe/Berlin` this gives `22:41 | London 21:41 | TYO Sun 06:41
 - `ownClock.statusBarTimeZoneSeparatorColor` gives all separators one color, for example `statusBar.foreground`, the same syntax as `ownClock.color`. Empty or an invalid hex value uses the color of the zone after the separator.
 - Each zone's tooltip shows its local date, time zone and UTC offset. The calendar highlights the local day, and the comparison table shows differences relative to that zone.
 - Set a zone's `weekStart` to `mon` for Monday. An empty value, `default`, or an omitted field uses the first day of the zone's territory, for example Sunday for `America/New_York`. Zones without a territory, such as `UTC`, use Monday.
-- `ownClock.locale`, `ownClock.hourCycle` and `ownClock.clickAction` apply to all zones. Clicking a zone to copy or insert uses the time zone of the main clock. **Own Clock: Toggle Clock** hides all clocks together. Screen readers read the label and time of each zone, without the separator.
+- `ownClock.locale`, `ownClock.hourCycle` and `ownClock.clickAction` apply to all zones. Clicking a zone uses its time zone for copying, insert previews and inserted text. Copy uses `ownClock.copyFormat` or, when empty, `ownClock.format`. The zone’s own format controls only its display. **Own Clock: Toggle Clock** hides all clocks together. Screen readers read the label and time of each zone, without the separator.
 - Unknown names are left out. The time zone of the clock stays, so that it can show a label, for example `{ "timeZone": "Europe/Berlin", "label": "BER" }`.
 - Clocks with seconds in their format update every second. The other clocks and all tooltips update every minute.
 
@@ -211,6 +211,16 @@ To copy another format with a key, give the format as an argument in `keybinding
   "key": "ctrl+alt+c",
   "command": "ownClock.copy",
   "args": { "format": "YYYY-MM-DD" }
+}
+```
+
+Both `ownClock.copy` and `ownClock.insert` accept an optional `timeZone` argument in `keybindings.json`. Omit it or supply an invalid name to use the main clock’s time zone. With only `timeZone`, copy keeps the configured copy format and insert opens the format picker in that zone.
+
+```json
+{
+  "key": "ctrl+alt+t",
+  "command": "ownClock.copy",
+  "args": { "timeZone": "Asia/Tokyo", "format": "rfc3339" }
 }
 ```
 

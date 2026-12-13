@@ -1,3 +1,4 @@
+import { resolveTimeZone } from '../date-time/time-zone';
 import { DEFAULT_FORMAT } from '../date-time/format';
 
 export type InsertSections = {
@@ -31,16 +32,16 @@ export function resolveCopyFormat(clockFormat: string, copyFormat: string): stri
   return copyFormat.trim() || clockFormat.trim() || DEFAULT_FORMAT;
 }
 
-/**
- * Reads the format from the argument of a keybinding, for example `{ "format": "YYYY-MM-DD" }`.
- * Returns undefined for anything else, so that the command uses its default: the QuickPick of
- * insert, or the copy format.
- */
-export function parseFormatArgs(args: unknown): string | undefined {
-  if (typeof args !== 'object' || args === null || !('format' in args)) {
-    return undefined;
-  }
-  return asFormat(args.format);
+// A zone-only argument keeps the insert picker and the configured copy format.
+export function parseFormatArgs(args: unknown): { format?: string; timeZone?: string } {
+  if (typeof args !== 'object' || args === null) return {};
+  return {
+    format: 'format' in args ? asFormat(args.format) : undefined,
+    timeZone:
+      'timeZone' in args && typeof args.timeZone === 'string'
+        ? resolveTimeZone(args.timeZone)
+        : undefined,
+  };
 }
 
 /**

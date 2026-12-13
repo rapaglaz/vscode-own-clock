@@ -209,7 +209,7 @@ describe('createTooltipRenderer', () => {
       '<td>&nbsp;&nbsp;$(globe) London</td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
     );
     expect(text).not.toContain('$(globe) Tokyo');
-    expect(text).toMatch(/_Click to copy from the main clock_$/);
+    expect(text).toMatch(/_Click to copy in this time zone_$/);
   });
 });
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { InputBoxValidationSeverity, type ExtensionContext } from 'vscode';
+import { InputBoxValidationSeverity, type Command, type ExtensionContext } from 'vscode';
 import { activate } from './extension';
 import * as dateTime from './date-time/format';
 import { getFormatter } from './date-time/formatter-cache';
@@ -60,6 +60,7 @@ function statusBarItem(alignment: number, priority: number) {
   const setTooltip = vi.fn<(tooltip: { value: string }) => void>();
   const setAccessibility = vi.fn<(information: { label: string }) => void>();
   return {
+    command: undefined as string | Command | undefined,
     alignment,
     priority,
     setText,
@@ -113,6 +114,47 @@ afterEach(() => {
 });
 
 describe('copy and insert commands', () => {
+  it.each(['copy', 'insert'])('uses the clicked zone for %s across midnight', async clickAction => {
+    const [, zone] = startClock({
+      timeZone: 'UTC',
+      format: 'HH:mm',
+      copyFormat: 'DD HH:mm',
+      statusBarTimeZones: [{ timeZone: 'Asia/Tokyo', format: 'HH' }],
+      statusBarTimeZoneSeparator: '',
+      clickAction,
+    });
+    vi.advanceTimersByTime(2000);
+    const command = zone?.command;
+    if (!command || typeof command === 'string') throw new Error('Missing zone command');
+    expect(command.command).toBe('ownClock.' + clickAction);
+    if (clickAction === 'copy') {
+      await vscode.commands.get(command.command)?.(command.arguments?.[0]);
+      expect(vscode.writeText).toHaveBeenCalledWith('13 00:00');
+      await vscode.commands.get('ownClock.copy')?.();
+      expect(vscode.writeText).toHaveBeenLastCalledWith('12 15:00');
+    } else {
+      vscode.showQuickPick.mockResolvedValueOnce({ custom: true });
+      vscode.showInputBox.mockResolvedValueOnce('DD HH:mm');
+      await vscode.commands.get(command.command)?.(command.arguments?.[0]);
+      expect(vscode.showQuickPick.mock.lastCall?.[0][1].label).toBe('00:00');
+      expect(vscode.showInputBox.mock.lastCall?.[0].validateInput('DD HH:mm').message).toBe(
+        'Preview: 13 00:00',
+      );
+      expect(vscode.replace).toHaveBeenCalledWith({ index: 0 }, '13 00:00');
+    }
+  });
+
+  it('accepts independent zone and format arguments without changing the configured zone', async () => {
+    startClock({ timeZone: 'Asia/Tokyo', format: 'HH:mm' });
+    await vscode.commands.get('ownClock.copy')?.({ timeZone: 'UTC' });
+    expect(vscode.writeText).toHaveBeenCalledWith('14:59');
+    await vscode.commands.get('ownClock.insert')?.({ timeZone: 'UTC', format: 'HH' });
+    expect(vscode.replace).toHaveBeenCalledWith({ index: 0 }, '14');
+    expect(vscode.showQuickPick).not.toHaveBeenCalled();
+    await vscode.commands.get('ownClock.copy')?.({ timeZone: 'invalid', format: 'HH' });
+    expect(vscode.writeText).toHaveBeenLastCalledWith('23');
+  });
+
   it('keeps the clipboard when the configured copy format produces no text', async () => {
     startClock({ copyFormat: '[]' });
     await vscode.commands.get('ownClock.copy')?.();
@@ -321,8 +363,14 @@ describe('clock lifecycle', () => {
     });
     expect(items).toHaveLength(3);
     for (const item of items) {
-      expect(item).toMatchObject({ command: 'ownClock.insert', color: '#abc' });
+      expect(item).toMatchObject({ color: '#abc' });
     }
+    expect(main?.command).toBe('ownClock.insert');
+    expect(separator?.command).toBe('ownClock.insert');
+    expect(tokyo?.command).toMatchObject({
+      command: 'ownClock.insert',
+      arguments: [{ timeZone: 'Asia/Tokyo' }],
+    });
     expect(main?.setText).toHaveBeenLastCalledWith('$(own-clock-clock)  14:59:58');
     expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('Click to insert');
     config.clickAction = 'none';
