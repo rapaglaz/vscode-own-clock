@@ -40,7 +40,7 @@ Run these commands from the repository root. The second command downloads the we
 
 ```sh
 pnpm run build
-npx @vscode/test-web --quality stable --browser none --extensionDevelopmentPath dist/extension --testRunnerDataDir .vscode-test/web
+pnpm dlx @vscode/test-web --quality stable --browser none --extensionDevelopmentPath dist/extension --testRunnerDataDir .vscode-test/web
 ```
 
 1. Check that the clock appears in the status bar and shows its tooltip on hover.
