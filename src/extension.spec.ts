@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ExtensionContext } from 'vscode';
 import { activate } from './extension';
+import * as dateTime from './date-time/format';
 
 const vscode = vi.hoisted(() => ({
   items: vi.fn(),
@@ -147,6 +148,32 @@ describe('copy and insert commands', () => {
 });
 
 describe('status bar updates', () => {
+  it('reuses patterns between ticks and switches both clocks to minute precision', ({
+    onTestFinished,
+  }) => {
+    const compile = vi.spyOn(dateTime, 'compileFormat');
+    onTestFinished(() => compile.mockRestore());
+    const settings = {
+      timeZone: 'UTC',
+      format: 'HH:mm:ss',
+      statusBarTimeZones: [{ timeZone: 'Asia/Tokyo', format: 'rfc3339' }],
+    };
+    const items = startClock(settings);
+    vi.advanceTimersByTime(2_000);
+    expect(compile).toHaveBeenCalledTimes(2);
+    expect(items[0]?.setText).toHaveBeenLastCalledWith('15:00:00');
+    expect(items[1]?.setText).toHaveBeenLastCalledWith('Tokyo 2026-12-13T00:00:00+09:00');
+
+    settings.format = '[ss] HH:mm';
+    settings.statusBarTimeZones = [{ timeZone: 'Asia/Tokyo', format: 'HH:mm' }];
+    vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
+    expect(items[0]?.setText).toHaveBeenLastCalledWith('ss 15:00');
+    expect(items[2]?.setText).toHaveBeenLastCalledWith('Tokyo 00:00');
+    vi.advanceTimersByTime(59_000);
+    expect(items[0]?.setText).toHaveBeenCalledTimes(4);
+    expect(items[2]?.setText).toHaveBeenCalledTimes(1);
+  });
+
   it('follows the system zone on focus and at the next minute, including comparison tables', () => {
     const [main, tokyo] = startClock({
       format: 'rfc3339',

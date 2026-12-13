@@ -124,16 +124,53 @@ export function resolveTimeZone(value: string): string | undefined {
   }
 }
 
+type CompiledPattern = {
+  kind: 'pattern';
+  parts: readonly Part[];
+  monthWithDay: boolean;
+  showsSeconds: boolean;
+};
+
+export type CompiledFormat =
+  { kind: 'intl'; options: Intl.DateTimeFormatOptions; showsSeconds: boolean } | CompiledPattern;
+
+/** Status bar clocks keep this result until their configuration changes. */
+export function compileFormat(format: string): CompiledFormat {
+  const preset = toPreset(format);
+  if (preset.kind === 'intl') {
+    return { ...preset, showsSeconds: preset.options.second !== undefined };
+  }
+  const parts = tokenize(preset.pattern);
+  return {
+    kind: 'pattern',
+    parts,
+    // Polish uses different month forms in "12 grudnia" and "grudzień 2026".
+    monthWithDay: parts.some(
+      part => part.kind === 'token' && (part.token === 'D' || part.token === 'DD'),
+    ),
+    showsSeconds: parts.some(
+      part => part.kind === 'token' && (part.token === 'ss' || part.token === 's'),
+    ),
+  };
+}
+
 export function formatDateTime(date: Date, options: FormatOptions): string {
+  return formatCompiled(date, options, compileFormat(options.format));
+}
+
+export function formatCompiled(
+  date: Date,
+  options: Omit<FormatOptions, 'format'>,
+  format: CompiledFormat,
+): string {
   const locale = resolveLocale(options.locale);
   const timeZone = effectiveTimeZone(options.timeZone);
-  const preset = toPreset(options.format);
-  if (preset.kind === 'pattern') {
-    return formatPattern(date, preset.pattern, locale, timeZone);
+  if (format.kind === 'pattern') {
+    return formatPattern(date, format, locale, timeZone);
   }
   return getFormatter(
     locale,
-    withZone(withHourCycle(preset.options, options.hourCycle), timeZone),
+    withZone(withHourCycle(format.options, options.hourCycle), timeZone),
   ).format(date);
 }
 
@@ -150,17 +187,6 @@ export function formatZoneTime(date: Date, options: Omit<FormatOptions, 'format'
     resolveLocale(options.locale),
     withZone(intlOptions, resolveTimeZone(options.timeZone ?? '')),
   ).format(date);
-}
-
-/** True when the format renders seconds, so that the timer must tick every second. */
-export function showsSeconds(format: string): boolean {
-  const preset = toPreset(format);
-  if (preset.kind === 'intl') {
-    return preset.options.second !== undefined;
-  }
-  return tokenize(preset.pattern).some(
-    part => part.kind === 'token' && (part.token === 'ss' || part.token === 's'),
-  );
 }
 
 /** Full date for the tooltip, for example "Saturday, December 12, 2026". */
@@ -404,17 +430,12 @@ function tokenize(pattern: string): Part[] {
 
 function formatPattern(
   date: Date,
-  pattern: string,
+  { parts, monthWithDay }: CompiledPattern,
   locale: string | undefined,
-  timeZone: string | undefined,
+  timeZone: string,
 ): string {
-  const parts = tokenize(pattern);
   const zoned = zonedParts(date, timeZone);
   const names: NameContext = { date, locale, timeZone };
-  // Languages like Polish use another month form next to a day ("12 grudnia", "grudzień 2026").
-  const monthWithDay = parts.some(
-    part => part.kind === 'token' && (part.token === 'D' || part.token === 'DD'),
-  );
   return parts
     .map(part =>
       part.kind === 'literal' ? part.text : tokenValue(part.token, zoned, names, monthWithDay),

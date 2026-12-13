@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { compileFormat } from '../date-time/format';
 import { normalizeConfig, type RawConfig } from '../config/normalize';
 import {
   resolveStatusBarZones,
@@ -35,13 +36,19 @@ describe('resolveStatusBarZones', () => {
   it('uses the city of the IANA name, the time preset and no own color as defaults', () => {
     // ICU can return an alias as the canonical name, here "America/Buenos_Aires"; the label is equal.
     expect(resolveStatusBarZones([zone('America/Argentina/Buenos_Aires')])).toEqual([
-      expect.objectContaining({ label: 'Buenos Aires', format: 'time', color: '' }),
+      expect.objectContaining({ label: 'Buenos Aires', format: compileFormat('time'), color: '' }),
     ]);
   });
 
   it('keeps label, format and color, trimmed', () => {
     expect(resolveStatusBarZones([zone('Asia/Tokyo', ' TYO ', ' HH:mm ', ' #4fc1ff ')])).toEqual([
-      { timeZone: 'Asia/Tokyo', label: 'TYO', format: 'HH:mm', color: '#4fc1ff', firstDay: 7 },
+      {
+        timeZone: 'Asia/Tokyo',
+        label: 'TYO',
+        format: compileFormat('HH:mm'),
+        color: '#4fc1ff',
+        firstDay: 7,
+      },
     ]);
   });
 

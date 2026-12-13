@@ -1,7 +1,8 @@
 import { parseColor } from './color';
 import {
-  DEFAULT_FORMAT,
-  formatDateTime,
+  compileFormat,
+  formatCompiled,
+  type CompiledFormat,
   resolveTimeZone,
   resolveWeekStart,
   zoneLabel,
@@ -14,7 +15,7 @@ export type ResolvedZone = {
   /** Canonical IANA name. */
   timeZone: string;
   label: string;
-  format: string;
+  format: CompiledFormat;
   /** Hex color or theme color id; empty means the color of the clock. */
   color: string;
   /** First day of the tooltip calendar as an ISO weekday number. */
@@ -50,7 +51,7 @@ export function resolveStatusBarZones(zones: readonly StatusBarZone[]): Resolved
       result.push({
         timeZone,
         label: zone.label.trim() || zoneLabel(timeZone),
-        format: zone.format.trim() || DEFAULT_FORMAT,
+        format: compileFormat(zone.format),
         color: zone.color.trim(),
         firstDay: resolveWeekStart(
           zone.weekStart === 'mon' ? 'monday' : 'default',
@@ -67,12 +68,15 @@ export function resolveStatusBarZones(zones: readonly StatusBarZone[]): Resolved
  * readers. Locale and hour cycle of the clock apply.
  */
 export function zoneText(date: Date, config: ClockConfig, zone: ResolvedZone): string {
-  const time = formatDateTime(date, {
-    format: zone.format,
-    locale: config.locale,
-    hourCycle: config.hourCycle,
-    timeZone: zone.timeZone,
-  });
+  const time = formatCompiled(
+    date,
+    {
+      locale: config.locale,
+      hourCycle: config.hourCycle,
+      timeZone: zone.timeZone,
+    },
+    zone.format,
+  );
   return `${zone.label} ${time}`;
 }
 

@@ -2,10 +2,10 @@ import * as vscode from 'vscode';
 import { statusBarPriority } from '../config/normalize';
 import type { Alignment, ClockConfig } from '../config/types';
 import {
+  compileFormat,
   effectiveTimeZone,
   formatAccessibleDateTime,
-  formatDateTime,
-  showsSeconds,
+  formatCompiled,
 } from '../date-time/format';
 import { parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
@@ -20,7 +20,7 @@ import {
   type ResolvedZone,
 } from './zones';
 
-type ZoneItem = { zone: ResolvedZone; item: vscode.StatusBarItem; showsSeconds: boolean };
+type ZoneItem = { zone: ResolvedZone; item: vscode.StatusBarItem };
 
 export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean) {
   let config = initialConfig;
@@ -28,7 +28,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
   let item = createItem(config);
   let zoneItems: ZoneItem[] = [];
   let tooltipZones: string[] = [];
-  let clockShowsSeconds = false;
+  let clockFormat = compileFormat(initialConfig.format);
   let tickUnit: TickUnit = 'minute';
   let lastRenderedMinute: number;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -46,9 +46,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
         tooltipZones = resolveTooltipZones(config);
       }
     }
-    if (refreshMinute || clockShowsSeconds) {
+    if (refreshMinute || clockFormat.showsSeconds) {
       item.text = withIcon(
-        formatDateTime(now, config),
+        formatCompiled(now, config, clockFormat),
         resolveIcon(config.icon, config.customIcon),
         config.iconPosition,
       );
@@ -58,9 +58,8 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
       item.tooltip = buildTooltip(now, config, tooltipZones);
     }
-    for (const zoneItem of zoneItems) {
-      const { zone, item } = zoneItem;
-      if (refreshMinute || zoneItem.showsSeconds) {
+    for (const { zone, item } of zoneItems) {
+      if (refreshMinute || zone.format.showsSeconds) {
         const text = zoneText(now, config, zone);
         item.text = statusBarText(config.statusBarTimeZoneSeparator, text);
         item.accessibilityInformation = { label: text };
@@ -99,6 +98,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
   };
 
   const applyConfig = (nextConfig: ClockConfig, command: string | undefined): void => {
+    if (config.format !== nextConfig.format) {
+      clockFormat = compileFormat(nextConfig.format);
+    }
     config = nextConfig;
     configuredZone = nextConfig.timeZone;
     tooltipZones = [];
@@ -120,11 +122,11 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     zoneItems = zones.map((zone, index) => ({
       zone,
       item: createZoneItem(config, zone, index, command),
-      showsSeconds: showsSeconds(zone.format),
     }));
-    clockShowsSeconds = showsSeconds(config.format);
     tickUnit =
-      clockShowsSeconds || zoneItems.some(zoneItem => zoneItem.showsSeconds) ? 'second' : 'minute';
+      clockFormat.showsSeconds || zones.some(zone => zone.format.showsSeconds)
+        ? 'second'
+        : 'minute';
     restart();
   };
 

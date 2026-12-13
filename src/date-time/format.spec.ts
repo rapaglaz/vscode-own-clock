@@ -17,7 +17,7 @@ import {
   resolveLocale,
   resolveTimeZone,
   resolveWeekStart,
-  showsSeconds,
+  compileFormat,
   weekdayNames,
   zonedParts,
   zoneLabel,
@@ -201,25 +201,25 @@ describe('formatIsoOffset', () => {
   });
 });
 
-describe('showsSeconds', () => {
+describe('compileFormat showsSeconds', () => {
   it('is false for the presets without seconds', () => {
-    expect(showsSeconds('time')).toBe(false);
-    expect(showsSeconds('datetime')).toBe(false);
-    expect(showsSeconds('iso')).toBe(false);
-    expect(showsSeconds('')).toBe(false);
+    expect(compileFormat('time').showsSeconds).toBe(false);
+    expect(compileFormat('datetime').showsSeconds).toBe(false);
+    expect(compileFormat('iso').showsSeconds).toBe(false);
+    expect(compileFormat('').showsSeconds).toBe(false);
   });
 
   it('is true for the rfc3339 preset', () => {
-    expect(showsSeconds('rfc3339')).toBe(true);
+    expect(compileFormat('rfc3339').showsSeconds).toBe(true);
   });
 
   it('is true for a pattern with a seconds token', () => {
-    expect(showsSeconds('HH:mm:ss')).toBe(true);
-    expect(showsSeconds('H:m:s')).toBe(true);
+    expect(compileFormat('HH:mm:ss').showsSeconds).toBe(true);
+    expect(compileFormat('H:m:s').showsSeconds).toBe(true);
   });
 
   it('ignores seconds inside brackets', () => {
-    expect(showsSeconds('[ss] HH:mm')).toBe(false);
+    expect(compileFormat('[ss] HH:mm').showsSeconds).toBe(false);
   });
 });
 
