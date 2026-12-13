@@ -37,7 +37,7 @@ commit_preprocessors = [
 # all scopes and is hidden in the template.
 commit_parsers = [
   { message = "^chore\\(release\\)", skip = true },
-  { message = "^(feat|fix|style|docs|refactor)", group = "Changes", default_scope = "~" },
+  { message = "^(feat|fix|perf|style|docs|refactor)", group = "Changes", default_scope = "~" },
   { message = ".*", skip = true },
 ]
 
@@ -46,4 +46,4 @@ commit_parsers = [
 initial_tag = "v0.1.0"
 features_always_bump_minor = true
 breaking_always_bump_major = true
-no_increment_regex = "^(chore|ci|test|perf|build)"
+no_increment_regex = "^(chore|ci|test|build)"
