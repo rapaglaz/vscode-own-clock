@@ -37,7 +37,7 @@ jobs:
 
       # Shows the content of the package in the log, so that a wrong .vscodeignore is visible in review.
       - name: List package files
-        run: pnpm exec vsce ls --no-dependencies
+        run: pnpm run package:list
 
   checks-pass:
     name: Checks pass

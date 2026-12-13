@@ -34,7 +34,7 @@ depends = ["format:check", "typecheck", "test", "build"]
 
 [tasks.pack]
 description = "Build the .vsix package"
-run = "pnpm exec vsce pack --no-dependencies -o ./"
+run = "pnpm run pack"
 
 [tasks."changelog:preview"]
 description = "Print the notes of the next release without writing files"

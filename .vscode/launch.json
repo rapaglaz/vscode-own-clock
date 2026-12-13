@@ -5,8 +5,8 @@
       "name": "Run Extension",
       "type": "extensionHost",
       "request": "launch",
-      "args": ["--extensionDevelopmentPath=${workspaceFolder}", "--disable-extensions"],
-      "outFiles": ["${workspaceFolder}/dist/**/*.js"],
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}/dist/extension", "--disable-extensions"],
+      "outFiles": ["${workspaceFolder}/dist/extension/dist/**/*.js"],
       "preLaunchTask": "build:dev"
     }
   ]

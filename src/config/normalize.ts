@@ -11,7 +11,7 @@ import type {
 /** Low enough to put the clock at the outer edge, past the items of most other extensions. */
 export const DEFAULT_PRIORITY = -10_000;
 
-// Keep in sync with the default of ownClock.insertFormats in package.json.
+// Keep in sync with the default of ownClock.insertFormats in manifest/settings.json.
 export const DEFAULT_INSERT_FORMATS: readonly string[] = [
   'iso',
   'rfc3339',

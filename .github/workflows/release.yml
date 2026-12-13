@@ -56,11 +56,11 @@ jobs:
       - name: Create release notes
         run: git cliff --latest --strip all --output release-notes.md
 
-      # vsce runs vscode:prepublish, so the package always has a fresh production bundle.
+      # Use the packaging task from the checked-out tag, including for manual re-runs.
       - name: Package extension
         run: |
           echo "VSIX=own-clock-${TAG#v}.vsix" >> "$GITHUB_ENV"
-          pnpm exec vsce pack --no-dependencies -o "own-clock-${TAG#v}.vsix"
+          mise run pack
 
       # Skipped when the release exists already, so that a repeated run only publishes.
       - name: Create GitHub release

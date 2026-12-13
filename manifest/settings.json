@@ -1,0 +1,230 @@
+{
+  "title": "Own Clock",
+  "properties": {
+    "ownClock.format": {
+      "type": "string",
+      "order": 1,
+      "default": "time",
+      "examples": ["time", "datetime", "iso", "rfc3339", "ddd DD.MM. HH:mm", "[KW] W, HH:mm:ss"],
+      "markdownDescription": "Text of the clock: a preset or a pattern.\n\n**Presets** (follow the locale)\n- `time`: hours and minutes, for example `22:41`\n- `datetime`: weekday, date and time, for example `Sat 12 Dec, 22:41`\n- `iso`: `2026-12-12 22:41`\n- `rfc3339`: `2026-12-12T22:41:07+01:00`, with seconds and the offset from UTC\n\n**Pattern tokens**\n- `YYYY` `YY`: year\n- `MMMM` `MMM`: month name, `MM` `M`: month\n- `dddd` `ddd`: weekday, `DD` `D`: day\n- `HH` `H`: hour 0-23, `hh` `h`: hour 1-12, `A`: AM/PM\n- `mm` `m`: minute, `ss` `s`: second\n- `WW` `W`: ISO week\n- `Z`: offset from UTC, for example `+01:00`\n- `[text]`: text as it is\n\nExample: `ddd DD.MM. HH:mm` gives `Sat 12.12. 22:41`. With seconds in the pattern the clock updates every second."
+    },
+    "ownClock.locale": {
+      "type": "string",
+      "order": 2,
+      "default": "",
+      "examples": ["en-GB", "de-DE", "pl-PL"],
+      "markdownDescription": "Language and region for names and presets, for example `de-DE` or `en-GB`.\n\nEmpty: the default locale, usually the display language of VS Code. For 12 or 24 hours with any locale, see `#ownClock.hourCycle#`."
+    },
+    "ownClock.timeZone": {
+      "type": "string",
+      "order": 3,
+      "default": "",
+      "examples": ["Europe/Berlin", "America/New_York", "Asia/Tokyo", "UTC"],
+      "markdownDescription": "Time zone of the clock as an IANA name, for example `Europe/Berlin` or `America/New_York`. Also used for the tooltip, the copy command and the insert command.\n\nEmpty or an unknown name: the time zone of the system.",
+      "enumItemLabels": ["System time zone"]
+    },
+    "ownClock.extraTimeZones": {
+      "type": "array",
+      "order": 4,
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "examples": [["America/New_York", "Asia/Tokyo"]],
+      "markdownDescription": "Additional time zones for the tooltip tables. The main clock and all clocks from `#ownClock.statusBarTimeZones#` are included automatically. Each table skips the hovered clock’s time zone, shows each other zone once, and compares times with the hovered clock."
+    },
+    "ownClock.statusBarTimeZones": {
+      "type": "array",
+      "order": 5,
+      "default": [],
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "IANA time zone, for example Europe/London."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "timeZone": {
+                "type": "string",
+                "description": "IANA time zone, for example Asia/Tokyo."
+              },
+              "label": {
+                "type": "string",
+                "description": "Text before the time. Empty: the city of the IANA name."
+              },
+              "format": {
+                "type": "string",
+                "description": "Preset or pattern, the same as in ownClock.format. Empty: time."
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+                "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+                "description": "Hex color such as #4fc1ff, or a theme color id. Empty: the color of the clock."
+              },
+              "weekStart": {
+                "type": "string",
+                "enum": ["", "default", "mon"],
+                "description": "First day in the tooltip calendar. Use mon for Monday. Empty, default, or omitted follows the territory of the time zone, with Monday for zones without a territory."
+              }
+            },
+            "required": ["timeZone"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "examples": [
+        [
+          "Europe/London",
+          {
+            "timeZone": "Asia/Tokyo",
+            "label": "TYO",
+            "format": "HH:mm",
+            "color": "#4fc1ff",
+            "weekStart": "mon"
+          }
+        ]
+      ],
+      "markdownDescription": "Time zones in the status bar, right after the clock. Each zone has its own tooltip and appears automatically in the comparison tables of the other clocks. Use `#ownClock.extraTimeZones#` to add zones only to the tables.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `format`, `color` and `weekStart`. The label defaults to the city of the IANA name, the format to the preset `time`, the color to `#ownClock.color#`. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Click actions use the main clock. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`."
+    },
+    "ownClock.statusBarTimeZoneSeparator": {
+      "type": "string",
+      "order": 6,
+      "default": "",
+      "examples": ["·", "|", "/", "$(dash)"],
+      "markdownDescription": "Text before every time zone of `#ownClock.statusBarTimeZones#`, for example `|` gives `22:41 | London 21:41`. An icon id in `$(...)` is possible, for example `$(dash)`. The separator has the color of the zone. An empty value uses only the standard VS Code gap between items."
+    },
+    "ownClock.tooltipCalendar": {
+      "type": "boolean",
+      "order": 7,
+      "default": true,
+      "markdownDescription": "Show the calendar of the current month in the tooltip, with today highlighted. The month and highlighted day follow the time zone of the hovered clock. The first day of the week follows `#ownClock.weekStart#` for the main clock and the zone's `weekStart` for clocks in `#ownClock.statusBarTimeZones#`."
+    },
+    "ownClock.weekStart": {
+      "type": "string",
+      "order": 8,
+      "default": "default",
+      "enum": ["default", "monday"],
+      "enumDescriptions": [
+        "First day of the week of the locale, for example Sunday for en-US and Monday for de-DE.",
+        "Weeks always start on Monday, as in ISO 8601."
+      ],
+      "markdownDescription": "First day of the week in the main clock's tooltip calendar. `default` follows `#ownClock.locale#`, with Monday when the locale has no week data."
+    },
+    "ownClock.tooltipTodayColor": {
+      "type": "string",
+      "order": 9,
+      "default": "",
+      "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+      "markdownDescription": "Color of today in the calendar of the tooltip: a hex color such as `#f14c4c`, or a theme color id such as `editorWarning.foreground`.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+    },
+    "ownClock.tooltipHeaderColor": {
+      "type": "string",
+      "order": 10,
+      "default": "",
+      "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+      "markdownDescription": "Color of the date in the header of the tooltip: a hex color such as `#4fc1ff`, or a theme color id. Use `editorHoverWidget.foreground` for the normal text color.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+    },
+    "ownClock.hourCycle": {
+      "type": "string",
+      "order": 11,
+      "default": "auto",
+      "enum": ["auto", "12h", "24h"],
+      "enumDescriptions": [
+        "Hours as usual in the locale.",
+        "Always 12 hours with AM/PM.",
+        "Always 24 hours, midnight is 00:00."
+      ],
+      "markdownDescription": "12 or 24 hours in the presets `time` and `datetime`, independent of the locale.\n\nPatterns use `HH` or `hh` instead. `iso` always uses 24 hours."
+    },
+    "ownClock.color": {
+      "type": "string",
+      "order": 12,
+      "default": "",
+      "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+      "markdownDescription": "Text color: a hex color such as `#fff` or `#9cdcfe`, or a theme color id such as `statusBar.foreground`.\n\nEmpty: the color of the theme."
+    },
+    "ownClock.icon": {
+      "type": "string",
+      "order": 13,
+      "default": "none",
+      "enum": ["none", "default", "custom"],
+      "markdownEnumDescriptions": [
+        "No icon.",
+        "The built-in clock icon.",
+        "The icon of `#ownClock.customIcon#`."
+      ],
+      "markdownDescription": "Icon next to the text of the clock. Icons have the color of the clock, see `#ownClock.color#`. The side follows `#ownClock.iconPosition#`."
+    },
+    "ownClock.customIcon": {
+      "type": "string",
+      "order": 14,
+      "default": "",
+      "pattern": "^\\s*(|[A-Za-z0-9-]+(~[A-Za-z]+)?|\\$\\([A-Za-z0-9-]+(~[A-Za-z]+)?\\))\\s*$",
+      "patternErrorMessage": "Use an icon id, for example watch, calendar or $(globe). Text, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.",
+      "examples": ["watch", "calendar", "$(globe)", "sync~spin"],
+      "markdownDescription": "Icon for `\"ownClock.icon\": \"custom\"`: the id of a [codicon](https://code.visualstudio.com/api/references/icons-in-labels#icon-listing) or of an icon of another extension, with or without `$(...)`, for example `watch` or `$(watch)`. The modifier `~spin` is possible, for example `sync~spin`.\n\nText, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.\n\nEmpty or invalid: the built-in clock icon."
+    },
+    "ownClock.iconPosition": {
+      "type": "string",
+      "order": 15,
+      "default": "before",
+      "enum": ["before", "after"],
+      "enumDescriptions": ["Icon before the text.", "Icon after the text."],
+      "markdownDescription": "Side of the text for the icon of `#ownClock.icon#`."
+    },
+    "ownClock.alignment": {
+      "type": "string",
+      "order": 16,
+      "default": "right",
+      "enum": ["left", "right"],
+      "enumDescriptions": ["Left side of the status bar.", "Right side of the status bar."],
+      "markdownDescription": "Side of the status bar for the clock."
+    },
+    "ownClock.priority": {
+      "type": "integer",
+      "order": 17,
+      "default": -10000,
+      "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
+    },
+    "ownClock.clickAction": {
+      "type": "string",
+      "order": 18,
+      "default": "copy",
+      "enum": ["copy", "insert", "none"],
+      "enumDescriptions": [
+        "Copy the date and time to the clipboard.",
+        "Insert the date and time at the cursor, with the list of formats.",
+        "Nothing; the clock is only a display."
+      ],
+      "markdownDescription": "Action for a click on the clock. `insert` opens the list of the command **Own Clock: Insert Date and Time**, see `#ownClock.insertFormats#`."
+    },
+    "ownClock.copyFormat": {
+      "type": "string",
+      "order": 19,
+      "default": "",
+      "examples": ["iso", "rfc3339", "YYYY-MM-DD HH:mm:ss"],
+      "markdownDescription": "Format for the command **Own Clock: Copy Date and Time** and for a click with `\"ownClock.clickAction\": \"copy\"`: a preset or a pattern, the same as in `#ownClock.format#`.\n\nEmpty: the format of the clock. For example, the clock can show `HH:mm` and copy `rfc3339`."
+    },
+    "ownClock.insertFormats": {
+      "type": "array",
+      "order": 20,
+      "items": {
+        "type": "string"
+      },
+      "default": ["iso", "rfc3339", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"],
+      "markdownDescription": "Formats for the command **Own Clock: Insert Date and Time**: presets or patterns, the same as in `#ownClock.format#`.\n\nThe format of the clock is always the first entry, so it is not necessary in this list."
+    },
+    "ownClock.insertInContextMenu": {
+      "type": "boolean",
+      "order": 21,
+      "default": false,
+      "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
+    }
+  }
+}

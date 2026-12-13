@@ -1,4 +1,4 @@
-# Allowlist: exclude everything, then add only the files of the package.
+# Copy into dist/extension to allowlist the files that ship in the VSIX.
 # vsce adds package.json in any case.
 **
 !dist/extension.js

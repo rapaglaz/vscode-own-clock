@@ -7,7 +7,7 @@ import type { IconMode, IconPosition } from '../config/types';
 export const DEFAULT_ICON = '$(own-clock-clock)';
 
 // Icon id as VS Code accepts it in labels, for example `watch` or `sync~spin`, optionally in
-// `$(...)`. Keep in sync with the pattern of ownClock.customIcon in package.json.
+// `$(...)`. Keep in sync with the pattern of ownClock.customIcon in manifest/settings.json.
 const ICON_ID = /^(?:([A-Za-z0-9-]+(?:~[A-Za-z]+)?)|\$\(([A-Za-z0-9-]+(?:~[A-Za-z]+)?)\))$/;
 
 /**

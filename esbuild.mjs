@@ -1,11 +1,32 @@
+import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import * as esbuild from 'esbuild';
+import { createExtensionManifest } from './scripts/extension-manifest.mjs';
 
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
 
+const extensionRoot = 'dist/extension';
+const manifest = await createExtensionManifest();
+const assets = [
+  '.vscodeignore',
+  'README.md',
+  'CHANGELOG.md',
+  'LICENSE',
+  'THIRD_PARTY_NOTICES.md',
+  'images/clock.ttf',
+  'images/icon.png',
+];
+
+await mkdir(join(extensionRoot, 'images'), { recursive: true });
+await Promise.all([
+  writeFile(join(extensionRoot, 'package.json'), JSON.stringify(manifest, null, 2) + '\n'),
+  ...assets.map(path => copyFile(path, join(extensionRoot, path))),
+]);
+
 const context = await esbuild.context({
   entryPoints: ['src/extension.ts'],
-  outfile: 'dist/extension.js',
+  outfile: join(extensionRoot, manifest.main),
   bundle: true,
   // The extension host loads extensions with require(), so the bundle stays CommonJS.
   format: 'cjs',

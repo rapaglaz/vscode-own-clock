@@ -1,4 +1,4 @@
-// These types mirror contributes.configuration in package.json; keep both in sync.
+// These types mirror the settings schema in manifest/settings.json; keep both in sync.
 
 export type FormatPreset = 'time' | 'datetime' | 'iso' | 'rfc3339';
 

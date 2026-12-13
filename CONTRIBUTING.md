@@ -33,9 +33,13 @@ mise run install
 - `src/commands/` handles copying and inserting date and time.
 - `*.spec.ts` files are next to the source.
 
+Edit the settings schema in `manifest/settings.json`. The build adds the time zone choices from
+`src/date-time/time-zone-territories.ts` and assembles the extension in `dist/extension/`, including
+the generated manifest, bundle and assets. Both F5 and `mise run pack` use this directory.
+
 ## Debugging
 
-Press F5 ("Run Extension"). The launch configuration builds a development bundle with a source map and opens a new VS Code window with only this extension. After a change, restart with Ctrl+Shift+F5 (Cmd+Shift+F5 on macOS), which builds again.
+Press F5 ("Run Extension"). The launch configuration builds the extension with a development bundle and source map and opens a new VS Code window with only this extension. After a change, restart with Ctrl+Shift+F5 (Cmd+Shift+F5 on macOS), which builds again.
 
 ## Release
 
