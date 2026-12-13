@@ -7,6 +7,9 @@ import { getFormatter } from './date-time/formatter-cache';
 const vscode = vi.hoisted(() => ({
   items: vi.fn(),
   commands: new Map<string, (args?: unknown) => Promise<void>>(),
+  executeCommand: vi.fn(),
+  getState: vi.fn(),
+  updateState: vi.fn(),
   writeText: vi.fn(),
   setStatusBarMessage: vi.fn(),
   showWarningMessage: vi.fn(),
@@ -47,7 +50,7 @@ vi.mock('vscode', () => ({
       vscode.commands.set(id, handler);
       return { dispose: () => vscode.commands.delete(id) };
     },
-    executeCommand: vi.fn(),
+    executeCommand: vscode.executeCommand,
   },
 }));
 
@@ -95,7 +98,8 @@ function startClock(
   });
   vscode.onDidChangeConfiguration.mockReturnValue({ dispose: vi.fn() });
   vscode.onDidChangeWindowState.mockReturnValue({ dispose: vi.fn() });
-  activate({ subscriptions, globalState: { get: () => false } } as unknown as ExtensionContext);
+  const globalState = { get: vscode.getState, update: vscode.updateState };
+  activate({ subscriptions, globalState } as unknown as ExtensionContext);
   return items;
 }
 
@@ -194,6 +198,89 @@ describe('formatter lifetime', () => {
     focus();
     expect(formatter()).not.toBe(initial);
   });
+});
+
+describe('clock lifecycle', () => {
+  const settings = {
+    format: 'HH:mm:ss',
+    timeZone: 'UTC',
+    statusBarTimeZones: ['Asia/Tokyo'],
+    statusBarTimeZoneSeparator: '|',
+  };
+
+  it('hides clocks and separators, stops the timer and resumes at the current time', async () => {
+    const items = startClock(settings);
+    const toggle = vscode.commands.get('ownClock.toggle');
+    expect(items).toHaveLength(3);
+    await toggle?.();
+    expect(vscode.updateState).toHaveBeenLastCalledWith('ownClock.hidden', true);
+    expect(vscode.executeCommand).toHaveBeenLastCalledWith('setContext', 'ownClock.hidden', true);
+    for (const item of items) {
+      expect(item.hide).toHaveBeenCalledOnce();
+    }
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(65_000);
+    expect(items[0]?.setText).toHaveBeenCalledOnce();
+
+    await toggle?.();
+    expect(vscode.updateState).toHaveBeenLastCalledWith('ownClock.hidden', false);
+    expect(vscode.executeCommand).toHaveBeenLastCalledWith('setContext', 'ownClock.hidden', false);
+    for (const item of items) {
+      expect(item.show).toHaveBeenCalledTimes(2);
+    }
+    expect(items[0]?.setText).toHaveBeenLastCalledWith('15:01:03');
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('restores hidden state and stays hidden across focus and settings changes', async () => {
+    vscode.getState.mockReturnValueOnce(true);
+    const config = { ...settings };
+    const items = startClock(config);
+    expect(vscode.getState).toHaveBeenCalledWith('ownClock.hidden');
+    expect(vscode.executeCommand).toHaveBeenCalledWith('setContext', 'ownClock.hidden', true);
+    vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
+    config.format = 'HH:mm';
+    vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
+    for (const item of items) {
+      expect(item.show).not.toHaveBeenCalled();
+    }
+    expect(vi.getTimerCount()).toBe(0);
+    expect(vscode.updateState).not.toHaveBeenCalled();
+    await vscode.commands.get('ownClock.toggle')?.();
+    expect(items[0]?.setText).toHaveBeenLastCalledWith('14:59');
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it.each([
+    ['left', 10, 1, -10],
+    ['right', 20, 2, 20],
+  ] as const)(
+    'replaces all items when moving to %s at priority %i',
+    (alignment, priority, side, expected) => {
+      const subscriptions: ExtensionContext['subscriptions'] = [];
+      const config = { ...settings, alignment: 'right', priority: 10 };
+      const items = startClock(config, subscriptions);
+      config.alignment = alignment;
+      config.priority = priority;
+      vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
+      expect(items).toHaveLength(6);
+      for (const item of items.slice(0, 3)) {
+        expect(item.dispose).toHaveBeenCalledOnce();
+      }
+      for (const item of items.slice(3)) {
+        expect(item.alignment).toBe(side);
+        expect(item.show).toHaveBeenCalledOnce();
+      }
+      expect(items[3]?.priority).toBe(expected);
+      expect(vi.getTimerCount()).toBe(1);
+      subscriptions.forEach(subscription => subscription.dispose());
+      for (const item of items) {
+        expect(item.dispose).toHaveBeenCalledOnce();
+      }
+      expect(vi.getTimerCount()).toBe(0);
+      expect(vscode.commands.size).toBe(0);
+    },
+  );
 });
 
 describe('status bar updates', () => {
