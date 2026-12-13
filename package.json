@@ -175,9 +175,53 @@
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
           "markdownDescription": "Text color: a hex color such as `#fff` or `#9cdcfe`, or a theme color id such as `statusBar.foreground`.\n\nEmpty: the color of the theme."
         },
-        "ownClock.alignment": {
+        "ownClock.icon": {
           "type": "string",
           "order": 10,
+          "default": "none",
+          "enum": [
+            "none",
+            "default",
+            "custom"
+          ],
+          "markdownEnumDescriptions": [
+            "No icon.",
+            "The built-in clock icon.",
+            "The icon of `#ownClock.customIcon#`."
+          ],
+          "markdownDescription": "Icon next to the text of the clock. Icons have the color of the clock, see `#ownClock.color#`. The side follows `#ownClock.iconPosition#`."
+        },
+        "ownClock.customIcon": {
+          "type": "string",
+          "order": 11,
+          "default": "",
+          "pattern": "^\\s*(|[A-Za-z0-9-]+(~[A-Za-z]+)?|\\$\\([A-Za-z0-9-]+(~[A-Za-z]+)?\\))\\s*$",
+          "patternErrorMessage": "Use an icon id, for example watch, calendar or $(globe). Text, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.",
+          "examples": [
+            "watch",
+            "calendar",
+            "$(globe)",
+            "sync~spin"
+          ],
+          "markdownDescription": "Icon for `\"ownClock.icon\": \"custom\"`: the id of a [codicon](https://code.visualstudio.com/api/references/icons-in-labels#icon-listing) or of an icon of another extension, with or without `$(...)`, for example `watch` or `$(watch)`. The modifier `~spin` is possible, for example `sync~spin`.\n\nText, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.\n\nEmpty or invalid: the built-in clock icon."
+        },
+        "ownClock.iconPosition": {
+          "type": "string",
+          "order": 12,
+          "default": "before",
+          "enum": [
+            "before",
+            "after"
+          ],
+          "enumDescriptions": [
+            "Icon before the text.",
+            "Icon after the text."
+          ],
+          "markdownDescription": "Side of the text for the icon of `#ownClock.icon#`."
+        },
+        "ownClock.alignment": {
+          "type": "string",
+          "order": 13,
           "default": "right",
           "enum": [
             "left",
@@ -191,13 +235,13 @@
         },
         "ownClock.priority": {
           "type": "integer",
-          "order": 11,
+          "order": 14,
           "default": -10000,
           "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
         },
         "ownClock.clickAction": {
           "type": "string",
-          "order": 12,
+          "order": 15,
           "default": "copy",
           "enum": [
             "copy",
@@ -213,7 +257,7 @@
         },
         "ownClock.insertFormats": {
           "type": "array",
-          "order": 13,
+          "order": 16,
           "items": {
             "type": "string"
           },
@@ -228,7 +272,7 @@
         },
         "ownClock.insertInContextMenu": {
           "type": "boolean",
-          "order": 14,
+          "order": 17,
           "default": false,
           "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
         }

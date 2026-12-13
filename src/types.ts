@@ -8,6 +8,10 @@ export type Alignment = 'left' | 'right';
 
 export type ClickAction = 'copy' | 'insert' | 'none';
 
+export type IconMode = 'none' | 'default' | 'custom';
+
+export type IconPosition = 'before' | 'after';
+
 export type ClockConfig = {
   /** A preset or a custom pattern. */
   format: string;
@@ -27,6 +31,12 @@ export type ClockConfig = {
   tooltipHeaderColor: string;
   /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
   hourCycle: HourCycle;
+  /** Icon next to the text: none, the built-in clock or `customIcon`. */
+  icon: IconMode;
+  /** Icon id, with or without `$(...)`; used only when `icon` is `custom`. */
+  customIcon: string;
+  /** Side of the text on which the icon is shown. */
+  iconPosition: IconPosition;
   /** Side of the status bar. */
   alignment: Alignment;
   /** What a click on the clock does. */

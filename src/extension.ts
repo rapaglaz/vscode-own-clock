@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { parseColor } from './color';
 import { normalizeConfig, statusBarPriority } from './config';
 import { formatAccessibleDateTime, formatDateTime, showsSeconds } from './format';
+import { resolveIcon, withIcon } from './icon';
 import { insertSections, parseInsertArgs, parseStoredFormat } from './insert';
 import { msUntilNextTick } from './schedule';
 import { buildTooltipMarkdown } from './tooltip';
@@ -27,7 +28,12 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const render = (): void => {
     const now = new Date();
-    item.text = formatDateTime(now, config);
+    // Only the status bar gets the icon; copy, insert and the screen reader label stay plain text.
+    item.text = withIcon(
+      formatDateTime(now, config),
+      resolveIcon(config.icon, config.customIcon),
+      config.iconPosition,
+    );
     item.tooltip = buildTooltip(now, config);
     // Screen readers get a full sentence instead of the short text of the status bar.
     item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
@@ -129,6 +135,9 @@ function readConfig(): ClockConfig {
     tooltipTodayColor: section.get('tooltipTodayColor'),
     tooltipHeaderColor: section.get('tooltipHeaderColor'),
     hourCycle: section.get('hourCycle'),
+    icon: section.get('icon'),
+    customIcon: section.get('customIcon'),
+    iconPosition: section.get('iconPosition'),
     alignment: section.get('alignment'),
     clickAction: section.get('clickAction'),
     priority: section.get('priority'),
