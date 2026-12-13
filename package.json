@@ -49,6 +49,11 @@
         "command": "ownClock.insert",
         "title": "Insert Date and Time",
         "category": "Own Clock"
+      },
+      {
+        "command": "ownClock.toggle",
+        "title": "Toggle Clock",
+        "category": "Own Clock"
       }
     ],
     "menus": {
@@ -86,10 +91,11 @@
             "time",
             "datetime",
             "iso",
+            "rfc3339",
             "ddd DD.MM. HH:mm",
             "[KW] W, HH:mm:ss"
           ],
-          "markdownDescription": "Text of the clock: a preset or a pattern.\n\n**Presets** (follow the locale)\n- `time`: hours and minutes, for example `22:41`\n- `datetime`: weekday, date and time, for example `Sat 12 Dec, 22:41`\n- `iso`: `2026-12-12 22:41`\n\n**Pattern tokens**\n- `YYYY` `YY`: year\n- `MMMM` `MMM`: month name, `MM` `M`: month\n- `dddd` `ddd`: weekday, `DD` `D`: day\n- `HH` `H`: hour 0-23, `hh` `h`: hour 1-12, `A`: AM/PM\n- `mm` `m`: minute, `ss` `s`: second\n- `WW` `W`: ISO week\n- `[text]`: text as it is\n\nExample: `ddd DD.MM. HH:mm` gives `Sat 12.12. 22:41`. With seconds in the pattern the clock updates every second."
+          "markdownDescription": "Text of the clock: a preset or a pattern.\n\n**Presets** (follow the locale)\n- `time`: hours and minutes, for example `22:41`\n- `datetime`: weekday, date and time, for example `Sat 12 Dec, 22:41`\n- `iso`: `2026-12-12 22:41`\n- `rfc3339`: `2026-12-12T22:41:07+01:00`, with seconds and the offset from UTC\n\n**Pattern tokens**\n- `YYYY` `YY`: year\n- `MMMM` `MMM`: month name, `MM` `M`: month\n- `dddd` `ddd`: weekday, `DD` `D`: day\n- `HH` `H`: hour 0-23, `hh` `h`: hour 1-12, `A`: AM/PM\n- `mm` `m`: minute, `ss` `s`: second\n- `WW` `W`: ISO week\n- `Z`: offset from UTC, for example `+01:00`\n- `[text]`: text as it is\n\nExample: `ddd DD.MM. HH:mm` gives `Sat 12.12. 22:41`. With seconds in the pattern the clock updates every second."
         },
         "ownClock.locale": {
           "type": "string",
@@ -133,11 +139,25 @@
           "type": "boolean",
           "order": 5,
           "default": true,
-          "markdownDescription": "Show the calendar of the current month in the tooltip, with weeks from Monday and today highlighted. The month follows `#ownClock.timeZone#`."
+          "markdownDescription": "Show the calendar of the current month in the tooltip, with today highlighted. The first day of the week follows `#ownClock.weekStart#`. The month follows `#ownClock.timeZone#`."
+        },
+        "ownClock.weekStart": {
+          "type": "string",
+          "order": 6,
+          "default": "default",
+          "enum": [
+            "default",
+            "monday"
+          ],
+          "enumDescriptions": [
+            "First day of the week of the locale, for example Sunday for en-US and Monday for de-DE.",
+            "Weeks always start on Monday, as in ISO 8601."
+          ],
+          "markdownDescription": "First day of the week in the calendar of the tooltip. `default` follows `#ownClock.locale#`, and Monday when the locale has no data for it."
         },
         "ownClock.tooltipTodayColor": {
           "type": "string",
-          "order": 6,
+          "order": 7,
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -145,7 +165,7 @@
         },
         "ownClock.tooltipHeaderColor": {
           "type": "string",
-          "order": 7,
+          "order": 8,
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -153,7 +173,7 @@
         },
         "ownClock.hourCycle": {
           "type": "string",
-          "order": 8,
+          "order": 9,
           "default": "auto",
           "enum": [
             "auto",
@@ -169,7 +189,7 @@
         },
         "ownClock.color": {
           "type": "string",
-          "order": 9,
+          "order": 10,
           "default": "",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
           "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -177,7 +197,7 @@
         },
         "ownClock.icon": {
           "type": "string",
-          "order": 10,
+          "order": 11,
           "default": "none",
           "enum": [
             "none",
@@ -193,7 +213,7 @@
         },
         "ownClock.customIcon": {
           "type": "string",
-          "order": 11,
+          "order": 12,
           "default": "",
           "pattern": "^\\s*(|[A-Za-z0-9-]+(~[A-Za-z]+)?|\\$\\([A-Za-z0-9-]+(~[A-Za-z]+)?\\))\\s*$",
           "patternErrorMessage": "Use an icon id, for example watch, calendar or $(globe). Text, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.",
@@ -207,7 +227,7 @@
         },
         "ownClock.iconPosition": {
           "type": "string",
-          "order": 12,
+          "order": 13,
           "default": "before",
           "enum": [
             "before",
@@ -221,7 +241,7 @@
         },
         "ownClock.alignment": {
           "type": "string",
-          "order": 13,
+          "order": 14,
           "default": "right",
           "enum": [
             "left",
@@ -235,13 +255,13 @@
         },
         "ownClock.priority": {
           "type": "integer",
-          "order": 14,
+          "order": 15,
           "default": -10000,
           "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
         },
         "ownClock.clickAction": {
           "type": "string",
-          "order": 15,
+          "order": 16,
           "default": "copy",
           "enum": [
             "copy",
@@ -255,14 +275,26 @@
           ],
           "markdownDescription": "Action for a click on the clock. `insert` opens the list of the command **Own Clock: Insert Date and Time**, see `#ownClock.insertFormats#`."
         },
+        "ownClock.copyFormat": {
+          "type": "string",
+          "order": 17,
+          "default": "",
+          "examples": [
+            "iso",
+            "rfc3339",
+            "YYYY-MM-DD HH:mm:ss"
+          ],
+          "markdownDescription": "Format for the command **Own Clock: Copy Date and Time** and for a click with `\"ownClock.clickAction\": \"copy\"`: a preset or a pattern, the same as in `#ownClock.format#`.\n\nEmpty: the format of the clock. For example, the clock can show `HH:mm` and copy `rfc3339`."
+        },
         "ownClock.insertFormats": {
           "type": "array",
-          "order": 16,
+          "order": 18,
           "items": {
             "type": "string"
           },
           "default": [
             "iso",
+            "rfc3339",
             "datetime",
             "YYYY-MM-DD",
             "YYYY-MM-DD HH:mm:ss",
@@ -272,7 +304,7 @@
         },
         "ownClock.insertInContextMenu": {
           "type": "boolean",
-          "order": 17,
+          "order": 19,
           "default": false,
           "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
         }

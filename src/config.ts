@@ -1,4 +1,4 @@
-import { isHourCycle } from './format';
+import { isHourCycle, isWeekStart } from './format';
 import type { Alignment, ClickAction, ClockConfig, IconMode, IconPosition } from './types';
 
 /** Low enough to put the clock at the outer edge, past the items of most other extensions. */
@@ -7,6 +7,7 @@ export const DEFAULT_PRIORITY = -10_000;
 // Keep in sync with the default of ownClock.insertFormats in package.json.
 export const DEFAULT_INSERT_FORMATS: readonly string[] = [
   'iso',
+  'rfc3339',
   'datetime',
   'YYYY-MM-DD',
   'YYYY-MM-DD HH:mm:ss',
@@ -25,9 +26,11 @@ export type RawConfig = {
   clickAction?: unknown;
   priority?: unknown;
   insertFormats?: unknown;
+  copyFormat?: unknown;
   timeZone?: unknown;
   extraTimeZones?: unknown;
   tooltipCalendar?: unknown;
+  weekStart?: unknown;
   tooltipTodayColor?: unknown;
   tooltipHeaderColor?: unknown;
 };
@@ -60,6 +63,7 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     timeZone: asString(raw.timeZone, ''),
     extraTimeZones: asStringArray(raw.extraTimeZones, []),
     tooltipCalendar: asBoolean(raw.tooltipCalendar, true),
+    weekStart: isWeekStart(raw.weekStart) ? raw.weekStart : 'default',
     tooltipTodayColor: asString(raw.tooltipTodayColor, ''),
     tooltipHeaderColor: asString(raw.tooltipHeaderColor, ''),
     hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
@@ -68,6 +72,7 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     iconPosition: isIconPosition(raw.iconPosition) ? raw.iconPosition : 'before',
     alignment: isAlignment(raw.alignment) ? raw.alignment : 'right',
     clickAction: isClickAction(raw.clickAction) ? raw.clickAction : 'copy',
+    copyFormat: asString(raw.copyFormat, ''),
     priority:
       typeof raw.priority === 'number' && Number.isFinite(raw.priority)
         ? raw.priority

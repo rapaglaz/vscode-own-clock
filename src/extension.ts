@@ -3,7 +3,7 @@ import { parseColor } from './color';
 import { normalizeConfig, statusBarPriority } from './config';
 import { formatAccessibleDateTime, formatDateTime, showsSeconds } from './format';
 import { resolveIcon, withIcon } from './icon';
-import { insertSections, parseInsertArgs, parseStoredFormat } from './insert';
+import { insertSections, parseFormatArgs, parseStoredFormat, resolveCopyFormat } from './insert';
 import { msUntilNextTick } from './schedule';
 import { buildTooltipMarkdown } from './tooltip';
 import type { Alignment, ClickAction, ClockConfig } from './types';
@@ -11,6 +11,7 @@ import type { Alignment, ClickAction, ClockConfig } from './types';
 const SECTION = 'ownClock';
 const COPY_COMMAND = 'ownClock.copy';
 const INSERT_COMMAND = 'ownClock.insert';
+const TOGGLE_COMMAND = 'ownClock.toggle';
 
 const CLICK_COMMANDS: Record<ClickAction, string | undefined> = {
   copy: COPY_COMMAND,
@@ -20,11 +21,16 @@ const CLICK_COMMANDS: Record<ClickAction, string | undefined> = {
 
 const COPY_MESSAGE_MS = 2_000;
 const LAST_CUSTOM_FORMAT_KEY = 'ownClock.lastCustomFormat';
+// Global state and not a setting, so that a toggle never writes to settings.json of the user.
+const HIDDEN_KEY = 'ownClock.hidden';
+// Context key for keybindings, for example a different key to show and to hide the clock.
+const HIDDEN_CONTEXT = 'ownClock.hidden';
 
 export function activate(context: vscode.ExtensionContext): void {
   let config = readConfig();
   let item = createItem(config);
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let hidden = context.globalState.get(HIDDEN_KEY) === true;
 
   const render = (): void => {
     const now = new Date();
@@ -52,10 +58,16 @@ export function activate(context: vscode.ExtensionContext): void {
     );
   };
 
+  // A hidden clock has no timer, so that it costs nothing while nobody sees it.
   const restart = (): void => {
     clearTimeout(timer);
+    if (hidden) {
+      item.hide();
+      return;
+    }
     render();
     scheduleNext();
+    item.show();
   };
 
   const applyConfig = (): void => {
@@ -72,7 +84,6 @@ export function activate(context: vscode.ExtensionContext): void {
     // The command of an item is writable, so a change of the click action needs no new item.
     item.command = CLICK_COMMANDS[config.clickAction];
     restart();
-    item.show();
   };
 
   context.subscriptions.push(
@@ -94,16 +105,26 @@ export function activate(context: vscode.ExtensionContext): void {
         restart();
       }
     }),
-    vscode.commands.registerCommand(COPY_COMMAND, async () => {
-      const text = formatDateTime(new Date(), config);
+    vscode.commands.registerCommand(COPY_COMMAND, async (args?: unknown) => {
+      const format = parseFormatArgs(args) ?? resolveCopyFormat(config.format, config.copyFormat);
+      const text = formatDateTime(new Date(), { ...config, format });
       await vscode.env.clipboard.writeText(text);
       vscode.window.setStatusBarMessage(`Copied: ${text}`, COPY_MESSAGE_MS);
     }),
     vscode.commands.registerCommand(INSERT_COMMAND, (args?: unknown) =>
       insertDateTime(config, context.globalState, args),
     ),
+    vscode.commands.registerCommand(TOGGLE_COMMAND, async () => {
+      hidden = !hidden;
+      restart();
+      await Promise.all([
+        context.globalState.update(HIDDEN_KEY, hidden),
+        vscode.commands.executeCommand('setContext', HIDDEN_CONTEXT, hidden),
+      ]);
+    }),
   );
 
+  void vscode.commands.executeCommand('setContext', HIDDEN_CONTEXT, hidden);
   applyConfig();
 }
 
@@ -132,6 +153,7 @@ function readConfig(): ClockConfig {
     timeZone: section.get('timeZone'),
     extraTimeZones: section.get('extraTimeZones'),
     tooltipCalendar: section.get('tooltipCalendar'),
+    weekStart: section.get('weekStart'),
     tooltipTodayColor: section.get('tooltipTodayColor'),
     tooltipHeaderColor: section.get('tooltipHeaderColor'),
     hourCycle: section.get('hourCycle'),
@@ -140,6 +162,7 @@ function readConfig(): ClockConfig {
     iconPosition: section.get('iconPosition'),
     alignment: section.get('alignment'),
     clickAction: section.get('clickAction'),
+    copyFormat: section.get('copyFormat'),
     priority: section.get('priority'),
     insertFormats: section.get('insertFormats'),
   });
@@ -155,7 +178,7 @@ async function insertDateTime(
     vscode.window.showWarningMessage('Own Clock: open a text editor to insert the date and time.');
     return;
   }
-  const format = parseInsertArgs(args) ?? (await pickInsertFormat(config, state));
+  const format = parseFormatArgs(args) ?? (await pickInsertFormat(config, state));
   if (format === undefined) {
     return;
   }

@@ -18,7 +18,7 @@ describe('buildTooltipMarkdown', () => {
   });
 
   it('shows the calendar of the month with today in the red of the theme', () => {
-    const text = tooltip();
+    const text = tooltip({ weekStart: 'monday' });
     expect(text).toContain('**December 2026**');
     const pad = (name: string): string => `&nbsp;&nbsp;${name}&nbsp;&nbsp;`;
     expect(text).toContain(
@@ -69,8 +69,24 @@ describe('buildTooltipMarkdown', () => {
     expect(tooltip()).not.toContain('| Wk |');
   });
 
+  it('starts the weeks on the first day of the locale', () => {
+    const pad = (name: string): string => `&nbsp;&nbsp;${name}&nbsp;&nbsp;`;
+    const text = tooltip();
+    expect(text).toContain(
+      `| ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(pad).join(' | ')} |`,
+    );
+    expect(text).toContain('|  |  | 1 | 2 | 3 | 4 | 5 |');
+    expect(tooltip({ locale: 'de-DE' })).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
+  });
+
+  it('starts the weeks on Monday with monday, also for a locale with weeks from Sunday', () => {
+    const text = tooltip({ weekStart: 'monday' });
+    expect(text).toContain('&nbsp;&nbsp;Mon&nbsp;&nbsp; | &nbsp;&nbsp;Tue');
+    expect(text).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
+  });
+
   it('takes today from the time zone of the clock', () => {
-    const text = tooltip({ timeZone: 'Asia/Tokyo' });
+    const text = tooltip({ timeZone: 'Asia/Tokyo', weekStart: 'monday' });
     expect(text).toContain(
       '| 7 | 8 | 9 | 10 | 11 | 12 | <span style="color:var(--vscode-charts-red);"><b>13</b></span> |',
     );
