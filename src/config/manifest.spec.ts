@@ -62,6 +62,7 @@ describe('settings manifest', () => {
     const { pattern } = properties['ownClock.color'];
     expect(zone?.color.pattern).toBe(pattern);
     expect(properties['ownClock.tooltipHeaderColor'].pattern).toBe(pattern);
+    expect(properties['ownClock.statusBarTimeZoneSeparatorColor'].pattern).toBe(pattern);
     expect(properties['ownClock.tooltipTodayColor'].pattern).toBe(pattern);
     const schema = new RegExp(pattern);
     for (const value of [

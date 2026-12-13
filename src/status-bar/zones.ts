@@ -80,12 +80,6 @@ export function zoneText(date: Date, config: ClockConfig, zone: ResolvedZone): s
   return `${zone.label} ${time}`;
 }
 
-/** VS Code supplies the gap before the separator. Pad the label on the other side. */
-export function statusBarText(separator: string, zoneText: string): string {
-  const trimmed = separator.trim();
-  return trimmed === '' ? zoneText : `${trimmed}\u00a0\u00a0\u00a0${zoneText}`;
-}
-
 /**
  * Priority of VS Code for the zone at `index`, from the priority of VS Code of the clock. VS Code
  * puts a higher priority more to the left on both sides, so a slightly lower priority puts the
@@ -93,6 +87,19 @@ export function statusBarText(separator: string, zoneText: string): string {
  */
 export function zonePriority(clockPriority: number, index: number): number {
   return clockPriority - (index + 1) * ZONE_PRIORITY_STEP;
+}
+
+/** Priority of the separator before the zone at `index`: between the zone and the item before it. */
+export function separatorPriority(clockPriority: number, index: number): number {
+  return zonePriority(clockPriority, index) + ZONE_PRIORITY_STEP / 2;
+}
+
+/**
+ * Color setting of a separator. The separator is its own item, because an item of VS Code has
+ * only one color. Empty or an invalid hex value keeps the color of the zone after it.
+ */
+export function separatorColor(color: string, zone: ResolvedZone, clockColor: string): string {
+  return parseColor(color).kind === 'default' ? zoneColor(zone, clockColor) : color;
 }
 
 /**

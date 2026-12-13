@@ -94,17 +94,25 @@
       "order": 6,
       "default": "",
       "examples": ["·", "|", "/", "$(dash)"],
-      "markdownDescription": "Text before every time zone of `#ownClock.statusBarTimeZones#`, for example `|` gives `22:41 | London 21:41`. An icon id in `$(...)` is possible, for example `$(dash)`. The separator has the color of the zone. An empty value uses only the standard VS Code gap between items."
+      "markdownDescription": "Text before every time zone of `#ownClock.statusBarTimeZones#`, for example `|` gives `22:41 | London 21:41`. An icon id in `$(...)` is possible, for example `$(dash)`. The color follows `#ownClock.statusBarTimeZoneSeparatorColor#`. An empty value uses only the standard VS Code gap between items."
+    },
+    "ownClock.statusBarTimeZoneSeparatorColor": {
+      "type": "string",
+      "order": 7,
+      "default": "",
+      "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
+      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
+      "markdownDescription": "Color of every separator of `#ownClock.statusBarTimeZoneSeparator#`: a hex color such as `#808080`, or a theme color id such as `statusBar.foreground`.\n\nEmpty or an invalid hex value: the color of the zone after the separator."
     },
     "ownClock.tooltipCalendar": {
       "type": "boolean",
-      "order": 7,
+      "order": 8,
       "default": true,
       "markdownDescription": "Show the calendar of the current month in the tooltip, with today highlighted. The month and highlighted day follow the time zone of the hovered clock. The first day of the week follows `#ownClock.weekStart#` for the main clock and the zone's `weekStart` for clocks in `#ownClock.statusBarTimeZones#`."
     },
     "ownClock.weekStart": {
       "type": "string",
-      "order": 8,
+      "order": 9,
       "default": "default",
       "enum": ["default", "monday"],
       "enumDescriptions": [
@@ -115,7 +123,7 @@
     },
     "ownClock.tooltipTodayColor": {
       "type": "string",
-      "order": 9,
+      "order": 10,
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
       "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -123,7 +131,7 @@
     },
     "ownClock.tooltipHeaderColor": {
       "type": "string",
-      "order": 10,
+      "order": 11,
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
       "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -131,7 +139,7 @@
     },
     "ownClock.hourCycle": {
       "type": "string",
-      "order": 11,
+      "order": 12,
       "default": "auto",
       "enum": ["auto", "12h", "24h"],
       "enumDescriptions": [
@@ -143,7 +151,7 @@
     },
     "ownClock.color": {
       "type": "string",
-      "order": 12,
+      "order": 13,
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
       "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
@@ -151,7 +159,7 @@
     },
     "ownClock.icon": {
       "type": "string",
-      "order": 13,
+      "order": 14,
       "default": "none",
       "enum": ["none", "default", "custom"],
       "markdownEnumDescriptions": [
@@ -163,7 +171,7 @@
     },
     "ownClock.customIcon": {
       "type": "string",
-      "order": 14,
+      "order": 15,
       "default": "",
       "pattern": "^\\s*(|[A-Za-z0-9-]+(~[A-Za-z]+)?|\\$\\([A-Za-z0-9-]+(~[A-Za-z]+)?\\))\\s*$",
       "patternErrorMessage": "Use an icon id, for example watch, calendar or $(globe). Text, emoji and icons of Nerd Fonts or Font Awesome are not possible, because the status bar uses the font of the system.",
@@ -172,7 +180,7 @@
     },
     "ownClock.iconPosition": {
       "type": "string",
-      "order": 15,
+      "order": 16,
       "default": "before",
       "enum": ["before", "after"],
       "enumDescriptions": ["Icon before the text.", "Icon after the text."],
@@ -180,7 +188,7 @@
     },
     "ownClock.alignment": {
       "type": "string",
-      "order": 16,
+      "order": 17,
       "default": "right",
       "enum": ["left", "right"],
       "enumDescriptions": ["Left side of the status bar.", "Right side of the status bar."],
@@ -188,13 +196,13 @@
     },
     "ownClock.priority": {
       "type": "integer",
-      "order": 17,
+      "order": 18,
       "default": -10000,
       "markdownDescription": "Position of the clock on its side of the status bar. A lower value puts the clock closer to the outer edge, on both sides."
     },
     "ownClock.clickAction": {
       "type": "string",
-      "order": 18,
+      "order": 19,
       "default": "copy",
       "enum": ["copy", "insert", "none"],
       "enumDescriptions": [
@@ -206,14 +214,14 @@
     },
     "ownClock.copyFormat": {
       "type": "string",
-      "order": 19,
+      "order": 20,
       "default": "",
       "examples": ["iso", "rfc3339", "YYYY-MM-DD HH:mm:ss"],
       "markdownDescription": "Format for the command **Own Clock: Copy Date and Time** and for a click with `\"ownClock.clickAction\": \"copy\"`: a preset or a pattern, the same as in `#ownClock.format#`.\n\nEmpty: the format of the clock. For example, the clock can show `HH:mm` and copy `rfc3339`."
     },
     "ownClock.insertFormats": {
       "type": "array",
-      "order": 20,
+      "order": 21,
       "items": {
         "type": "string"
       },
@@ -222,7 +230,7 @@
     },
     "ownClock.insertInContextMenu": {
       "type": "boolean",
-      "order": 21,
+      "order": 22,
       "default": false,
       "markdownDescription": "Show the command **Own Clock: Insert Date and Time** in the context menu of the editor, below Cut, Copy and Paste."
     }

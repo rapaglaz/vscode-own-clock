@@ -15,14 +15,20 @@ import { msUntilNextTick, type TickUnit } from './schedule';
 import { createTooltipRenderer, resolveTooltipZones } from './tooltip';
 import {
   resolveStatusBarZones,
-  statusBarText,
+  separatorColor,
+  separatorPriority,
   zoneColor,
   zonePriority,
   zoneText,
   type ResolvedZone,
 } from './zones';
 
-type ZoneItem = { zone: ResolvedZone; item: vscode.StatusBarItem };
+type ZoneItem = {
+  zone: ResolvedZone;
+  item: vscode.StatusBarItem;
+  /** Undefined for an empty separator setting. */
+  separator: vscode.StatusBarItem | undefined;
+};
 
 export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean) {
   let config = initialConfig;
@@ -63,7 +69,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     for (const { zone, item } of zoneItems) {
       if (refreshMinute || zone.format.showsSeconds) {
         const text = zoneText(now, config, zone);
-        item.text = statusBarText(config.statusBarTimeZoneSeparator, text);
+        item.text = text;
         item.accessibilityInformation = { label: text };
       }
       if (renderTooltip) {
@@ -90,13 +96,19 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     clearTimeout(timer);
     if (hidden) {
       item.hide();
-      zoneItems.forEach(({ item }) => item.hide());
+      zoneItems.forEach(({ item, separator }) => {
+        separator?.hide();
+        item.hide();
+      });
       return;
     }
     render(true);
     scheduleNext();
     item.show();
-    zoneItems.forEach(({ item }) => item.show());
+    zoneItems.forEach(({ item, separator }) => {
+      separator?.show();
+      item.show();
+    });
   };
 
   const applyConfig = (nextConfig: ClockConfig, command: string | undefined): void => {
@@ -121,9 +133,10 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     item.command = command;
     // Zones are always created again: their number, order, priority and colors can all change,
     // and settings change seldom, so a diff of the old and new items is not worth it.
-    zoneItems.forEach(({ item }) => item.dispose());
+    zoneItems.forEach(disposeZoneItem);
     zoneItems = zones.map((zone, index) => ({
       zone,
+      separator: createSeparatorItem(config, zone, index, command),
       item: createZoneItem(config, zone, index, command),
     }));
     tickUnit =
@@ -144,9 +157,14 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     dispose(): void {
       clearTimeout(timer);
       item.dispose();
-      zoneItems.forEach(({ item }) => item.dispose());
+      zoneItems.forEach(disposeZoneItem);
     },
   };
+}
+
+function disposeZoneItem({ item, separator }: ZoneItem): void {
+  separator?.dispose();
+  item.dispose();
 }
 
 // No item id on purpose: VS Code (checked in 1.150) remembers every entry with an id and gives a
@@ -175,6 +193,36 @@ function createZoneItem(
   item.name = `Own Clock: ${zone.label}`;
   item.color = toStatusBarColor(zoneColor(zone, config.color));
   item.command = command;
+  return item;
+}
+
+/**
+ * The separator is a separate item, so that it can have another color than the zone. VS Code
+ * supplies the gap on both sides. The text never changes, so it is set only here.
+ */
+function createSeparatorItem(
+  config: ClockConfig,
+  zone: ResolvedZone,
+  index: number,
+  command: string | undefined,
+): vscode.StatusBarItem | undefined {
+  const text = config.statusBarTimeZoneSeparator.trim();
+  if (text === '') {
+    return undefined;
+  }
+  const item = vscode.window.createStatusBarItem(
+    toStatusBarAlignment(config.alignment),
+    separatorPriority(statusBarPriority(config.alignment, config.priority), index),
+  );
+  item.name = `Own Clock: ${zone.label} separator`;
+  item.text = text;
+  item.color = toStatusBarColor(
+    separatorColor(config.statusBarTimeZoneSeparatorColor, zone, config.color),
+  );
+  // The separator stays clickable, like the zone after it.
+  item.command = command;
+  // Screen readers skip the separator and read only label and time of the zones.
+  item.accessibilityInformation = { label: '', role: 'presentation' };
   return item;
 }
 

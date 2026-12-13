@@ -38,6 +38,7 @@ export type RawConfig = {
   extraTimeZones?: unknown;
   statusBarTimeZones?: unknown;
   statusBarTimeZoneSeparator?: unknown;
+  statusBarTimeZoneSeparatorColor?: unknown;
   tooltipCalendar?: unknown;
   weekStart?: unknown;
   tooltipTodayColor?: unknown;
@@ -73,6 +74,7 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     extraTimeZones: asStringArray(raw.extraTimeZones, []),
     statusBarTimeZones: asZoneArray(raw.statusBarTimeZones),
     statusBarTimeZoneSeparator: asString(raw.statusBarTimeZoneSeparator, ''),
+    statusBarTimeZoneSeparatorColor: asString(raw.statusBarTimeZoneSeparatorColor, ''),
     tooltipCalendar: asBoolean(raw.tooltipCalendar, true),
     weekStart: isWeekStart(raw.weekStart) ? raw.weekStart : 'default',
     tooltipTodayColor: asString(raw.tooltipTodayColor, ''),

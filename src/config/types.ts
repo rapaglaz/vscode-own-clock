@@ -43,6 +43,8 @@ export type ClockConfig = {
   statusBarTimeZones: StatusBarZone[];
   /** Text before every zone in the status bar, for example `|`; empty means none. */
   statusBarTimeZoneSeparator: string;
+  /** Hex color or theme color id of every separator; empty means the color of the zone. */
+  statusBarTimeZoneSeparatorColor: string;
   /** Shows the calendar of the month in the tooltip. */
   tooltipCalendar: boolean;
   /** First day of the week in the calendar; `default` follows the locale. */

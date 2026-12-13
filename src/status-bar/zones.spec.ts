@@ -3,7 +3,8 @@ import { compileFormat } from '../date-time/format';
 import { normalizeConfig, type RawConfig } from '../config/normalize';
 import {
   resolveStatusBarZones,
-  statusBarText,
+  separatorColor,
+  separatorPriority,
   zoneColor,
   zonePriority,
   zoneText,
@@ -104,18 +105,6 @@ describe('zoneText', () => {
   });
 });
 
-describe('statusBarText', () => {
-  const time = 'WAW 02:20';
-
-  it.each(['|', ' $(dash) '])('pads the zone label after separator %j', separator => {
-    expect(statusBarText(separator, time)).toBe(`${separator.trim()}\u00a0\u00a0\u00a0${time}`);
-  });
-
-  it.each(['', '   '])('uses the native gap alone for separator %j', separator => {
-    expect(statusBarText(separator, time)).toBe(time);
-  });
-});
-
 describe('zonePriority', () => {
   it('puts the zones right after the clock in the order of the setting', () => {
     const priorities = [0, 1, 2].map(index => zonePriority(-10_000, index));
@@ -126,6 +115,31 @@ describe('zonePriority', () => {
   it('stays above the next integer priority, so that other items do not come between', () => {
     expect(zonePriority(-10_000, 998)).toBeGreaterThan(-10_001);
     expect(zonePriority(10_000, 0)).toBeGreaterThan(9_999);
+  });
+});
+
+describe('separatorPriority', () => {
+  it('puts every separator between its zone and the item before it', () => {
+    for (const index of [0, 1, 998]) {
+      const separator = separatorPriority(-10_000, index);
+      expect(separator).toBeLessThan(index === 0 ? -10_000 : zonePriority(-10_000, index - 1));
+      expect(separator).toBeGreaterThan(zonePriority(-10_000, index));
+    }
+  });
+});
+
+describe('separatorColor', () => {
+  const tokyo = resolved(zone('Asia/Tokyo', '', '', '#4fc1ff'));
+
+  it('uses one color for every separator, also as a theme color id', () => {
+    expect(separatorColor('#808080', tokyo, '#fff')).toBe('#808080');
+    expect(separatorColor('statusBar.foreground', tokyo, '#fff')).toBe('statusBar.foreground');
+  });
+
+  it('keeps the color of the zone for an empty or invalid color', () => {
+    expect(separatorColor('', tokyo, '#fff')).toBe('#4fc1ff');
+    expect(separatorColor('#12', tokyo, '#fff')).toBe('#4fc1ff');
+    expect(separatorColor('', resolved(zone('UTC')), '#9cdcfe')).toBe('#9cdcfe');
   });
 });
 

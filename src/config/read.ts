@@ -14,6 +14,7 @@ export function readConfig(): ClockConfig {
     extraTimeZones: section.get('extraTimeZones'),
     statusBarTimeZones: section.get('statusBarTimeZones'),
     statusBarTimeZoneSeparator: section.get('statusBarTimeZoneSeparator'),
+    statusBarTimeZoneSeparatorColor: section.get('statusBarTimeZoneSeparatorColor'),
     tooltipCalendar: section.get('tooltipCalendar'),
     weekStart: section.get('weekStart'),
     tooltipTodayColor: section.get('tooltipTodayColor'),

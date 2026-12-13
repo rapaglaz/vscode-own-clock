@@ -418,4 +418,37 @@ describe('status bar updates', () => {
     expect(main?.setAccessibility).toHaveBeenCalledTimes(3);
     expect(main?.setTooltip).toHaveBeenCalledTimes(3);
   });
+
+  it('shows every separator as its own item with one color, hidden from screen readers', () => {
+    const items = startClock({
+      hourCycle: '24h',
+      timeZone: 'Europe/Berlin',
+      statusBarTimeZones: [{ timeZone: 'Asia/Tokyo', color: '#4fc1ff' }, 'America/New_York'],
+      statusBarTimeZoneSeparator: ' | ',
+      statusBarTimeZoneSeparatorColor: '#808080',
+    });
+    const [main, tokyoSeparator, tokyo, newYorkSeparator, newYork] = items;
+
+    const priorities = items.map(item => item.priority);
+    expect(priorities).toEqual([...priorities].sort((a, b) => b - a));
+    for (const separator of [tokyoSeparator, newYorkSeparator]) {
+      expect(separator?.setText).toHaveBeenCalledWith('|');
+      expect(separator).toMatchObject({ color: '#808080' });
+      expect(separator?.setAccessibility).toHaveBeenCalledWith({ label: '', role: 'presentation' });
+      expect(separator?.show).toHaveBeenCalled();
+    }
+    expect(tokyo).toMatchObject({ color: '#4fc1ff' });
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59');
+    expect(newYork?.setText).toHaveBeenLastCalledWith('New York 09:59');
+    expect(main?.setText).toHaveBeenLastCalledWith('15:59');
+  });
+
+  it('creates no separator items for an empty separator', () => {
+    const items = startClock({
+      statusBarTimeZones: ['Asia/Tokyo'],
+      statusBarTimeZoneSeparator: '  ',
+      statusBarTimeZoneSeparatorColor: '#808080',
+    });
+    expect(items).toHaveLength(2);
+  });
 });
