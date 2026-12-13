@@ -38,6 +38,10 @@ jobs:
       - name: Build and verify VSIX
         run: mise run pack
 
+      - name: Test the minimum supported VS Code version
+        timeout-minutes: 5
+        run: xvfb-run -a node scripts/test-host.mjs
+
   checks-pass:
     name: Checks pass
     if: always()

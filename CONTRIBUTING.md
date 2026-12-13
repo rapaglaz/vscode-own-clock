@@ -28,6 +28,12 @@ mise run install
 
 `pnpm run watch` rebuilds the development bundle, manifest and assets in `dist/extension` when their inputs change. Restart the watcher after changing the `main` entry in `package.json` or the build scripts. Reload the Extension Development Host to pick up a new build.
 
+## Extension Host tests
+
+Run `pnpm run test:host` to build the extension and test it in the minimum VS Code version declared in `engines.vscode`. The first run downloads VS Code into `.vscode-test/`. The test uses a separate profile with other installed extensions disabled. It checks activation, the default format, command registration, toggling and date insertion in an untitled editor.
+
+On headless Linux, use `xvfb-run -a pnpm run test:host`. CI runs the same test using the production build from the packaging step.
+
 ## Clock benchmark
 
 Run `pnpm run bench` to build the production bundle and measure scheduled updates with 0, 2 and 10 additional clocks. The main clock uses UTC and the Polish locale. Minute runs use the `time` preset. Second runs use `rfc3339` on the main clock and keep additional clocks at minute precision.
