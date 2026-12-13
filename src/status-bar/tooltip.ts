@@ -174,7 +174,7 @@ function zoneTable(current: ZoneSnapshot, zones: ReadonlyMap<string, ZoneSnapsho
     }
     const difference = formatOffsetDifference(zone.offset - current.offset);
     rows.push(
-      `<tr><td>${CELL_PADDING}$(globe) ${zone.label}</td><td>${CELL_PADDING}${zone.time}</td><td align="right">${CELL_PADDING}${escapeHtml(difference)}${CELL_PADDING}</td></tr>`,
+      `<tr><td>${CELL_PADDING}$(globe) ${zone.label}</td><td>${CELL_PADDING}${zone.time}</td><td>${CELL_PADDING}${escapeHtml(difference)}</td></tr>`,
     );
   }
   return [
@@ -183,7 +183,7 @@ function zoneTable(current: ZoneSnapshot, zones: ReadonlyMap<string, ZoneSnapsho
     '',
     // VS Code preserves the width attribute on tables in Markdown tooltips.
     '<table width="100%">',
-    `<thead><tr><th align="left">${CELL_PADDING}Time zone</th><th align="left">${CELL_PADDING}Time</th><th align="right">${CELL_PADDING}Difference${CELL_PADDING}</th></tr></thead>`,
+    `<thead><tr><th align="left">${CELL_PADDING}Time zone</th><th align="left">${CELL_PADDING}Time</th><th align="left">${CELL_PADDING}Difference</th></tr></thead>`,
     '<tbody>',
     ...rows,
     '</tbody>',

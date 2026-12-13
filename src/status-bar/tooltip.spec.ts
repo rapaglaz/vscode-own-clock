@@ -121,15 +121,15 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain('<table width="100%">');
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Time zone</th>');
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Time</th>');
-    expect(text).toContain('<th align="right">&nbsp;&nbsp;Difference&nbsp;&nbsp;</th>');
+    expect(text).toContain('<th align="left">&nbsp;&nbsp;Difference</th>');
     expect(text).toContain(
-      '<td>&nbsp;&nbsp;$(globe) New York</td><td>&nbsp;&nbsp;Sat 17:41</td><td align="right">&nbsp;&nbsp;-5 h&nbsp;&nbsp;</td>',
+      '<td>&nbsp;&nbsp;$(globe) New York</td><td>&nbsp;&nbsp;Sat 17:41</td><td>&nbsp;&nbsp;-5 h</td>',
     );
     expect(text).toContain(
-      '<td>&nbsp;&nbsp;$(globe) Tokyo</td><td>&nbsp;&nbsp;Sun 07:41</td><td align="right">&nbsp;&nbsp;+9 h&nbsp;&nbsp;</td>',
+      '<td>&nbsp;&nbsp;$(globe) Tokyo</td><td>&nbsp;&nbsp;Sun 07:41</td><td>&nbsp;&nbsp;+9 h</td>',
     );
     expect(text).toContain(
-      '<td>&nbsp;&nbsp;$(globe) Broken Hill</td><td>&nbsp;&nbsp;Sun 09:11</td><td align="right">&nbsp;&nbsp;+10 h 30 min&nbsp;&nbsp;</td>',
+      '<td>&nbsp;&nbsp;$(globe) Broken Hill</td><td>&nbsp;&nbsp;Sun 09:11</td><td>&nbsp;&nbsp;+10 h 30 min</td>',
     );
   });
 
@@ -177,7 +177,7 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
     expect(text).toContain('<b>13</b>');
     expect(text).toContain(
-      '<td>&nbsp;&nbsp;$(globe) London</td><td>&nbsp;&nbsp;Sat 22:41</td><td align="right">&nbsp;&nbsp;-9 h&nbsp;&nbsp;</td>',
+      '<td>&nbsp;&nbsp;$(globe) London</td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
     );
     expect(text).not.toContain('$(globe) Tokyo');
     expect(text).toMatch(/_Click to copy from the main clock_$/);
