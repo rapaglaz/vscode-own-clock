@@ -1,3 +1,20 @@
+## [0.5.7](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.6...v0.5.7) (2026-12-13)
+
+### Bug Fixes
+
+* allow date insertion when format persistence fails ([54592fe](https://github.com/rapaglaz/vscode-own-clock/commit/54592fe02c861c80029cc698a540f7475f062822))
+* preserve configured time zone names in clock labels ([e930a3a](https://github.com/rapaglaz/vscode-own-clock/commit/e930a3af4abc250dcd5f14bf200fe27cdbd7b060))
+* preserve configured time zone names in tooltips ([1082615](https://github.com/rapaglaz/vscode-own-clock/commit/10826154eab784d1652e02c08e30103d5f93d51f))
+* prevent skipped clock updates across tick boundaries ([6694d49](https://github.com/rapaglaz/vscode-own-clock/commit/6694d49d369b5b2a1dc1f72fe496cf0f7c8ea8b1))
+* recover clock scheduling after render failures ([20e1a29](https://github.com/rapaglaz/vscode-own-clock/commit/20e1a2918b86c9b6a7a0a9140a9c53ff0fffecfc))
+
+### Performance
+
+* cache calendar rendering by local date ([1df9129](https://github.com/rapaglaz/vscode-own-clock/commit/1df91298cf2bdb9ca5365ce43cc6ed566a445016))
+* reuse resolved date and time formatting options ([284cfac](https://github.com/rapaglaz/vscode-own-clock/commit/284cfac002408549c4c0472819920a0f56643f7c))
+* reuse status bar items across appearance changes ([01d5cfc](https://github.com/rapaglaz/vscode-own-clock/commit/01d5cfc775b9b0f08818c0625440fc9ee3f6d800))
+* skip clock updates for command-only settings ([b4c59cd](https://github.com/rapaglaz/vscode-own-clock/commit/b4c59cdcecb620dd5a6d44a585ace1fba56bc1b0))
+
 ## [0.5.6](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.5...v0.5.6) (2026-12-13)
 
 ### Bug Fixes
