@@ -35,8 +35,8 @@ export function activate(context: vscode.ExtensionContext): void {
   let hidden = context.globalState.get(HIDDEN_KEY) === true;
   const clock = createClock(config, hidden);
 
-  const applyConfig = (): void => {
-    clock.applyConfig(config, CLICK_COMMANDS[config.clickAction]);
+  const applyConfig = (zonesChanged: boolean): void => {
+    clock.applyConfig(config, CLICK_COMMANDS[config.clickAction], zonesChanged);
   };
 
   context.subscriptions.push(
@@ -60,7 +60,7 @@ export function activate(context: vscode.ExtensionContext): void {
       if (FORMATTER_SETTINGS.some(key => changed.includes(key))) {
         clearFormatterCache();
       }
-      applyConfig();
+      applyConfig(changed.includes('statusBarTimeZones'));
     }),
     // Timers can stay behind after sleep of the computer; the window focus corrects the clock.
     vscode.window.onDidChangeWindowState(state => {
@@ -83,5 +83,5 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   void vscode.commands.executeCommand('setContext', HIDDEN_CONTEXT, hidden);
-  applyConfig();
+  applyConfig(true);
 }

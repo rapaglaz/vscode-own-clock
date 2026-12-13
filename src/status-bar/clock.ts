@@ -112,7 +112,11 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     });
   };
 
-  const applyConfig = (config: ClockConfig, command: string | undefined): void => {
+  const applyConfig = (
+    config: ClockConfig,
+    command: string | undefined,
+    zonesChanged: boolean,
+  ): void => {
     if (settings.format !== config.format) {
       clockFormat = compileFormat(config.format);
     }
@@ -121,27 +125,43 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     icon = resolveIcon(config.icon, config.customIcon);
     tooltipContext = undefined;
     // Alignment and priority of a status bar item are read-only, so a change needs a new item.
-    if (
+    const moved =
       item.alignment !== toStatusBarAlignment(config.alignment) ||
-      item.priority !== statusBarPriority(config.alignment, config.priority)
-    ) {
+      item.priority !== statusBarPriority(config.alignment, config.priority);
+    if (moved) {
       item.dispose();
       item = createItem(config);
     }
-    const zones = resolveStatusBarZones(config.statusBarTimeZones);
     item.color = toStatusBarColor(config.color);
-    // The command of an item is writable, so a change of the click action needs no new item.
     item.command = command;
-    // Zones are always created again: their number, order, priority and colors can all change,
-    // and settings change seldom, so a diff of the old and new items is not worth it.
-    zoneItems.forEach(disposeZoneItem);
-    zoneItems = zones.map((zone, index) => ({
-      zone,
-      separator: createSeparatorItem(config, zone, index, command),
-      item: createZoneItem(config, zone, index, command),
-    }));
+
+    const separatorText = config.statusBarTimeZoneSeparator.trim();
+    if (moved || zonesChanged) {
+      zoneItems.forEach(disposeZoneItem);
+      zoneItems = resolveStatusBarZones(config.statusBarTimeZones).map((zone, index) => ({
+        zone,
+        separator: separatorText ? createSeparatorItem(config, zone, index) : undefined,
+        item: createZoneItem(config, zone, index),
+      }));
+    }
+    zoneItems.forEach((entry, index) => {
+      const { zone, item } = entry;
+      item.color = toStatusBarColor(zoneColor(zone, config.color));
+      item.command = command;
+      if (separatorText) {
+        const separator = (entry.separator ??= createSeparatorItem(config, zone, index));
+        separator.text = separatorText;
+        separator.color = toStatusBarColor(
+          separatorColor(config.statusBarTimeZoneSeparatorColor, zone, config.color),
+        );
+        separator.command = command;
+      } else {
+        entry.separator?.dispose();
+        entry.separator = undefined;
+      }
+    });
     tickUnit =
-      clockFormat.showsSeconds || zones.some(zone => zone.format.showsSeconds)
+      clockFormat.showsSeconds || zoneItems.some(({ zone }) => zone.format.showsSeconds)
         ? 'second'
         : 'minute';
     restart();
@@ -185,43 +205,26 @@ function createZoneItem(
   config: ClockConfig,
   zone: ResolvedZone,
   index: number,
-  command: string | undefined,
 ): vscode.StatusBarItem {
   const item = vscode.window.createStatusBarItem(
     toStatusBarAlignment(config.alignment),
     zonePriority(statusBarPriority(config.alignment, config.priority), index),
   );
   item.name = `Own Clock: ${zone.label}`;
-  item.color = toStatusBarColor(zoneColor(zone, config.color));
-  item.command = command;
   return item;
 }
 
-/**
- * The separator is a separate item, so that it can have another color than the zone. VS Code
- * supplies the gap on both sides. The text never changes, so it is set only here.
- */
+/** A separate item lets the separator have its own color. */
 function createSeparatorItem(
   config: ClockConfig,
   zone: ResolvedZone,
   index: number,
-  command: string | undefined,
-): vscode.StatusBarItem | undefined {
-  const text = config.statusBarTimeZoneSeparator.trim();
-  if (text === '') {
-    return undefined;
-  }
+): vscode.StatusBarItem {
   const item = vscode.window.createStatusBarItem(
     toStatusBarAlignment(config.alignment),
     separatorPriority(statusBarPriority(config.alignment, config.priority), index),
   );
   item.name = `Own Clock: ${zone.label} separator`;
-  item.text = text;
-  item.color = toStatusBarColor(
-    separatorColor(config.statusBarTimeZoneSeparatorColor, zone, config.color),
-  );
-  // The separator stays clickable, like the zone after it.
-  item.command = command;
   // Screen readers skip the separator and read only label and time of the zones.
   item.accessibilityInformation = { label: '', role: 'presentation' };
   return item;

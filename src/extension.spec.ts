@@ -277,6 +277,57 @@ describe('clock lifecycle', () => {
     expect(vscode.writeText).toHaveBeenCalledWith('2026');
   });
 
+  it('updates colors, icons and click actions on the existing items', () => {
+    const config = { ...settings, color: '', icon: 'none', clickAction: 'copy' };
+    const items = startClock(config);
+    const [main, separator, tokyo] = items;
+    const change = vscode.onDidChangeConfiguration.mock.lastCall?.[0];
+    config.color = '#abc';
+    config.icon = 'default';
+    config.clickAction = 'insert';
+    change({
+      affectsConfiguration: (key: string) =>
+        ['ownClock', 'ownClock.color', 'ownClock.icon', 'ownClock.clickAction'].includes(key),
+    });
+    expect(items).toHaveLength(3);
+    for (const item of items) {
+      expect(item).toMatchObject({ command: 'ownClock.insert', color: '#abc' });
+    }
+    expect(main?.setText).toHaveBeenLastCalledWith('$(own-clock-clock)  14:59:58');
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('Click to insert');
+    config.clickAction = 'none';
+    change({
+      affectsConfiguration: (key: string) => key === 'ownClock' || key === 'ownClock.clickAction',
+    });
+    for (const item of items) {
+      expect(item.dispose).not.toHaveBeenCalled();
+      expect(item).toHaveProperty('command', undefined);
+    }
+    expect(separator?.setText).toHaveBeenLastCalledWith('|');
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).not.toContain('Click to');
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('adds, edits and removes a separator without replacing the clocks', () => {
+    const config = { ...settings, statusBarTimeZoneSeparator: '' };
+    const items = startClock(config);
+    const setSeparator = (text: string) => {
+      config.statusBarTimeZoneSeparator = text;
+      vscode.onDidChangeConfiguration.mock.lastCall?.[0]({
+        affectsConfiguration: (key: string) =>
+          key === 'ownClock' || key === 'ownClock.statusBarTimeZoneSeparator',
+      });
+    };
+    setSeparator('|');
+    setSeparator(' · ');
+    expect(items[2]?.setText).toHaveBeenLastCalledWith('·');
+    setSeparator(' ');
+    expect(items).toHaveLength(3);
+    expect(items[2]?.dispose).toHaveBeenCalledOnce();
+    expect(items[0]?.dispose).not.toHaveBeenCalled();
+    expect(items[1]?.dispose).not.toHaveBeenCalled();
+  });
+
   it('hides clocks and separators, stops the timer and resumes at the current time', async () => {
     const items = startClock(settings);
     const toggle = vscode.commands.get('ownClock.toggle');
