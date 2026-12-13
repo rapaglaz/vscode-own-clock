@@ -1,6 +1,6 @@
 # Own Clock
 
-Date and time in the VS Code status bar.
+Date and time in the VS Code status bar on desktop, vscode.dev and github.dev.
 
 | Clock                                                       | With icon                                                             | With time zones                                                                                                      |
 | ----------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |

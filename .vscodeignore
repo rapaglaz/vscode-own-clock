@@ -2,6 +2,7 @@
 # vsce adds package.json in any case.
 **
 !dist/extension.js
+!dist/extension-web.js
 !README.md
 !CHANGELOG.md
 !LICENSE

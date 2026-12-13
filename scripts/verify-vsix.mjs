@@ -4,7 +4,13 @@ import { readFileSync } from 'node:fs';
 import metadata from '../package.json' with { type: 'json' };
 
 const archive = process.argv[2] ?? `${metadata.name}-${metadata.version}.vsix`;
-const runtimeFiles = ['package.json', 'dist/extension.js', 'images/clock.ttf', 'images/icon.png'];
+const runtimeFiles = [
+  'package.json',
+  'dist/extension.js',
+  'dist/extension-web.js',
+  'images/clock.ttf',
+  'images/icon.png',
+];
 const expected = [
   '[Content_Types].xml',
   'extension.vsixmanifest',

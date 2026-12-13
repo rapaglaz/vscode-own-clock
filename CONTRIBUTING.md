@@ -26,13 +26,27 @@ mise run install
 
 `mise run pack` uses `unzip` to check archive integrity, the exact file list and the contents of the manifest and runtime assets against the build. `mise run check` runs this task, so CI and releases run it too. Update `scripts/verify-vsix.mjs` when changing the files shipped in the extension.
 
-`pnpm run watch` rebuilds the development bundle, manifest and assets in `dist/extension` when their inputs change. Restart the watcher after changing the `main` entry in `package.json` or the build scripts. Reload the Extension Development Host to pick up a new build.
+`pnpm run watch` rebuilds the development bundles, manifest and assets in `dist/extension` when their inputs change. Restart the watcher after changing the `main` or `browser` entry in `package.json` or the build scripts. Reload the Extension Development Host to pick up a new build.
 
 ## Extension Host tests
 
 Run `pnpm run test:host` to build the extension and test it in the minimum VS Code version declared in `engines.vscode`. The first run downloads VS Code into `.vscode-test/`. The test uses a separate profile with other installed extensions disabled. It checks activation, the default format, command registration, toggling and date insertion in an untitled editor.
 
 On headless Linux, use `xvfb-run -a pnpm run test:host`. CI runs the same test using the production build from `mise run check`.
+
+## Web extension smoke test
+
+Run these commands from the repository root. The second command downloads the web host and starts a local server. Open the printed URL in a browser.
+
+```sh
+pnpm run build
+npx @vscode/test-web --quality stable --browser none --extensionDevelopmentPath dist/extension --testRunnerDataDir .vscode-test/web
+```
+
+1. Check that the clock appears in the status bar and shows its tooltip on hover.
+2. Click the clock, grant clipboard access if prompted, and paste into an untitled editor. With default settings the pasted time should match the clock.
+3. Run **Own Clock: Toggle Clock**, reload the page and check that the clock stays hidden. Run the command again to show it.
+4. Run **Own Clock: Insert Date and Time**, choose **Custom format…** and enter `HH:mm:ss`. Reload and check that the custom format input remembers the pattern.
 
 ## Clock benchmark
 
