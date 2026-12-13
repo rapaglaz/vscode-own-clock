@@ -26,6 +26,14 @@ mise run install
 
 `pnpm run watch` rebuilds the development bundle, manifest and assets in `dist/extension` when their inputs change. Restart the watcher after changing the `main` entry in `package.json` or the build scripts. Reload the Extension Development Host to pick up a new build.
 
+## Clock benchmark
+
+Run `pnpm run bench` to build the production bundle and measure scheduled updates with 0, 2 and 10 additional clocks. The main clock uses UTC and the Polish locale. Minute runs use the `time` preset. Second runs use `rfc3339` on the main clock and keep additional clocks at minute precision.
+
+After 100 warm-up ticks per scenario, the script collects 300 minute samples or 3,000 second samples. Second samples exclude full-minute refreshes. The table shows the median and 95th percentile in microseconds and the final combined UTF-8 size of the tooltip strings.
+
+Compare several runs on the same machine with the same Node and ICU versions. The script simulates the VS Code API and time. It measures synchronous extension work only, excluding timer latency, communication with VS Code and UI rendering. Tooltip bytes measure text size, not heap usage.
+
 ## Structure
 
 - `src/extension.ts` activates the extension and registers commands and listeners.

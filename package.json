@@ -89,6 +89,7 @@
     "watch": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "bench": "pnpm run build && node scripts/bench-clock.mjs",
     "test:watch": "vitest",
     "prepare": "lefthook install",
     "package:list": "cd dist/extension && vsce ls --no-dependencies",
