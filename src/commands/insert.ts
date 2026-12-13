@@ -15,13 +15,15 @@ export async function insertDateTime(
     vscode.window.showWarningMessage('Own Clock: open a text editor to insert the date and time.');
     return;
   }
-  const format = parseFormatArgs(args) ?? (await pickInsertFormat(config, state));
+  const { format: requested, timeZone } = parseFormatArgs(args);
+  const options = timeZone ? { ...config, timeZone } : config;
+  const format = requested ?? (await pickInsertFormat(options, state));
   if (format === undefined) {
     return;
   }
   // Formatted now and not when the QuickPick opened, so that a long open QuickPick never
   // inserts an old time. The preview can differ by one minute or second.
-  const text = formatDateTime(new Date(), { ...config, format });
+  const text = formatDateTime(new Date(), { ...options, format });
   if (text === '') {
     void vscode.window.showWarningMessage('Own Clock: the date format produced no text.');
     return;

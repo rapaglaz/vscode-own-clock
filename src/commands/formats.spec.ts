@@ -41,25 +41,21 @@ describe('insertSections', () => {
 });
 
 describe('parseFormatArgs', () => {
-  it('reads the format of a keybinding', () => {
-    expect(parseFormatArgs({ format: 'YYYY-MM-DD' })).toBe('YYYY-MM-DD');
+  it('trims both arguments and validates the zone independently', () => {
+    expect(parseFormatArgs({ format: ' iso ', timeZone: ' UTC ' })).toEqual({
+      format: 'iso',
+      timeZone: 'UTC',
+    });
+    expect(parseFormatArgs({ format: 42, timeZone: 'UTC' })).toEqual({ timeZone: 'UTC' });
+    expect(parseFormatArgs({ format: 'YYYY', timeZone: 'bad' })).toEqual({ format: 'YYYY' });
   });
 
-  it('trims the format', () => {
-    expect(parseFormatArgs({ format: '  iso ' })).toBe('iso');
-  });
-
-  it('returns undefined without arguments', () => {
-    expect(parseFormatArgs(undefined)).toBeUndefined();
-    expect(parseFormatArgs(null)).toBeUndefined();
-  });
-
-  it('returns undefined for invalid arguments', () => {
-    expect(parseFormatArgs('iso')).toBeUndefined();
-    expect(parseFormatArgs({})).toBeUndefined();
-    expect(parseFormatArgs({ format: 42 })).toBeUndefined();
-    expect(parseFormatArgs({ format: '   ' })).toBeUndefined();
-  });
+  it.each([undefined, null, 'iso', {}, { format: '   ', timeZone: 42 }])(
+    'ignores invalid arguments %j',
+    args => {
+      expect(parseFormatArgs(args)).toEqual({});
+    },
+  );
 });
 
 describe('resolveCopyFormat', () => {

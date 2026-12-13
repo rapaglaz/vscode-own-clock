@@ -30,8 +30,8 @@ const CLICK_HINTS: Record<ClickAction, string | undefined> = {
 };
 
 const ZONE_CLICK_HINTS: Record<ClickAction, string | undefined> = {
-  copy: 'Click to copy from the main clock',
-  insert: 'Click to insert from the main clock',
+  copy: 'Click to copy in this time zone',
+  insert: 'Click to insert in this time zone',
   none: undefined,
 };
 

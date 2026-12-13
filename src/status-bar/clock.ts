@@ -120,7 +120,11 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     zoneItems.forEach((entry, index) => {
       const { zone, item } = entry;
       item.color = toStatusBarColor(zoneColor(zone, config.color));
-      item.command = command;
+      item.command = command && {
+        command,
+        title: config.clickAction === 'copy' ? 'Copy Date and Time' : 'Insert Date and Time',
+        arguments: [{ timeZone: zone.timeZone }],
+      };
       if (separatorText) {
         const separator = (entry.separator ??= createSeparatorItem(config, zone, index));
         separator.text = separatorText;

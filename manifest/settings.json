@@ -87,7 +87,7 @@
           }
         ]
       ],
-      "markdownDescription": "Time zones in the status bar, right after the clock. Each zone has its own tooltip and appears automatically in the comparison tables of the other clocks. Use `#ownClock.extraTimeZones#` to add zones only to the tables.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `format`, `color` and `weekStart`. The label defaults to the city of the IANA name, the format to the preset `time`, the color to `#ownClock.color#`. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Click actions use the main clock. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`."
+      "markdownDescription": "Time zones in the status bar, right after the clock. Each zone has its own tooltip and appears automatically in the comparison tables of the other clocks. Use `#ownClock.extraTimeZones#` to add zones only to the tables.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `format`, `color` and `weekStart`. The label defaults to the city of the IANA name, the format to the preset `time`, the color to `#ownClock.color#`. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Copy and insert use the clicked time zone. Copy uses `#ownClock.copyFormat#` or, when empty, `#ownClock.format#`. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`."
     },
     "ownClock.statusBarTimeZoneSeparator": {
       "type": "string",
