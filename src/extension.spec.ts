@@ -148,6 +148,40 @@ describe('copy and insert commands', () => {
 });
 
 describe('status bar updates', () => {
+  it('reads settings once on activation and once per relevant change', () => {
+    const settings = { format: 'HH:mm:ss', timeZone: 'UTC', icon: 'none' };
+    const [main] = startClock(settings);
+    expect(vscode.getConfiguration).toHaveBeenCalledOnce();
+    const change = vscode.onDidChangeConfiguration.mock.lastCall?.[0];
+    change({ affectsConfiguration: () => false });
+    expect(vscode.getConfiguration).toHaveBeenCalledOnce();
+    settings.icon = 'default';
+    settings.timeZone = 'Asia/Tokyo';
+    change({ affectsConfiguration: () => true });
+    expect(vscode.getConfiguration).toHaveBeenCalledTimes(2);
+    expect(main?.setText).toHaveBeenLastCalledWith('$(own-clock-clock)  23:59:58');
+  });
+
+  it('skips locale and zone validation on second ticks for all clocks', ({ onTestFinished }) => {
+    const [main, tokyo] = startClock({
+      locale: 'de_DE',
+      timeZone: 'Invalid/Zone',
+      format: 'HH:mm:ss',
+      statusBarTimeZones: [{ timeZone: 'Asia/Tokyo', format: 'HH:mm:ss' }],
+    });
+    const locales = vi.spyOn(Intl, 'getCanonicalLocales');
+    const resolved = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions');
+    onTestFinished(() => {
+      locales.mockRestore();
+      resolved.mockRestore();
+    });
+    vi.advanceTimersByTime(1_000);
+    expect(main?.setText).toHaveBeenLastCalledWith('14:59:59');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59:59');
+    expect(locales).not.toHaveBeenCalled();
+    expect(resolved).not.toHaveBeenCalled();
+  });
+
   it('reuses patterns between ticks and switches both clocks to minute precision', ({
     onTestFinished,
   }) => {

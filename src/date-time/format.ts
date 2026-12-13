@@ -155,23 +155,31 @@ export function compileFormat(format: string): CompiledFormat {
 }
 
 export function formatDateTime(date: Date, options: FormatOptions): string {
-  return formatCompiled(date, options, compileFormat(options.format));
+  return formatCompiled(
+    date,
+    {
+      locale: resolveLocale(options.locale) ?? '',
+      timeZone: effectiveTimeZone(options.timeZone),
+      hourCycle: options.hourCycle,
+    },
+    compileFormat(options.format),
+  );
 }
 
+/** Clock settings are resolved once before rendering, outside the per-second path. */
 export function formatCompiled(
   date: Date,
-  options: Omit<FormatOptions, 'format'>,
+  options: { locale: string; timeZone: string; hourCycle?: HourCycle },
   format: CompiledFormat,
 ): string {
-  const locale = resolveLocale(options.locale);
-  const timeZone = effectiveTimeZone(options.timeZone);
+  const { timeZone, hourCycle } = options;
+  const locale = options.locale || undefined;
   if (format.kind === 'pattern') {
     return formatPattern(date, format, locale, timeZone);
   }
-  return getFormatter(
-    locale,
-    withZone(withHourCycle(format.options, options.hourCycle), timeZone),
-  ).format(date);
+  return getFormatter(locale, withZone(withHourCycle(format.options, hourCycle), timeZone)).format(
+    date,
+  );
 }
 
 /**

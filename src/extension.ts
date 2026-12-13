@@ -26,7 +26,6 @@ export function activate(context: vscode.ExtensionContext): void {
   const clock = createClock(config, hidden);
 
   const applyConfig = (): void => {
-    config = readConfig();
     clock.applyConfig(config, CLICK_COMMANDS[config.clickAction]);
   };
 
@@ -34,6 +33,7 @@ export function activate(context: vscode.ExtensionContext): void {
     clock,
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(CONFIG_SECTION)) {
+        config = readConfig();
         applyConfig();
       }
     }),

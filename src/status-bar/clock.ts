@@ -6,6 +6,8 @@ import {
   effectiveTimeZone,
   formatAccessibleDateTime,
   formatCompiled,
+  resolveLocale,
+  resolveTimeZone,
 } from '../date-time/format';
 import { parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
@@ -24,7 +26,8 @@ type ZoneItem = { zone: ResolvedZone; item: vscode.StatusBarItem };
 
 export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean) {
   let config = initialConfig;
-  let configuredZone = initialConfig.timeZone;
+  let configuredZone: string | undefined;
+  let icon = '';
   let item = createItem(config);
   let zoneItems: ZoneItem[] = [];
   let tooltipZones: string[] = [];
@@ -40,18 +43,14 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     const refreshMinute = force || minute !== lastRenderedMinute;
     // Keep a single zone for the whole render, including second ticks between refreshes.
     if (refreshMinute) {
-      const timeZone = effectiveTimeZone(configuredZone);
+      const timeZone = configuredZone ?? effectiveTimeZone();
       if (config.timeZone !== timeZone || tooltipZones.length === 0) {
         config = { ...config, timeZone };
         tooltipZones = resolveTooltipZones(config);
       }
     }
     if (refreshMinute || clockFormat.showsSeconds) {
-      item.text = withIcon(
-        formatCompiled(now, config, clockFormat),
-        resolveIcon(config.icon, config.customIcon),
-        config.iconPosition,
-      );
+      item.text = withIcon(formatCompiled(now, config, clockFormat), icon, config.iconPosition);
     }
     if (refreshMinute) {
       // The main clock's accessible label and all tooltips show time to minute precision.
@@ -101,8 +100,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     if (config.format !== nextConfig.format) {
       clockFormat = compileFormat(nextConfig.format);
     }
-    config = nextConfig;
-    configuredZone = nextConfig.timeZone;
+    config = { ...nextConfig, locale: resolveLocale(nextConfig.locale) ?? '' };
+    configuredZone = resolveTimeZone(nextConfig.timeZone);
+    icon = resolveIcon(config.icon, config.customIcon);
     tooltipZones = [];
     // Alignment and priority of a status bar item are read-only, so a change needs a new item.
     if (
