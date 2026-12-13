@@ -1,14 +1,15 @@
 {
   "name": "own-clock",
   "displayName": "Own Clock",
-  "description": "Date and time in the status bar, with Intl based formats, 12 or 24 hours and a custom color.",
+  "description": "Date and time in the status bar with Intl formats, extra time zones, a calendar in the tooltip and commands to copy or insert the date.",
   "keywords": [
     "clock",
     "time",
     "date",
     "datetime",
     "status bar",
-    "statusbar"
+    "statusbar",
+    "timezone"
   ],
   "publisher": "own-themes",
   "author": {
