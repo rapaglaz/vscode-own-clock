@@ -6,6 +6,7 @@ Date and time in the VS Code status bar.
 
 - Formats based on `Intl.DateTimeFormat`, so names and separators follow your locale.
 - Custom text color: a hex color or a theme color id.
+- Optional icon before or after the text: the built-in clock or any codicon.
 - 12 or 24 hours, independent of the locale.
 - Left or right side of the status bar.
 - A click on the clock copies the date and time to the clipboard, or opens the insert list.
@@ -26,6 +27,9 @@ Date and time in the VS Code status bar.
 | `ownClock.tooltipHeaderColor`  | _(empty)_                                                           | Color of the date in the header of the tooltip: hex color or theme color id. Empty uses the color of the clock, or red.                |
 | `ownClock.hourCycle`           | `auto`                                                              | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                              |
 | `ownClock.color`               | _(empty)_                                                           | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme.       |
+| `ownClock.icon`                | `none`                                                              | `none`, `default` or `custom`: icon next to the text, see [Icon](#icon).                                                               |
+| `ownClock.customIcon`          | _(empty)_                                                           | Icon id of a codicon, for example `watch` or `$(watch)`. Used only with `"ownClock.icon": "custom"`.                                   |
+| `ownClock.iconPosition`        | `before`                                                            | `before` or `after`: side of the text for the icon.                                                                                    |
 | `ownClock.alignment`           | `right`                                                             | `left` or `right`: side of the status bar.                                                                                             |
 | `ownClock.priority`            | `-10000`                                                            | Position on the side of the status bar. A lower value puts the clock closer to the outer edge, on both sides.                          |
 | `ownClock.clickAction`         | `copy`                                                              | `copy`, `insert` or `none`: action for a click on the clock. `insert` opens the list of [Insert date and time](#insert-date-and-time). |
@@ -82,6 +86,28 @@ Examples:
 | `ddd DD.MM. HH:mm`    | `Sa 12.12. 22:41`         |
 | `[KW] W, HH:mm:ss`    | `KW 50, 22:41:07`         |
 | `D. MMMM, H:mm [Uhr]` | `12. Dezember, 22:41 Uhr` |
+
+## Icon
+
+`ownClock.icon` adds an icon next to the text of the clock:
+
+- `none`: no icon. This is the default.
+- `default`: the built-in clock icon, `clock-3` from [Lucide](https://lucide.dev).
+- `custom`: the value of `ownClock.customIcon`.
+
+`ownClock.customIcon` accepts the id of a [codicon](https://code.visualstudio.com/api/references/icons-in-labels#icon-listing) or of an icon of another extension, with or without `$(...)`, for example `watch` or `$(calendar)`. The modifier `~spin` is possible, for example `sync~spin`. An empty or invalid value shows the built-in icon.
+
+The built-in icon and codicons have the color of the clock, see `ownClock.color`. `ownClock.iconPosition` puts the icon `before` or `after` the text. The copy command, the insert command and screen readers do not use the icon.
+
+```json
+{
+  "ownClock.icon": "custom",
+  "ownClock.customIcon": "watch",
+  "ownClock.iconPosition": "after"
+}
+```
+
+Text, emoji and icons of Nerd Fonts or Font Awesome are not possible as icon. The status bar uses the font of the system, so it has no glyphs for the Private Use Area, and emoji keep their own colors. The settings show an error for such a value.
 
 ## Tooltip
 
@@ -150,3 +176,5 @@ Screen readers read the full date and time of the locale, for example "Saturday,
 ## License
 
 [MIT](LICENSE)
+
+The built-in clock icon comes from [Lucide](https://lucide.dev) under the ISC License, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

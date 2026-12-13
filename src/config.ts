@@ -1,5 +1,5 @@
 import { isHourCycle } from './format';
-import type { Alignment, ClickAction, ClockConfig } from './types';
+import type { Alignment, ClickAction, ClockConfig, IconMode, IconPosition } from './types';
 
 /** Low enough to put the clock at the outer edge, past the items of most other extensions. */
 export const DEFAULT_PRIORITY = -10_000;
@@ -18,6 +18,9 @@ export type RawConfig = {
   color?: unknown;
   locale?: unknown;
   hourCycle?: unknown;
+  icon?: unknown;
+  customIcon?: unknown;
+  iconPosition?: unknown;
   alignment?: unknown;
   clickAction?: unknown;
   priority?: unknown;
@@ -37,6 +40,14 @@ export function isClickAction(value: unknown): value is ClickAction {
   return value === 'copy' || value === 'insert' || value === 'none';
 }
 
+export function isIconMode(value: unknown): value is IconMode {
+  return value === 'none' || value === 'default' || value === 'custom';
+}
+
+export function isIconPosition(value: unknown): value is IconPosition {
+  return value === 'before' || value === 'after';
+}
+
 /**
  * Turns raw setting values into a valid config. settings.json accepts any value from the
  * user, and a wrong type must not break the clock, so every invalid value gets its default.
@@ -52,6 +63,9 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     tooltipTodayColor: asString(raw.tooltipTodayColor, ''),
     tooltipHeaderColor: asString(raw.tooltipHeaderColor, ''),
     hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
+    icon: isIconMode(raw.icon) ? raw.icon : 'none',
+    customIcon: asString(raw.customIcon, ''),
+    iconPosition: isIconPosition(raw.iconPosition) ? raw.iconPosition : 'before',
     alignment: isAlignment(raw.alignment) ? raw.alignment : 'right',
     clickAction: isClickAction(raw.clickAction) ? raw.clickAction : 'copy',
     priority:

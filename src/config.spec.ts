@@ -4,6 +4,8 @@ import {
   DEFAULT_PRIORITY,
   isAlignment,
   isClickAction,
+  isIconMode,
+  isIconPosition,
   normalizeConfig,
   statusBarPriority,
 } from './config';
@@ -20,6 +22,9 @@ describe('normalizeConfig', () => {
       tooltipTodayColor: '',
       tooltipHeaderColor: '',
       hourCycle: 'auto',
+      icon: 'none',
+      customIcon: '',
+      iconPosition: 'before',
       alignment: 'right',
       clickAction: 'copy',
       priority: DEFAULT_PRIORITY,
@@ -39,6 +44,9 @@ describe('normalizeConfig', () => {
         tooltipTodayColor: '#ff0000',
         tooltipHeaderColor: '#4fc1ff',
         hourCycle: '24h',
+        icon: 'custom',
+        customIcon: 'watch',
+        iconPosition: 'after',
         alignment: 'left',
         clickAction: 'insert',
         priority: 50,
@@ -54,6 +62,9 @@ describe('normalizeConfig', () => {
       tooltipTodayColor: '#ff0000',
       tooltipHeaderColor: '#4fc1ff',
       hourCycle: '24h',
+      icon: 'custom',
+      customIcon: 'watch',
+      iconPosition: 'after',
       alignment: 'left',
       clickAction: 'insert',
       priority: 50,
@@ -73,6 +84,9 @@ describe('normalizeConfig', () => {
         tooltipTodayColor: 5,
         tooltipHeaderColor: false,
         hourCycle: 'h23',
+        icon: 'clock',
+        customIcon: 3,
+        iconPosition: 'left',
         alignment: 'center',
         clickAction: 'paste',
         priority: '1',
@@ -125,6 +139,25 @@ describe('isClickAction', () => {
     expect(isClickAction('none')).toBe(true);
     expect(isClickAction('paste')).toBe(false);
     expect(isClickAction(undefined)).toBe(false);
+  });
+});
+
+describe('isIconMode', () => {
+  it('accepts only the values of the setting', () => {
+    expect(isIconMode('none')).toBe(true);
+    expect(isIconMode('default')).toBe(true);
+    expect(isIconMode('custom')).toBe(true);
+    expect(isIconMode('clock')).toBe(false);
+    expect(isIconMode(undefined)).toBe(false);
+  });
+});
+
+describe('isIconPosition', () => {
+  it('accepts only before and after', () => {
+    expect(isIconPosition('before')).toBe(true);
+    expect(isIconPosition('after')).toBe(true);
+    expect(isIconPosition('left')).toBe(false);
+    expect(isIconPosition(undefined)).toBe(false);
   });
 });
 
