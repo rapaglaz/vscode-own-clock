@@ -84,8 +84,10 @@ export function formatPattern(
   const zoned = zonedParts(date, timeZone);
   const names: NameContext = { date, locale, timeZone };
   return parts
-    .map(part =>
-      part.kind === 'literal' ? part.text : tokenValue(part.token, zoned, names, monthWithDay),
+    .map((part, index) =>
+      part.kind === 'literal'
+        ? part.text
+        : tokenValue(part.token, zoned, names, monthWithDay, parts[index + 1]),
     )
     .join('');
 }
@@ -100,6 +102,7 @@ function tokenValue(
   zoned: ZonedParts,
   names: NameContext,
   monthWithDay: boolean,
+  next: Part | undefined,
 ): string {
   const hours = zoned.hour;
   switch (token) {
@@ -108,9 +111,9 @@ function tokenValue(
     case 'YY':
       return pad(zoned.year % 100);
     case 'MMMM':
-      return monthName(names, 'long', monthWithDay);
+      return monthName(names, 'long', monthWithDay, next);
     case 'MMM':
-      return monthName(names, 'short', monthWithDay);
+      return monthName(names, 'short', monthWithDay, next);
     case 'MM':
       return pad(zoned.month);
     case 'M':
@@ -150,11 +153,29 @@ function tokenValue(
   }
 }
 
-function monthName(names: NameContext, width: 'long' | 'short', withDay: boolean): string {
+function monthName(
+  names: NameContext,
+  width: 'long' | 'short',
+  withDay: boolean,
+  next: Part | undefined,
+): string {
   const options: Intl.DateTimeFormatOptions = withDay
     ? { day: 'numeric', month: width }
     : { month: width };
-  return namePart(names, options, 'month');
+  const parts = getFormatter(names.locale, withZone(options, names.timeZone)).formatToParts(
+    names.date,
+  );
+  const index = parts.findIndex(part => part.type === 'month');
+  const month = parts[index]?.value;
+  if (month === undefined) {
+    return '';
+  }
+  // Intl can split 月 from the month in Japanese and Chinese. Existing patterns may supply it.
+  if (next?.kind === 'literal' && next.text.startsWith('月')) {
+    return month.replace(/月$/, '');
+  }
+  const suffix = parts[index + 1];
+  return suffix?.type === 'literal' && suffix.value === '月' ? month + suffix.value : month;
 }
 
 function namePart(

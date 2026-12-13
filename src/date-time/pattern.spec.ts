@@ -32,6 +32,18 @@ describe('formatPattern', () => {
     expect(format('MMMM YYYY', SATURDAY_EVENING, 'pl-PL')).toBe('grudzień 2026');
   });
 
+  it.each(['MMM', 'MMMM'])('keeps the month suffix for %s exactly once', token => {
+    const japanese = (pattern: string) => format(pattern, SATURDAY_EVENING, 'ja-JP');
+    expect(japanese(token)).toBe('12月');
+    expect(japanese(`${token}D日`)).toBe('12月12日');
+    expect(japanese(`${token}月D日`)).toBe('12月12日');
+    expect(japanese(`${token}[月]`)).toBe('12月');
+    expect(format(`${token}D日`, SATURDAY_EVENING, 'zh-CN')).toBe('12月12日');
+    expect(format(`${token}[月]`, SATURDAY_EVENING, 'zh-CN')).toBe(
+      format(token, SATURDAY_EVENING, 'zh-CN'),
+    );
+  });
+
   it('formats the ISO week number', () => {
     expect(format('[KW] W')).toBe('KW 50');
     expect(format('WW', EARLY_MORNING)).toBe('53');
