@@ -24,6 +24,8 @@ mise run install
 
 `mise tasks ls` lists all tasks. `pnpm run test:watch` runs Vitest in watch mode.
 
+`pnpm run watch` rebuilds the development bundle, manifest and assets in `dist/extension` when their inputs change. Restart the watcher after changing the `main` entry in `package.json` or the build scripts. Reload the Extension Development Host to pick up a new build.
+
 ## Structure
 
 - `src/extension.ts` activates the extension and registers commands and listeners.
