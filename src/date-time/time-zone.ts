@@ -1,4 +1,14 @@
 import { getFormatter, getSystemTimeZone } from './formatter-cache';
+import { TIME_ZONE_TERRITORIES } from './time-zone-territories';
+
+const zoneNames = new Map(
+  Object.keys(TIME_ZONE_TERRITORIES).map(name => [name.toLowerCase(), name]),
+);
+
+/** Preserve the name selected in Settings even when Intl resolves it to another city. */
+export function configuredZoneName(value: string, canonicalName: string): string {
+  return zoneNames.get(value.trim().toLowerCase()) ?? canonicalName;
+}
 
 /** Calendar date and wall clock time of an instant in one time zone. */
 export type ZonedParts = {

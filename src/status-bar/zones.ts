@@ -5,7 +5,7 @@ import {
   type CompiledFormat,
   resolveWeekStart,
 } from '../date-time/format';
-import { resolveTimeZone, zoneLabel } from '../date-time/time-zone';
+import { configuredZoneName, resolveTimeZone, zoneLabel } from '../date-time/time-zone';
 import { TIME_ZONE_TERRITORIES } from '../date-time/time-zone-territories';
 import type { ClockConfig, StatusBarZone } from '../config/types';
 
@@ -25,13 +25,6 @@ export type ResolvedZone = {
 // clock and an item of another extension at the next integer priority.
 const ZONE_PRIORITY_STEP = 1 / 1000;
 
-const territoriesByLowercaseName = new Map(
-  Object.entries(TIME_ZONE_TERRITORIES).map(([timeZone, territory]) => [
-    timeZone.toLowerCase(),
-    territory,
-  ]),
-);
-
 /**
  * Time zones for the status bar: unknown names are left out, the label defaults to the city of
  * the IANA name and the format to the `time` preset. The time zone of the clock stays, because
@@ -43,13 +36,11 @@ export function resolveStatusBarZones(zones: readonly StatusBarZone[]): Resolved
     const timeZone = resolveTimeZone(zone.timeZone);
     if (timeZone !== undefined) {
       // Check the configured name first, since an alias can belong to another territory.
-      const territory =
-        territoriesByLowercaseName.get(zone.timeZone.trim().toLowerCase()) ??
-        territoriesByLowercaseName.get(timeZone.toLowerCase()) ??
-        '001';
+      const name = configuredZoneName(zone.timeZone, timeZone);
+      const territory = TIME_ZONE_TERRITORIES[name] ?? TIME_ZONE_TERRITORIES[timeZone] ?? '001';
       result.push({
         timeZone,
-        label: zone.label.trim() || zoneLabel(timeZone),
+        label: zone.label.trim() || zoneLabel(name),
         format: compileFormat(zone.format),
         color: zone.color.trim(),
         firstDay: resolveWeekStart(

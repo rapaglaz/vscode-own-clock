@@ -41,6 +41,25 @@ describe('resolveStatusBarZones', () => {
     ]);
   });
 
+  it.each([
+    ['Europe/Kyiv', 'Kyiv'],
+    ['Asia/Kolkata', 'Kolkata'],
+    ['Asia/Kathmandu', 'Kathmandu'],
+    [' america/montreal ', 'Montreal'],
+    ['US/Eastern', 'Eastern'],
+  ])(
+    'keeps the configured label for %s while using the Intl zone for formatting',
+    (name, label) => {
+      const timeZone = new Intl.DateTimeFormat('en-US', { timeZone: name.trim() }).resolvedOptions()
+        .timeZone;
+      expect(resolved(zone(name))).toMatchObject({ timeZone, label });
+    },
+  );
+
+  it('prefers a custom label over the configured city', () => {
+    expect(resolved(zone('America/Montreal', ' YUL ')).label).toBe('YUL');
+  });
+
   it('keeps label, format and color, trimmed', () => {
     expect(resolveStatusBarZones([zone('Asia/Tokyo', ' TYO ', ' HH:mm ', ' #4fc1ff ')])).toEqual([
       {
