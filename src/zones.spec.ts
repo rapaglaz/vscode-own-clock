@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeConfig, type RawConfig } from './config';
 import {
-  anyShowsSeconds,
   resolveStatusBarZones,
   statusBarText,
   zoneColor,
@@ -125,23 +124,5 @@ describe('zoneColor', () => {
 
   it('returns the empty color of the clock, so that the zone has the theme default', () => {
     expect(zoneColor(resolved(zone('UTC')), '')).toBe('');
-  });
-});
-
-describe('anyShowsSeconds', () => {
-  const withFormat = (format: string): ResolvedZone => ({
-    timeZone: 'UTC',
-    label: 'UTC',
-    format,
-    color: '',
-  });
-
-  it('is false when no format has seconds', () => {
-    expect(anyShowsSeconds('HH:mm', [withFormat('time'), withFormat('ddd HH:mm')])).toBe(false);
-  });
-
-  it('is true for seconds in the clock or in one zone', () => {
-    expect(anyShowsSeconds('HH:mm:ss', [])).toBe(true);
-    expect(anyShowsSeconds('HH:mm', [withFormat('time'), withFormat('rfc3339')])).toBe(true);
   });
 });

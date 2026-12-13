@@ -167,9 +167,10 @@ With a clock in `Europe/Berlin` this gives `22:41 | London 21:41 | TYO Sun 06:41
 - The label defaults to the last part of the IANA name, the format to the preset `time`. A format is a preset or a pattern, the same as in `ownClock.format`.
 - `color` is a hex color or a theme color id, the same as `ownClock.color`. Empty or an invalid hex value uses the color of the clock.
 - `ownClock.statusBarTimeZoneSeparator` is text before every zone, for example `·`, `|` or the icon `$(dash)`. It has the color of the zone. An empty value uses only the standard gap between items.
-- `ownClock.locale`, `ownClock.hourCycle` and `ownClock.clickAction` apply to all zones. The zones show the tooltip of the clock, and **Own Clock: Toggle Clock** hides them together with the clock. Screen readers read label and time of every zone, without the separator.
+- Each zone's tooltip shows its local date, time zone and UTC offset. The calendar highlights the local day, and the `ownClock.extraTimeZones` table shows differences relative to that zone.
+- `ownClock.locale`, `ownClock.hourCycle` and `ownClock.clickAction` apply to all zones. Clicking a zone to copy or insert uses the time zone of the main clock. **Own Clock: Toggle Clock** hides all clocks together. Screen readers read the label and time of each zone, without the separator.
 - Unknown names are left out. The time zone of the clock stays, so that it can show a label, for example `{ "timeZone": "Europe/Berlin", "label": "BER" }`.
-- With seconds in one of the formats the clock updates every second.
+- Clocks with seconds in their format update every second. The other clocks and all tooltips update every minute.
 
 ## Commands
 

@@ -24,6 +24,12 @@ const CLICK_HINTS: Record<ClickAction, string | undefined> = {
   none: undefined,
 };
 
+const ZONE_CLICK_HINTS: Record<ClickAction, string | undefined> = {
+  copy: 'Click to copy from the main clock',
+  insert: 'Click to insert from the main clock',
+  none: undefined,
+};
+
 // Red of the theme: the default text color of the status bar can be invisible on the hover
 // background, for example white text on a light theme.
 const DEFAULT_HIGHLIGHT_COLOR = 'var(--vscode-charts-red)';
@@ -37,19 +43,26 @@ const HEADER_PADDING = '&nbsp;&nbsp;';
 const SECTION_RULE = '\n\n---\n\n';
 
 /**
- * Markdown of the tooltip: header, month calendar, table of extra time zones and click hint.
+ * Markdown of the tooltip for the main clock or a status bar time zone.
  * Theme icons like $(globe) need `supportThemeIcons` on the MarkdownString.
  */
-export function buildTooltipMarkdown(date: Date, config: ClockConfig): string {
-  const sections = [header(date, config)];
-  if (config.tooltipCalendar) {
-    sections.push(calendar(date, config));
+export function buildTooltipMarkdown(
+  date: Date,
+  config: ClockConfig,
+  statusBarTimeZone?: string,
+): string {
+  const tooltipConfig =
+    statusBarTimeZone === undefined ? config : { ...config, timeZone: statusBarTimeZone };
+  const sections = [header(date, tooltipConfig)];
+  if (tooltipConfig.tooltipCalendar) {
+    sections.push(calendar(date, tooltipConfig));
   }
-  const zones = zoneTable(date, config);
+  const zones = zoneTable(date, tooltipConfig);
   if (zones !== undefined) {
     sections.push(zones);
   }
-  const hint = CLICK_HINTS[config.clickAction];
+  const hints = statusBarTimeZone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
+  const hint = hints[config.clickAction];
   if (hint !== undefined) {
     sections.push(`_${hint}_`);
   }

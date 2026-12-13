@@ -122,6 +122,23 @@ describe('buildTooltipMarkdown', () => {
     expect(tooltip({ clickAction: 'insert' }).endsWith('_Click to insert_')).toBe(true);
     expect(tooltip({ clickAction: 'none' })).not.toContain('Click');
   });
+
+  it('uses the status bar zone for the date, calendar and offset comparisons', () => {
+    const config = normalizeConfig({
+      locale: 'en-GB',
+      timeZone: 'Europe/Berlin',
+      weekStart: 'monday',
+      extraTimeZones: ['Europe/London', 'Asia/Tokyo'],
+    });
+    const text = buildTooltipMarkdown(SATURDAY_EVENING, config, 'Asia/Tokyo');
+
+    expect(text).toContain('Sunday, 13 December 2026');
+    expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
+    expect(text).toContain('<b>13</b>');
+    expect(text).toContain('| $(globe) London | Sat 22:41 | \\-9 h |');
+    expect(text).not.toContain('| $(globe) Tokyo |');
+    expect(text).toMatch(/_Click to copy from the main clock_$/);
+  });
 });
 
 describe('escapeMarkdown', () => {

@@ -1,0 +1,121 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ExtensionContext } from 'vscode';
+import { activate } from './extension';
+
+const vscode = vi.hoisted(() => ({
+  items: vi.fn(),
+  getConfiguration: vi.fn(),
+  onDidChangeConfiguration: vi.fn(),
+  onDidChangeWindowState: vi.fn(),
+}));
+
+vi.mock('vscode', () => ({
+  StatusBarAlignment: { Left: 1, Right: 2 },
+  MarkdownString: class {
+    constructor(readonly value: string) {}
+  },
+  window: {
+    createStatusBarItem: vscode.items,
+    onDidChangeWindowState: vscode.onDidChangeWindowState,
+  },
+  workspace: {
+    getConfiguration: vscode.getConfiguration,
+    onDidChangeConfiguration: vscode.onDidChangeConfiguration,
+  },
+  commands: {
+    registerCommand: () => ({ dispose: vi.fn() }),
+    executeCommand: vi.fn(),
+  },
+}));
+
+function statusBarItem(alignment: number, priority: number) {
+  const setText = vi.fn<(text: string) => void>();
+  const setTooltip = vi.fn<(tooltip: { value: string }) => void>();
+  const setAccessibility = vi.fn<(information: { label: string }) => void>();
+  return {
+    alignment,
+    priority,
+    setText,
+    setTooltip,
+    setAccessibility,
+    set text(value: string) {
+      setText(value);
+    },
+    set tooltip(value: { value: string }) {
+      setTooltip(value);
+    },
+    set accessibilityInformation(value: { label: string }) {
+      setAccessibility(value);
+    },
+    dispose: vi.fn(),
+    hide: vi.fn(),
+    show: vi.fn(),
+  };
+}
+
+function startClock(settings: Record<string, unknown>) {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-12T14:59:58Z'));
+  const items: ReturnType<typeof statusBarItem>[] = [];
+  vscode.items.mockImplementation((alignment: number, priority: number) => {
+    const item = statusBarItem(alignment, priority);
+    items.push(item);
+    return item;
+  });
+  vscode.getConfiguration.mockReturnValue({ get: (name: string) => settings[name] });
+  vscode.onDidChangeConfiguration.mockReturnValue({ dispose: vi.fn() });
+  vscode.onDidChangeWindowState.mockReturnValue({ dispose: vi.fn() });
+  activate({ subscriptions: [], globalState: { get: () => false } } as unknown as ExtensionContext);
+  return items;
+}
+
+afterEach(() => {
+  vi.clearAllTimers();
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
+
+describe('status bar updates', () => {
+  it('updates only the second-precision zone between minutes and refreshes its local tooltip at midnight', () => {
+    const [main, london, tokyo] = startClock({
+      locale: 'en-GB',
+      hourCycle: '24h',
+      timeZone: 'Europe/Berlin',
+      extraTimeZones: ['Europe/London', 'Asia/Tokyo'],
+      statusBarTimeZones: ['Europe/London', { timeZone: 'Asia/Tokyo', format: 'HH:mm:ss' }],
+    });
+
+    vi.advanceTimersByTime(1_000);
+    expect(main?.setText).toHaveBeenCalledTimes(1);
+    expect(london?.setText).toHaveBeenCalledTimes(1);
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59:59');
+    expect(tokyo?.setAccessibility).toHaveBeenLastCalledWith({ label: 'Tokyo 23:59:59' });
+    expect(tokyo?.setTooltip).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(1_000);
+    expect(main?.setText).toHaveBeenCalledTimes(2);
+    expect(london?.setText).toHaveBeenCalledTimes(2);
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 00:00:00');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('Saturday, 12 December 2026');
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('Sunday, 13 December 2026');
+
+    vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
+    expect(main?.setText).toHaveBeenCalledTimes(3);
+    expect(london?.setTooltip).toHaveBeenCalledTimes(3);
+    expect(tokyo?.setTooltip).toHaveBeenCalledTimes(3);
+  });
+
+  it('switches from minute ticks to second ticks when the main clock gains seconds', () => {
+    const settings = { format: 'HH:mm' };
+    const [main] = startClock(settings);
+    vi.advanceTimersByTime(1_000);
+    expect(main?.setText).toHaveBeenCalledTimes(1);
+
+    settings.format = 'HH:mm:ss';
+    vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
+    vi.advanceTimersByTime(2_000);
+    expect(main?.setText).toHaveBeenCalledTimes(4);
+    expect(main?.setAccessibility).toHaveBeenCalledTimes(3);
+    expect(main?.setTooltip).toHaveBeenCalledTimes(3);
+  });
+});

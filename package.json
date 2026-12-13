@@ -133,7 +133,7 @@
               "Asia/Tokyo"
             ]
           ],
-          "markdownDescription": "More time zones as IANA names, for example `America/New_York`. The tooltip of the clock shows the weekday, the time and the difference to the clock for each of them.\n\nUnknown names and the time zone of the clock are left out."
+          "markdownDescription": "More time zones as IANA names, for example `America/New_York`. Each tooltip shows their weekday, time and difference relative to its own time zone.\n\nUnknown names and the time zone of the hovered clock are left out."
         },
         "ownClock.statusBarTimeZones": {
           "type": "array",
@@ -185,7 +185,7 @@
               }
             ]
           ],
-          "markdownDescription": "Time zones in the status bar, right after the clock. An entry is an IANA name, or an object with `timeZone`, `label`, `format` and `color`. Each zone has its own status bar item.\n\nThe label defaults to the city of the IANA name, the format to the preset `time`, the color to `#ownClock.color#`. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`."
+          "markdownDescription": "Time zones in the status bar, right after the clock. An entry is an IANA name, or an object with `timeZone`, `label`, `format` and `color`. Each zone has its own status bar item and tooltip.\n\nThe label defaults to the city of the IANA name, the format to the preset `time`, the color to `#ownClock.color#`. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Click actions use the main clock. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`."
         },
         "ownClock.statusBarTimeZoneSeparator": {
           "type": "string",
@@ -203,7 +203,7 @@
           "type": "boolean",
           "order": 7,
           "default": true,
-          "markdownDescription": "Show the calendar of the current month in the tooltip, with today highlighted. The first day of the week follows `#ownClock.weekStart#`. The month follows `#ownClock.timeZone#`."
+          "markdownDescription": "Show the calendar of the current month in the tooltip, with today highlighted. The first day of the week follows `#ownClock.weekStart#`. The month and highlighted day follow the time zone of the hovered clock."
         },
         "ownClock.weekStart": {
           "type": "string",

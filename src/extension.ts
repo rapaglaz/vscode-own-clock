@@ -1,14 +1,13 @@
 import * as vscode from 'vscode';
 import { parseColor } from './color';
 import { normalizeConfig, statusBarPriority } from './config';
-import { formatAccessibleDateTime, formatDateTime } from './format';
+import { formatAccessibleDateTime, formatDateTime, showsSeconds } from './format';
 import { resolveIcon, withIcon } from './icon';
 import { insertSections, parseFormatArgs, parseStoredFormat, resolveCopyFormat } from './insert';
-import { msUntilNextTick } from './schedule';
+import { msUntilNextTick, type TickUnit } from './schedule';
 import { buildTooltipMarkdown } from './tooltip';
 import type { Alignment, ClickAction, ClockConfig } from './types';
 import {
-  anyShowsSeconds,
   resolveStatusBarZones,
   statusBarText,
   zoneColor,
@@ -35,47 +34,57 @@ const HIDDEN_KEY = 'ownClock.hidden';
 // Context key for keybindings, for example a different key to show and to hide the clock.
 const HIDDEN_CONTEXT = 'ownClock.hidden';
 
-type ZoneItem = { zone: ResolvedZone; item: vscode.StatusBarItem };
+type ZoneItem = { zone: ResolvedZone; item: vscode.StatusBarItem; showsSeconds: boolean };
 
 export function activate(context: vscode.ExtensionContext): void {
   let config = readConfig();
   let item = createItem(config);
   let zoneItems: ZoneItem[] = [];
+  let clockShowsSeconds = false;
+  let tickUnit: TickUnit = 'minute';
+  let lastRenderedMinute: number;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hidden = context.globalState.get(HIDDEN_KEY) === true;
 
-  const render = (): void => {
+  const render = (force = false): void => {
     const now = new Date();
-    // Only the status bar gets the icon; copy, insert and the screen reader label stay plain text.
-    item.text = withIcon(
-      formatDateTime(now, config),
-      resolveIcon(config.icon, config.customIcon),
-      config.iconPosition,
-    );
-    // One tooltip for the clock and all zones, so that the Markdown is built once per tick.
-    const tooltip = buildTooltip(now, config);
-    // Screen readers get a full sentence instead of the short text of the status bar.
-    item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
-    item.tooltip = tooltip;
-    for (const { zone, item: zoneItem } of zoneItems) {
-      const text = zoneText(now, config, zone);
-      zoneItem.text = statusBarText(config.statusBarTimeZoneSeparator, text);
-      zoneItem.tooltip = tooltip;
-      zoneItem.accessibilityInformation = { label: text };
+    const minute = Math.floor(now.getTime() / 60_000);
+    const refreshMinute = force || minute !== lastRenderedMinute;
+    if (refreshMinute || clockShowsSeconds) {
+      item.text = withIcon(
+        formatDateTime(now, config),
+        resolveIcon(config.icon, config.customIcon),
+        config.iconPosition,
+      );
     }
+    if (refreshMinute) {
+      // The main clock's accessible label and all tooltips show time to minute precision.
+      item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
+      item.tooltip = buildTooltip(now, config);
+    }
+    for (const zoneItem of zoneItems) {
+      const { zone, item } = zoneItem;
+      if (refreshMinute || zoneItem.showsSeconds) {
+        const text = zoneText(now, config, zone);
+        item.text = statusBarText(config.statusBarTimeZoneSeparator, text);
+        item.accessibilityInformation = { label: text };
+      }
+      if (refreshMinute) {
+        item.tooltip = buildTooltip(now, config, zone.timeZone);
+      }
+    }
+    lastRenderedMinute = minute;
   };
 
   // A chain of timeouts instead of setInterval: every tick aligns again to the boundary,
   // so that the clock does not drift and changes exactly at the full second or minute.
   const scheduleNext = (): void => {
-    const zones = zoneItems.map(({ zone }) => zone);
-    const unit = anyShowsSeconds(config.format, zones) ? 'second' : 'minute';
     timer = setTimeout(
       () => {
         render();
         scheduleNext();
       },
-      msUntilNextTick(Date.now(), unit),
+      msUntilNextTick(Date.now(), tickUnit),
     );
   };
 
@@ -87,7 +96,7 @@ export function activate(context: vscode.ExtensionContext): void {
       zoneItems.forEach(({ item }) => item.hide());
       return;
     }
-    render();
+    render(true);
     scheduleNext();
     item.show();
     zoneItems.forEach(({ item }) => item.show());
@@ -110,7 +119,14 @@ export function activate(context: vscode.ExtensionContext): void {
     // Zones are always created again: their number, order, priority and colors can all change,
     // and settings change seldom, so a diff of the old and new items is not worth it.
     zoneItems.forEach(({ item }) => item.dispose());
-    zoneItems = zones.map((zone, index) => ({ zone, item: createZoneItem(config, zone, index) }));
+    zoneItems = zones.map((zone, index) => ({
+      zone,
+      item: createZoneItem(config, zone, index),
+      showsSeconds: showsSeconds(zone.format),
+    }));
+    clockShowsSeconds = showsSeconds(config.format);
+    tickUnit =
+      clockShowsSeconds || zoneItems.some(zoneItem => zoneItem.showsSeconds) ? 'second' : 'minute';
     restart();
   };
 
@@ -321,9 +337,16 @@ function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined
   }
 }
 
-function buildTooltip(date: Date, config: ClockConfig): vscode.MarkdownString {
+function buildTooltip(
+  date: Date,
+  config: ClockConfig,
+  statusBarTimeZone?: string,
+): vscode.MarkdownString {
   // The second argument enables theme icons like $(globe) in the table of time zones.
-  const tooltip = new vscode.MarkdownString(buildTooltipMarkdown(date, config), true);
+  const tooltip = new vscode.MarkdownString(
+    buildTooltipMarkdown(date, config, statusBarTimeZone),
+    true,
+  );
   // Needed for the colored span of today. The Markdown comes from our own code, and names from
   // Intl are escaped, so no foreign HTML gets in.
   tooltip.supportHtml = true;

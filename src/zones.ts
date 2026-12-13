@@ -1,5 +1,5 @@
 import { parseColor } from './color';
-import { DEFAULT_FORMAT, formatDateTime, resolveTimeZone, showsSeconds, zoneLabel } from './format';
+import { DEFAULT_FORMAT, formatDateTime, resolveTimeZone, zoneLabel } from './format';
 import type { ClockConfig, StatusBarZone } from './types';
 
 /** A time zone of the status bar with a known IANA name and all defaults applied. */
@@ -72,9 +72,4 @@ export function zonePriority(clockPriority: number, index: number): number {
  */
 export function zoneColor(zone: ResolvedZone, clockColor: string): string {
   return parseColor(zone.color).kind === 'default' ? clockColor : zone.color;
-}
-
-/** True when the clock or one of the zones renders seconds, so that the timer ticks every second. */
-export function anyShowsSeconds(clockFormat: string, zones: readonly ResolvedZone[]): boolean {
-  return showsSeconds(clockFormat) || zones.some(zone => showsSeconds(zone.format));
 }
