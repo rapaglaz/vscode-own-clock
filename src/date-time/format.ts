@@ -224,7 +224,16 @@ export function formatAccessibleDateTime(
 
 /** IANA name of the configured time zone, or of the system when the setting is empty or invalid. */
 export function effectiveTimeZone(timeZone = ''): string {
-  return resolveTimeZone(timeZone) ?? new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const configured = resolveTimeZone(timeZone);
+  if (configured !== undefined) {
+    return configured;
+  }
+  const systemZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (lastSystemZone !== undefined && lastSystemZone !== systemZone) {
+    clearFormatterCache();
+  }
+  lastSystemZone = systemZone;
+  return systemZone;
 }
 
 /**
@@ -535,6 +544,12 @@ function pad(value: number): string {
 
 // The clock renders up to every second; a new Intl.DateTimeFormat for every render is expensive.
 const formatters = new Map<string, Intl.DateTimeFormat>();
+let lastSystemZone: string | undefined;
+
+export function clearFormatterCache(): void {
+  formatters.clear();
+  lastSystemZone = undefined;
+}
 
 function getFormatter(
   locale: string | undefined,

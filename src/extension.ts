@@ -2,12 +2,24 @@ import * as vscode from 'vscode';
 import { copyDateTime } from './commands/copy';
 import { insertDateTime } from './commands/insert';
 import { CONFIG_SECTION, readConfig } from './config/read';
-import type { ClickAction } from './config/types';
+import type { ClickAction, ClockConfig } from './config/types';
+import { clearFormatterCache } from './date-time/format';
 import { createClock } from './status-bar/clock';
 
 const COPY_COMMAND = 'ownClock.copy';
 const INSERT_COMMAND = 'ownClock.insert';
 const TOGGLE_COMMAND = 'ownClock.toggle';
+
+const FORMATTER_SETTINGS: readonly (keyof ClockConfig)[] = [
+  'locale',
+  'timeZone',
+  'extraTimeZones',
+  'statusBarTimeZones',
+  'hourCycle',
+  'format',
+  'copyFormat',
+  'insertFormats',
+];
 
 const CLICK_COMMANDS: Record<ClickAction, string | undefined> = {
   copy: COPY_COMMAND,
@@ -31,8 +43,14 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     clock,
+    { dispose: clearFormatterCache },
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(CONFIG_SECTION)) {
+        if (
+          FORMATTER_SETTINGS.some(key => event.affectsConfiguration(`${CONFIG_SECTION}.${key}`))
+        ) {
+          clearFormatterCache();
+        }
         config = readConfig();
         applyConfig();
       }

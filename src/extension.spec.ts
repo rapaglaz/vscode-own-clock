@@ -75,7 +75,10 @@ function statusBarItem(alignment: number, priority: number) {
   };
 }
 
-function startClock(settings: Record<string, unknown>) {
+function startClock(
+  settings: Record<string, unknown>,
+  subscriptions: ExtensionContext['subscriptions'] = [],
+) {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-12-12T14:59:58Z'));
   const items: ReturnType<typeof statusBarItem>[] = [];
@@ -91,7 +94,7 @@ function startClock(settings: Record<string, unknown>) {
   });
   vscode.onDidChangeConfiguration.mockReturnValue({ dispose: vi.fn() });
   vscode.onDidChangeWindowState.mockReturnValue({ dispose: vi.fn() });
-  activate({ subscriptions: [], globalState: { get: () => false } } as unknown as ExtensionContext);
+  activate({ subscriptions, globalState: { get: () => false } } as unknown as ExtensionContext);
   return items;
 }
 
@@ -144,6 +147,63 @@ describe('copy and insert commands', () => {
     expect(vscode.showInputBox).toHaveBeenCalledTimes(step === 'picker' ? 0 : 1);
     expect(vscode.edit).not.toHaveBeenCalled();
     expect(vscode.showWarningMessage).not.toHaveBeenCalled();
+  });
+});
+
+describe('formatter lifetime', () => {
+  function watchFormatter() {
+    const constructor = vi.spyOn(Intl, 'DateTimeFormat');
+    // Use a zone outside the clock configuration to detect retained, unused entries.
+    return () => {
+      constructor.mockClear();
+      expect(dateTime.resolveTimeZone('Pacific/Chatham')).toBe('Pacific/Chatham');
+      return constructor.mock.calls.length;
+    };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('releases cached formatters and cancels the timer on disposal', () => {
+    const subscriptions: ExtensionContext['subscriptions'] = [];
+    startClock({ format: 'HH:mm:ss' }, subscriptions);
+    const creations = watchFormatter();
+    creations();
+    expect(vi.getTimerCount()).toBe(1);
+    subscriptions.forEach(subscription => subscription.dispose());
+    expect(vi.getTimerCount()).toBe(0);
+    expect(creations()).toBe(1);
+  });
+
+  it('reuses formatters across ticks and appearance changes, then releases them on locale changes', () => {
+    const settings = { locale: 'en-GB', timeZone: 'UTC', icon: 'none' };
+    startClock(settings);
+    const creations = watchFormatter();
+    creations();
+    vi.advanceTimersByTime(60_000);
+    expect(creations()).toBe(0);
+    const change = (key: string) =>
+      vscode.onDidChangeConfiguration.mock.lastCall?.[0]({
+        affectsConfiguration: (section: string) =>
+          section === 'ownClock' || section === 'ownClock.' + key,
+      });
+    settings.icon = 'default';
+    change('icon');
+    expect(creations()).toBe(0);
+    settings.locale = 'pl-PL';
+    change('locale');
+    expect(creations()).toBe(1);
+  });
+
+  it('releases old formatters only when the system zone actually changes on focus', () => {
+    startClock({});
+    const creations = watchFormatter();
+    creations();
+    const focus = () => vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
+    focus();
+    expect(creations()).toBe(0);
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    focus();
+    expect(creations()).toBe(1);
   });
 });
 
