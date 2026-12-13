@@ -508,6 +508,42 @@ describe('status bar updates', () => {
     ]);
   });
 
+  it('rebuilds only the calendar whose local date changed', ({ onTestFinished }) => {
+    const weekdays = vi.spyOn(dateTime, 'weekdayNames');
+    onTestFinished(() => weekdays.mockRestore());
+    const [main, tokyo] = startClock({
+      timeZone: 'UTC',
+      statusBarTimeZones: ['Asia/Tokyo'],
+    });
+    expect(weekdays).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(2_000);
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('<b>12</b>');
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('<b>13</b>');
+    expect(weekdays).toHaveBeenCalledTimes(3);
+    vi.advanceTimersByTime(60_000);
+    expect(weekdays).toHaveBeenCalledTimes(3);
+    expect(main?.setTooltip).toHaveBeenCalledTimes(3);
+  });
+
+  it('refreshes calendar colors and week start after a settings change on the same day', () => {
+    const settings = {
+      locale: 'en-US',
+      timeZone: 'UTC',
+      weekStart: 'default',
+      tooltipTodayColor: '#abc',
+    };
+    const [main] = startClock(settings);
+    const calendar = () => main?.setTooltip.mock.lastCall?.[0].value;
+    expect(calendar()).toMatch(/^\| &nbsp;&nbsp;Sun/m);
+    expect(calendar()).toContain('color:#abc;"><b>12</b>');
+    settings.tooltipTodayColor = '#def';
+    vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
+    expect(calendar()).toContain('color:#def;"><b>12</b>');
+    settings.weekStart = 'monday';
+    vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
+    expect(calendar()).toMatch(/^\| &nbsp;&nbsp;Mon/m);
+  });
+
   it('uses the territorial default or Monday for each zone calendar', () => {
     const items = startClock({
       locale: 'en-GB',

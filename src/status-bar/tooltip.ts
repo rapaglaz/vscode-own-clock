@@ -65,6 +65,8 @@ export function resolveTooltipContext(
     config: { ...config, timeZone: mainZone, locale: resolveLocale(config.locale) ?? '' },
     firstDay,
     zones,
+    // Keep only the latest local date per zone and week start. Settings replace this context.
+    calendars: new Map<string, { date: string; markdown: string }>(),
   };
 }
 
@@ -108,7 +110,15 @@ export function createTooltipRenderer(
     const sections = [header(date, config, current, name)];
     if (config.tooltipCalendar) {
       const firstDay = zone?.firstDay ?? context.firstDay;
-      sections.push(calendar(current.parts, config, firstDay));
+      const key = `${timeZone}:${firstDay}`;
+      const { year, month, day } = current.parts;
+      const localDate = `${year}-${month}-${day}`;
+      let cached = context.calendars.get(key);
+      if (cached?.date !== localDate) {
+        cached = { date: localDate, markdown: calendar(current.parts, config, firstDay) };
+        context.calendars.set(key, cached);
+      }
+      sections.push(cached.markdown);
     }
     if (zones.size > 1) {
       sections.push(zoneTable(current, zones));
