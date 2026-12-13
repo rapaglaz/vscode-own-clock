@@ -1,4 +1,4 @@
-import { isHourCycle, isWeekStart } from '../date-time/format';
+import { DEFAULT_FORMAT, isHourCycle, isWeekStart } from '../date-time/format';
 import type {
   Alignment,
   ClickAction,
@@ -21,29 +21,7 @@ export const DEFAULT_INSERT_FORMATS: readonly string[] = [
   'HH:mm',
 ];
 
-export type RawConfig = {
-  format?: unknown;
-  color?: unknown;
-  locale?: unknown;
-  hourCycle?: unknown;
-  icon?: unknown;
-  customIcon?: unknown;
-  iconPosition?: unknown;
-  alignment?: unknown;
-  clickAction?: unknown;
-  priority?: unknown;
-  insertFormats?: unknown;
-  copyFormat?: unknown;
-  timeZone?: unknown;
-  extraTimeZones?: unknown;
-  statusBarTimeZones?: unknown;
-  statusBarTimeZoneSeparator?: unknown;
-  statusBarTimeZoneSeparatorColor?: unknown;
-  tooltipCalendar?: unknown;
-  weekStart?: unknown;
-  tooltipTodayColor?: unknown;
-  tooltipHeaderColor?: unknown;
-};
+export type RawConfig = Partial<Record<keyof ClockConfig, unknown>>;
 
 export function isAlignment(value: unknown): value is Alignment {
   return value === 'left' || value === 'right';
@@ -67,7 +45,7 @@ export function isIconPosition(value: unknown): value is IconPosition {
  */
 export function normalizeConfig(raw: RawConfig): ClockConfig {
   return {
-    format: asString(raw.format, 'time'),
+    format: asString(raw.format, DEFAULT_FORMAT),
     color: asString(raw.color, ''),
     locale: asString(raw.locale, ''),
     timeZone: asString(raw.timeZone, ''),

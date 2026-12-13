@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { copyDateTime } from './commands/copy';
 import { insertDateTime } from './commands/insert';
-import { CONFIG_SECTION, readConfig } from './config/read';
+import { CONFIG_KEYS, CONFIG_SECTION, readConfig } from './config/read';
 import type { ClickAction, ClockConfig } from './config/types';
 import { clearFormatterCache } from './date-time/formatter-cache';
 import { createClock } from './status-bar/clock';
@@ -47,7 +47,7 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
       }
       // VS Code handles insertInContextMenu directly. Only inspect settings read by the extension.
-      const changed = Object.keys(config).filter(key =>
+      const changed = CONFIG_KEYS.filter(key =>
         event.affectsConfiguration(`${CONFIG_SECTION}.${key}`),
       );
       if (changed.length === 0) {
