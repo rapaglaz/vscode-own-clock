@@ -66,6 +66,15 @@
         }
       ]
     },
+    "icons": {
+      "own-clock-clock": {
+        "description": "Clock icon of Own Clock (Lucide clock-3).",
+        "default": {
+          "fontPath": "images/clock.ttf",
+          "fontCharacter": "\\E250"
+        }
+      }
+    },
     "configuration": {
       "title": "Own Clock",
       "properties": {
@@ -228,6 +237,7 @@
   },
   "scripts": {
     "build": "node esbuild.mjs --production",
+    "build:icon-font": "node scripts/build-icon-font.mjs",
     "build:dev": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
@@ -245,7 +255,9 @@
     "esbuild": "0.28.2",
     "lefthook": "2.3.2",
     "lint-staged": "17.7.0",
+    "lucide-static": "1.90.0",
     "prettier": "3.10.2",
+    "svg2ttf": "6.1.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
