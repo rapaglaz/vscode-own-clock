@@ -269,11 +269,7 @@ export function zonedParts(date: Date, timeZone: string | undefined): ZonedParts
 }
 
 /** Offset of a time zone from UTC in minutes at an instant, for example 60 for Berlin in winter. */
-export function zoneOffsetMinutes(date: Date, timeZone: string | undefined): number {
-  return offsetMinutesFromParts(date, zonedParts(date, timeZone));
-}
-
-function offsetMinutesFromParts(date: Date, parts: ZonedParts): number {
+export function offsetMinutesFromParts(date: Date, parts: ZonedParts): number {
   const wallClock = Date.UTC(
     parts.year,
     parts.month - 1,
@@ -319,14 +315,6 @@ export function resolveExtraZones(clockZone: string, zones: readonly string[]): 
  */
 export function zoneLabel(timeZone: string): string {
   return (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ');
-}
-
-/**
- * ISO 8601 week number of the date in the time zone (default: the system): weeks start on
- * Monday, and week 1 is the week with the first Thursday of the year.
- */
-export function isoWeek(date: Date, timeZone?: string): number {
-  return isoWeekOf(zonedParts(date, timeZone));
 }
 
 /**
@@ -393,7 +381,8 @@ export function formatUtcOffset(minutes: number): string {
   return rest === 0 ? `UTC${sign}${hours}` : `UTC${sign}${hours}:${pad(rest)}`;
 }
 
-function isoWeekOf(parts: Pick<ZonedParts, 'year' | 'month' | 'day'>): number {
+/** ISO weeks start on Monday. Week 1 contains the first Thursday of the year. */
+export function isoWeekOf(parts: Pick<ZonedParts, 'year' | 'month' | 'day'>): number {
   // UTC arithmetic on the calendar date avoids errors from daylight saving time.
   const day = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
   const weekday = day.getUTCDay() || 7;

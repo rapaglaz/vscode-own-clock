@@ -12,7 +12,7 @@ import {
   isHourCycle,
   isPreset,
   isWeekStart,
-  isoWeek,
+  isoWeekOf,
   resolveExtraZones,
   resolveLocale,
   resolveTimeZone,
@@ -21,7 +21,7 @@ import {
   weekdayNames,
   zonedParts,
   zoneLabel,
-  zoneOffsetMinutes,
+  offsetMinutesFromParts,
 } from './format';
 
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.
@@ -223,7 +223,7 @@ describe('compileFormat showsSeconds', () => {
   });
 });
 
-describe('isoWeek', () => {
+describe('isoWeekOf', () => {
   it.each([
     [new Date(2026, 11, 12), 50],
     // 2026 starts on a Thursday, so it has 53 weeks and 1 January 2027 still belongs to it.
@@ -234,7 +234,7 @@ describe('isoWeek', () => {
     [new Date(2021, 0, 1), 53],
     [new Date(2026, 0, 1), 1],
   ])('returns the week of %s', (date, week) => {
-    expect(isoWeek(date)).toBe(week);
+    expect(isoWeekOf(zonedParts(date, undefined))).toBe(week);
   });
 });
 
@@ -361,7 +361,7 @@ describe('zonedParts', () => {
   });
 });
 
-describe('zoneOffsetMinutes', () => {
+describe('offsetMinutesFromParts', () => {
   it.each([
     ['Europe/Berlin', new Date(Date.UTC(2026, 0, 15, 12)), 60],
     ['Europe/Berlin', new Date(Date.UTC(2026, 6, 15, 12)), 120],
@@ -369,7 +369,7 @@ describe('zoneOffsetMinutes', () => {
     ['Asia/Kathmandu', new Date(Date.UTC(2026, 0, 15, 12)), 345],
     ['UTC', new Date(Date.UTC(2026, 0, 15, 12, 0, 0, 999)), 0],
   ])('returns the offset of %s at %s', (timeZone, date, offset) => {
-    expect(zoneOffsetMinutes(date, timeZone)).toBe(offset);
+    expect(offsetMinutesFromParts(date, zonedParts(date, timeZone))).toBe(offset);
   });
 });
 

@@ -7,14 +7,14 @@ import {
   formatOffsetDifference,
   formatUtcOffset,
   formatZoneTime,
-  isoWeek,
+  isoWeekOf,
+  offsetMinutesFromParts,
   resolveExtraZones,
-  resolveTimeZone,
   resolveWeekStart,
   weekdayNames,
   zonedParts,
   zoneLabel,
-  zoneOffsetMinutes,
+  type ZonedParts,
 } from '../date-time/format';
 import type { ClickAction, ClockConfig } from '../config/types';
 import type { ResolvedZone } from './zones';
@@ -51,32 +51,54 @@ export function resolveTooltipZones(config: ClockConfig): string[] {
   return [mainZone, ...resolveExtraZones(mainZone, additionalZones)];
 }
 
-/**
- * Markdown of the tooltip for the main clock or a status bar time zone.
- * Theme icons like $(globe) need `supportThemeIcons` on the MarkdownString.
- */
-export function buildTooltipMarkdown(
+type ZoneSnapshot = {
+  timeZone: string;
+  parts: ZonedParts;
+  offset: number;
+  label: string;
+  time: string;
+};
+
+/** Share wall times and offsets across all tooltips for this refresh only. */
+export function createTooltipRenderer(
   date: Date,
   config: ClockConfig,
-  tooltipZones: readonly string[],
-  zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay'>,
-): string {
-  const tooltipConfig = zone === undefined ? config : { ...config, timeZone: zone.timeZone };
-  const sections = [header(date, tooltipConfig)];
-  if (tooltipConfig.tooltipCalendar) {
-    const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
-    sections.push(calendar(date, tooltipConfig, firstDay));
+  tooltipZones: readonly string[] = resolveTooltipZones(config),
+) {
+  const zones = new Map<string, ZoneSnapshot>();
+  for (const timeZone of tooltipZones) {
+    const parts = zonedParts(date, timeZone);
+    zones.set(timeZone, {
+      timeZone,
+      parts,
+      offset: offsetMinutesFromParts(date, parts),
+      label: escapeHtml(zoneLabel(timeZone)),
+      time:
+        tooltipZones.length > 1 ? escapeHtml(formatZoneTime(date, { ...config, timeZone })) : '',
+    });
   }
-  const zones = zoneTable(date, tooltipConfig, tooltipZones);
-  if (zones !== undefined) {
-    sections.push(zones);
-  }
-  const hints = zone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
-  const hint = hints[config.clickAction];
-  if (hint !== undefined) {
-    sections.push(`_${hint}_`);
-  }
-  return sections.join(SECTION_RULE);
+
+  return (zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay'>): string => {
+    const timeZone = zone?.timeZone ?? effectiveTimeZone(config.timeZone);
+    const current = zones.get(timeZone);
+    if (!current) {
+      throw new Error(`Missing tooltip data for ${timeZone}`);
+    }
+    const sections = [header(date, config, current)];
+    if (config.tooltipCalendar) {
+      const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
+      sections.push(calendar(current.parts, config, firstDay));
+    }
+    if (zones.size > 1) {
+      sections.push(zoneTable(current, zones));
+    }
+    const hints = zone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
+    const hint = hints[config.clickAction];
+    if (hint !== undefined) {
+      sections.push(`_${hint}_`);
+    }
+    return sections.join(SECTION_RULE);
+  };
 }
 
 /**
@@ -86,19 +108,16 @@ export function escapeMarkdown(text: string): string {
   return text.replace(/[\\`*_{}[\]()#+\-.!|<>~$]/g, '\\$&');
 }
 
-function header(date: Date, config: ClockConfig): string {
-  const timeZone = resolveTimeZone(config.timeZone);
-  const offset = formatUtcOffset(zoneOffsetMinutes(date, timeZone));
-  const longDate = formatLongDate(date, config.locale, config.timeZone);
-  const details = `Week ${isoWeek(date, timeZone)} · ${effectiveTimeZone(config.timeZone)} (${offset})`;
+function header(date: Date, config: ClockConfig, current: ZoneSnapshot): string {
+  const offset = formatUtcOffset(current.offset);
+  const longDate = formatLongDate(date, config.locale, current.timeZone);
+  const details = `Week ${isoWeekOf(current.parts)} · ${current.timeZone} (${offset})`;
   // Hover HTML has no font size: h4 has the size of the text, so a color makes the date stand out.
   const title = colored(escapeMarkdown(longDate), headerColor(config));
   return `#### ${title}\n\n${escapeMarkdown(details)}`;
 }
 
-function calendar(date: Date, config: ClockConfig, firstDay: number): string {
-  // "Today" and the month come from the time zone of the clock, not from the system.
-  const today = zonedParts(date, resolveTimeZone(config.timeZone));
+function calendar(today: ZonedParts, config: ClockConfig, firstDay: number): string {
   const title = formatMonthYear(today.year, today.month, config.locale);
   const head = weekdayNames(config.locale, firstDay).map(
     name => `${CELL_PADDING}${escapeMarkdown(name)}${CELL_PADDING}`,
@@ -146,22 +165,17 @@ function settingColor(value: string, config: ClockConfig): string {
   return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
 }
 
-function zoneTable(
-  date: Date,
-  config: ClockConfig,
-  tooltipZones: readonly string[],
-): string | undefined {
-  const clockZone = effectiveTimeZone(config.timeZone);
-  const zones = tooltipZones.filter(zone => zone !== clockZone);
-  if (zones.length === 0) {
-    return undefined;
+function zoneTable(current: ZoneSnapshot, zones: ReadonlyMap<string, ZoneSnapshot>): string {
+  const rows: string[] = [];
+  for (const zone of zones.values()) {
+    if (zone === current) {
+      continue;
+    }
+    const difference = formatOffsetDifference(zone.offset - current.offset);
+    rows.push(
+      `<tr><td>${CELL_PADDING}$(globe) ${zone.label}</td><td>${CELL_PADDING}${zone.time}</td><td align="right">${CELL_PADDING}${escapeHtml(difference)}${CELL_PADDING}</td></tr>`,
+    );
   }
-  const clockOffset = zoneOffsetMinutes(date, clockZone);
-  const rows = zones.map(zone => {
-    const time = formatZoneTime(date, { ...config, timeZone: zone });
-    const difference = formatOffsetDifference(zoneOffsetMinutes(date, zone) - clockOffset);
-    return `<tr><td>${CELL_PADDING}$(globe) ${escapeHtml(zoneLabel(zone))}</td><td>${CELL_PADDING}${escapeHtml(time)}</td><td align="right">${CELL_PADDING}${escapeHtml(difference)}${CELL_PADDING}</td></tr>`;
-  });
   return [
     // Use the hover's paragraph margin above the table, like the calendar title.
     '<p></p>',

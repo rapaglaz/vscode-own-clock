@@ -12,7 +12,7 @@ import {
 import { parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
 import { msUntilNextTick, type TickUnit } from './schedule';
-import { buildTooltipMarkdown, resolveTooltipZones } from './tooltip';
+import { createTooltipRenderer, resolveTooltipZones } from './tooltip';
 import {
   resolveStatusBarZones,
   statusBarText,
@@ -52,10 +52,13 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     if (refreshMinute || clockFormat.showsSeconds) {
       item.text = withIcon(formatCompiled(now, config, clockFormat), icon, config.iconPosition);
     }
-    if (refreshMinute) {
+    const renderTooltip = refreshMinute
+      ? createTooltipRenderer(now, config, tooltipZones)
+      : undefined;
+    if (renderTooltip) {
       // The main clock's accessible label and all tooltips show time to minute precision.
       item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
-      item.tooltip = buildTooltip(now, config, tooltipZones);
+      item.tooltip = buildTooltip(renderTooltip());
     }
     for (const { zone, item } of zoneItems) {
       if (refreshMinute || zone.format.showsSeconds) {
@@ -63,8 +66,8 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
         item.text = statusBarText(config.statusBarTimeZoneSeparator, text);
         item.accessibilityInformation = { label: text };
       }
-      if (refreshMinute) {
-        item.tooltip = buildTooltip(now, config, tooltipZones, zone);
+      if (renderTooltip) {
+        item.tooltip = buildTooltip(renderTooltip(zone));
       }
     }
     lastRenderedMinute = minute;
@@ -191,17 +194,9 @@ function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined
   }
 }
 
-function buildTooltip(
-  date: Date,
-  config: ClockConfig,
-  tooltipZones: readonly string[],
-  zone?: ResolvedZone,
-): vscode.MarkdownString {
+function buildTooltip(markdown: string): vscode.MarkdownString {
   // The second argument enables theme icons like $(globe) in the table of time zones.
-  const tooltip = new vscode.MarkdownString(
-    buildTooltipMarkdown(date, config, tooltipZones, zone),
-    true,
-  );
+  const tooltip = new vscode.MarkdownString(markdown, true);
   // Needed for the colored span of today. The Markdown comes from our own code, and names from
   // Intl are escaped, so no foreign HTML gets in.
   tooltip.supportHtml = true;

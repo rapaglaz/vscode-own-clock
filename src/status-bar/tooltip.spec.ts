@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeConfig, type RawConfig } from '../config/normalize';
-import { buildTooltipMarkdown, escapeMarkdown, resolveTooltipZones } from './tooltip';
+import { createTooltipRenderer, escapeMarkdown } from './tooltip';
 
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.
 const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
 
 const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string => {
   const config = normalizeConfig({ locale: 'en-US', ...raw });
-  return buildTooltipMarkdown(date, config, resolveTooltipZones(config));
+  return createTooltipRenderer(date, config)();
 };
 
-describe('buildTooltipMarkdown', () => {
+describe('createTooltipRenderer', () => {
   it('keeps the header and month title aligned with the Gregorian grid', () => {
     const text = tooltip({ locale: 'en-US-u-ca-islamic' });
     expect(text).toContain('Saturday, December 12, 2026');
@@ -165,7 +165,10 @@ describe('buildTooltipMarkdown', () => {
       weekStart: 'monday',
       extraTimeZones: ['Europe/London', 'Asia/Tokyo'],
     });
-    const text = buildTooltipMarkdown(SATURDAY_EVENING, config, resolveTooltipZones(config), {
+    const text = createTooltipRenderer(
+      SATURDAY_EVENING,
+      config,
+    )({
       timeZone: 'Asia/Tokyo',
       firstDay: 7,
     });

@@ -208,6 +208,23 @@ describe('formatter lifetime', () => {
 });
 
 describe('status bar updates', () => {
+  it('reads each distinct tooltip zone once per minute even with aliases and duplicates', ({
+    onTestFinished,
+  }) => {
+    const readParts = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts');
+    onTestFinished(() => readParts.mockRestore());
+    const [main] = startClock({
+      locale: 'en-GB',
+      timeZone: 'Europe/Berlin',
+      statusBarTimeZones: ['America/New_York', 'US/Eastern', 'Europe/Berlin', 'Asia/Tokyo'],
+      extraTimeZones: ['Asia/Tokyo', 'Asia/Kathmandu'],
+    });
+    expect(readParts).toHaveBeenCalledTimes(4);
+    vi.advanceTimersByTime(2_000);
+    expect(readParts).toHaveBeenCalledTimes(8);
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('00:00');
+  });
+
   it('reads settings once on activation and once per relevant change', () => {
     const settings = { format: 'HH:mm:ss', timeZone: 'UTC', icon: 'none' };
     const [main] = startClock(settings);
