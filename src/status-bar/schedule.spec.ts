@@ -48,6 +48,100 @@ describe('createClockSchedule', () => {
     expect(render).toHaveBeenLastCalledWith(new Date('2026-12-13T00:30:05Z'), true);
     schedule.stop();
   });
+
+  it('catches up at once when a render crosses the next boundary', ({ onTestFinished }) => {
+    vi.useFakeTimers({ now: at('2026-12-12T22:41:59.900Z') });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const render = vi.fn<(now: Date, refreshMinute: boolean) => void>();
+    // A slow render: 300 ms pass, so the boundary at 22:42:00 is already behind.
+    render.mockImplementationOnce(() => {
+      vi.setSystemTime(Date.now() + 300);
+    });
+    const schedule = createClockSchedule(render);
+    schedule.restart('second');
+    vi.advanceTimersByTime(0);
+    expect(render.mock.calls).toEqual([
+      [new Date('2026-12-12T22:41:59.900Z'), true],
+      [new Date('2026-12-12T22:42:00.200Z'), true],
+    ]);
+    schedule.stop();
+  });
+
+  it('renders again at once when the system clock went back during a render', ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers({ now: at('2026-12-12T22:41:30Z') });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const render = vi.fn<(now: Date, refreshMinute: boolean) => void>();
+    render.mockImplementationOnce(() => {
+      vi.setSystemTime(at('2026-12-12T22:41:28.500Z'));
+    });
+    const schedule = createClockSchedule(render);
+    schedule.restart('second');
+    vi.advanceTimersByTime(0);
+    expect(render.mock.calls).toEqual([
+      [new Date('2026-12-12T22:41:30Z'), true],
+      [new Date('2026-12-12T22:41:28.500Z'), false],
+    ]);
+    schedule.stop();
+  });
+
+  it('retries a failed render with a full refresh and logs the error once', ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers({ now: at('2026-12-12T22:41:55.500Z') });
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    onTestFinished(() => {
+      vi.useRealTimers();
+      consoleError.mockRestore();
+    });
+    const render = vi.fn<(now: Date, refreshMinute: boolean) => void>();
+    const fail = (): never => {
+      throw new Error('render failed');
+    };
+    // The second and third render fail, all inside the same minute.
+    render
+      .mockImplementationOnce(() => {})
+      .mockImplementationOnce(fail)
+      .mockImplementationOnce(fail);
+    const schedule = createClockSchedule(render);
+    schedule.restart('second');
+    vi.advanceTimersByTime(3_500);
+    // Retries refresh the whole clock; after a success only the seconds change again.
+    expect(render.mock.calls).toEqual([
+      [new Date('2026-12-12T22:41:55.500Z'), true],
+      [new Date('2026-12-12T22:41:56Z'), false],
+      [new Date('2026-12-12T22:41:57Z'), true],
+      [new Date('2026-12-12T22:41:58Z'), true],
+      [new Date('2026-12-12T22:41:59Z'), false],
+    ]);
+    expect(consoleError).toHaveBeenCalledOnce();
+    schedule.stop();
+  });
+
+  it('retries a failed render in minute mode only at the next minute', ({ onTestFinished }) => {
+    vi.useFakeTimers({ now: at('2026-12-12T22:41:15Z') });
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    onTestFinished(() => {
+      vi.useRealTimers();
+      consoleError.mockRestore();
+    });
+    const render = vi.fn<(now: Date, refreshMinute: boolean) => void>();
+    render.mockImplementationOnce(() => {
+      throw new Error('render failed');
+    });
+    const schedule = createClockSchedule(render);
+    schedule.restart('minute');
+    vi.advanceTimersByTime(44_999);
+    expect(render).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    expect(render).toHaveBeenLastCalledWith(new Date('2026-12-12T22:42:00Z'), true);
+    schedule.stop();
+  });
 });
 
 describe('msUntilNextTick', () => {
