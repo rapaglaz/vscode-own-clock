@@ -1,3 +1,10 @@
+## [0.5.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.0...v0.5.1) (2026-12-13)
+
+### Changes
+
+* **ui:** make the time zone comparison table full width ([1ffe755](https://github.com/rapaglaz/vscode-own-clock/commit/1ffe7555be0eb348c7c881d831da3d30939bf6d2))
+* **ui:** restore clock icon size and align time zone tooltips ([f766318](https://github.com/rapaglaz/vscode-own-clock/commit/f766318629445095cd8e41f971800a4f8c7c09b9))
+
 ## [0.5.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.4.0...v0.5.0) (2026-12-13)
 
 ### Changes
