@@ -1,8 +1,10 @@
 // These types mirror contributes.configuration in package.json; keep both in sync.
 
-export type FormatPreset = 'time' | 'datetime' | 'iso';
+export type FormatPreset = 'time' | 'datetime' | 'iso' | 'rfc3339';
 
 export type HourCycle = 'auto' | '12h' | '24h';
+
+export type WeekStart = 'default' | 'monday';
 
 export type Alignment = 'left' | 'right';
 
@@ -25,6 +27,8 @@ export type ClockConfig = {
   extraTimeZones: string[];
   /** Shows the calendar of the month in the tooltip. */
   tooltipCalendar: boolean;
+  /** First day of the week in the calendar; `default` follows the locale. */
+  weekStart: WeekStart;
   /** Color of today in the calendar; empty means the color of the clock, then red. */
   tooltipTodayColor: string;
   /** Color of the date in the header of the tooltip; empty means the color of today. */
@@ -41,6 +45,8 @@ export type ClockConfig = {
   alignment: Alignment;
   /** What a click on the clock does. */
   clickAction: ClickAction;
+  /** Preset or pattern of the copy command; empty means the format of the clock. */
+  copyFormat: string;
   /** A lower value puts the clock closer to the outer edge, on both sides. */
   priority: number;
   /** Presets or patterns offered by the insert command, after the format of the clock. */

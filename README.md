@@ -9,32 +9,36 @@ Date and time in the VS Code status bar.
 - Optional icon before or after the text: the built-in clock or any codicon.
 - 12 or 24 hours, independent of the locale.
 - Left or right side of the status bar.
-- A click on the clock copies the date and time to the clipboard, or opens the insert list.
+- A click on the clock copies the date and time to the clipboard, or opens the insert list. The copy can use another format than the clock.
+- The preset `rfc3339` gives a date and time with the offset from UTC, for logs, bug reports and JSON.
 - A command inserts the date and time at every cursor, in a format of your choice.
 - The tooltip shows the full date, the ISO week, a calendar of the month and the extra time zones.
 - Any IANA time zone for the clock, and more time zones in the tooltip.
+- A command hides and shows the clock, for example for presentations and screen recordings.
 
 ## Settings
 
-| Setting                        | Default                                                             | Description                                                                                                                            |
-| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `ownClock.format`              | `time`                                                              | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                                  |
-| `ownClock.locale`              | _(empty)_                                                           | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                                    |
-| `ownClock.timeZone`            | _(empty)_                                                           | IANA time zone of the clock, for example `America/New_York`. Empty or an unknown name uses the time zone of the system.                |
-| `ownClock.extraTimeZones`      | `[]`                                                                | More IANA time zones for the tooltip, see [Time zones](#time-zones).                                                                   |
-| `ownClock.tooltipCalendar`     | `true`                                                              | Show the calendar of the month in the tooltip, see [Tooltip](#tooltip).                                                                |
-| `ownClock.tooltipTodayColor`   | _(empty)_                                                           | Color of today in the calendar of the tooltip: hex color or theme color id. Empty uses the color of the clock, or red.                 |
-| `ownClock.tooltipHeaderColor`  | _(empty)_                                                           | Color of the date in the header of the tooltip: hex color or theme color id. Empty uses the color of the clock, or red.                |
-| `ownClock.hourCycle`           | `auto`                                                              | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                              |
-| `ownClock.color`               | _(empty)_                                                           | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme.       |
-| `ownClock.icon`                | `none`                                                              | `none`, `default` or `custom`: icon next to the text, see [Icon](#icon).                                                               |
-| `ownClock.customIcon`          | _(empty)_                                                           | Icon id of a codicon, for example `watch` or `$(watch)`. Used only with `"ownClock.icon": "custom"`.                                   |
-| `ownClock.iconPosition`        | `before`                                                            | `before` or `after`: side of the text for the icon.                                                                                    |
-| `ownClock.alignment`           | `right`                                                             | `left` or `right`: side of the status bar.                                                                                             |
-| `ownClock.priority`            | `-10000`                                                            | Position on the side of the status bar. A lower value puts the clock closer to the outer edge, on both sides.                          |
-| `ownClock.clickAction`         | `copy`                                                              | `copy`, `insert` or `none`: action for a click on the clock. `insert` opens the list of [Insert date and time](#insert-date-and-time). |
-| `ownClock.insertFormats`       | `["iso", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"]` | Formats for the insert command, see [Insert date and time](#insert-date-and-time).                                                     |
-| `ownClock.insertInContextMenu` | `false`                                                             | Show the insert command in the context menu of the editor.                                                                             |
+| Setting                        | Default                                                                        | Description                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `ownClock.format`              | `time`                                                                         | `time`, `datetime`, `iso` or a custom pattern, see [Format](#format).                                                                  |
+| `ownClock.locale`              | _(empty)_                                                                      | Locale for names and presets, for example `de-DE`. Empty or an invalid tag uses the default locale.                                    |
+| `ownClock.timeZone`            | _(empty)_                                                                      | IANA time zone of the clock, for example `America/New_York`. Empty or an unknown name uses the time zone of the system.                |
+| `ownClock.extraTimeZones`      | `[]`                                                                           | More IANA time zones for the tooltip, see [Time zones](#time-zones).                                                                   |
+| `ownClock.tooltipCalendar`     | `true`                                                                         | Show the calendar of the month in the tooltip, see [Tooltip](#tooltip).                                                                |
+| `ownClock.weekStart`           | `default`                                                                      | `default` or `monday`: first day of the week in the calendar. `default` follows the locale.                                            |
+| `ownClock.tooltipTodayColor`   | _(empty)_                                                                      | Color of today in the calendar of the tooltip: hex color or theme color id. Empty uses the color of the clock, or red.                 |
+| `ownClock.tooltipHeaderColor`  | _(empty)_                                                                      | Color of the date in the header of the tooltip: hex color or theme color id. Empty uses the color of the clock, or red.                |
+| `ownClock.hourCycle`           | `auto`                                                                         | `auto`, `12h` or `24h`. Forces the hours in the presets `time` and `datetime`, independent of the locale.                              |
+| `ownClock.color`               | _(empty)_                                                                      | Hex color (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) or theme color id, for example `statusBar.foreground`. Empty uses the theme.       |
+| `ownClock.icon`                | `none`                                                                         | `none`, `default` or `custom`: icon next to the text, see [Icon](#icon).                                                               |
+| `ownClock.customIcon`          | _(empty)_                                                                      | Icon id of a codicon, for example `watch` or `$(watch)`. Used only with `"ownClock.icon": "custom"`.                                   |
+| `ownClock.iconPosition`        | `before`                                                                       | `before` or `after`: side of the text for the icon.                                                                                    |
+| `ownClock.alignment`           | `right`                                                                        | `left` or `right`: side of the status bar.                                                                                             |
+| `ownClock.priority`            | `-10000`                                                                       | Position on the side of the status bar. A lower value puts the clock closer to the outer edge, on both sides.                          |
+| `ownClock.clickAction`         | `copy`                                                                         | `copy`, `insert` or `none`: action for a click on the clock. `insert` opens the list of [Insert date and time](#insert-date-and-time). |
+| `ownClock.copyFormat`          | _(empty)_                                                                      | Format of the copy command, see [Copy date and time](#copy-date-and-time). Empty uses the format of the clock.                         |
+| `ownClock.insertFormats`       | `["iso", "rfc3339", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"]` | Formats for the insert command, see [Insert date and time](#insert-date-and-time).                                                     |
+| `ownClock.insertInContextMenu` | `false`                                                                        | Show the insert command in the context menu of the editor.                                                                             |
 
 Example `settings.json`:
 
@@ -50,11 +54,12 @@ Example `settings.json`:
 
 Presets:
 
-| Preset     | Example (`en-US`)       | Description                                       |
-| ---------- | ----------------------- | ------------------------------------------------- |
-| `time`     | `10:41 PM`              | Hours and minutes in the style of the locale      |
-| `datetime` | `Sat, Dec 12, 10:41 PM` | Weekday, date and time in the style of the locale |
-| `iso`      | `2026-12-12 22:41`      | Same for all locales                              |
+| Preset     | Example (`en-US`)           | Description                                                                                                   |
+| ---------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `time`     | `10:41 PM`                  | Hours and minutes in the style of the locale                                                                  |
+| `datetime` | `Sat, Dec 12, 10:41 PM`     | Weekday, date and time in the style of the locale                                                             |
+| `iso`      | `2026-12-12 22:41`          | Same for all locales                                                                                          |
+| `rfc3339`  | `2026-12-12T22:41:07+01:00` | [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) with seconds and the offset from UTC, same for all locales |
 
 With an empty `ownClock.locale` the presets follow the default locale, which is usually the display language of VS Code. With an English UI this gives a 12 hour clock. Set `"ownClock.hourCycle": "24h"` for 24 hours with any locale. In patterns, `HH` and `hh` choose the hours, and `ownClock.hourCycle` has no effect there.
 
@@ -73,11 +78,13 @@ Any other value is a pattern. Tokens:
 | `mm` / `m`     | Minute           | `04` / `4`         |
 | `ss` / `s`     | Second           | `09` / `9`         |
 | `WW` / `W`     | ISO 8601 week    | `05` / `5`         |
+| `Z`            | Offset from UTC  | `+01:00`           |
 
 - Names come from `Intl.DateTimeFormat` and follow `ownClock.locale`. Numbers are always ASCII digits.
-- Text in `[brackets]` stays as it is. Use brackets for letters which are also tokens, for example `[Uhr]`.
+- Text in `[brackets]` stays as it is. Use brackets for letters which are also tokens, for example `[Uhr]`, or `[Z]` for the letter Z.
+- `Z` gives the offset of `ownClock.timeZone`, also `+00:00` for UTC.
 - When the pattern has a day token, month names use the form for a date. For example in Polish `D MMMM` gives `12 grudnia`, but `MMMM YYYY` gives `grudzień 2026`.
-- With `ss` or `s` the clock updates every second, otherwise at every full minute.
+- With `ss` or `s` the clock updates every second, otherwise at every full minute. The preset `rfc3339` has seconds.
 
 Examples:
 
@@ -114,7 +121,8 @@ Text, emoji and icons of Nerd Fonts or Font Awesome are not possible as icon. Th
 The tooltip of the clock has these sections:
 
 - The full date, the ISO week and the time zone with its offset from UTC. The date has the color of `ownClock.tooltipHeaderColor`, by default the color of the clock, or red. Set `editorHoverWidget.foreground` for the normal text color.
-- The calendar of the month. Weeks start on Monday, and today has a color: `ownClock.tooltipTodayColor`, else the color of the clock, else the red of the theme. Set `"ownClock.tooltipCalendar": false` to hide it.
+- The calendar of the month. Today has a color: `ownClock.tooltipTodayColor`, else the color of the clock, else the red of the theme. Set `"ownClock.tooltipCalendar": false` to hide it.
+- The first day of the week follows `ownClock.weekStart`. With `default` it comes from the locale, for example Sunday for `en-US` and Monday for `de-DE`; when the locale has no data, Monday. With `monday` weeks always start on Monday.
 - A table of the extra time zones, see [Time zones](#time-zones).
 - The action of a click, see `ownClock.clickAction`.
 
@@ -145,6 +153,32 @@ The label is the last part of the IANA name. Unknown names and the time zone of 
 | ------------------------------- | ----------------- |
 | Own Clock: Copy Date and Time   | `ownClock.copy`   |
 | Own Clock: Insert Date and Time | `ownClock.insert` |
+| Own Clock: Toggle Clock         | `ownClock.toggle` |
+
+## Copy date and time
+
+**Own Clock: Copy Date and Time** and a click with `"ownClock.clickAction": "copy"` copy the date and time in the format of `ownClock.copyFormat`. An empty value uses the format of the clock. For example, the clock shows the time and the copy has the full date with the offset from UTC:
+
+```json
+{
+  "ownClock.format": "HH:mm",
+  "ownClock.copyFormat": "rfc3339"
+}
+```
+
+To copy another format with a key, give the format as an argument in `keybindings.json`:
+
+```json
+{
+  "key": "ctrl+alt+c",
+  "command": "ownClock.copy",
+  "args": { "format": "YYYY-MM-DD" }
+}
+```
+
+## Hide the clock
+
+**Own Clock: Toggle Clock** hides the clock and shows it again. The state is saved, so a hidden clock stays hidden after a restart of VS Code. Other open windows take the state at their next start. While the clock is hidden, the context key `ownClock.hidden` is `true`, for use in the `when` clause of a keybinding.
 
 ## Insert date and time
 

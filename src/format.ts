@@ -1,4 +1,4 @@
-import type { FormatPreset, HourCycle } from './types';
+import type { FormatPreset, HourCycle, WeekStart } from './types';
 
 export type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
@@ -53,6 +53,8 @@ const PRESETS: Record<FormatPreset, Preset> = {
     },
   },
   iso: { kind: 'pattern', pattern: 'YYYY-MM-DD HH:mm' },
+  // RFC 3339 with the offset, so that a copied time is exact also outside of the time zone.
+  rfc3339: { kind: 'pattern', pattern: 'YYYY-MM-DD[T]HH:mm:ssZ' },
 };
 
 type Token =
@@ -76,13 +78,14 @@ type Token =
   | 's'
   | 'A'
   | 'WW'
-  | 'W';
+  | 'W'
+  | 'Z';
 
 type Part = { kind: 'literal'; text: string } | { kind: 'token'; token: Token };
 
 // Longer tokens come first, so that "MMMM" is not read as "MM" + "MM".
 const TOKEN_PATTERN =
-  /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|H|hh|h|mm|m|ss|s|A|WW|W/g;
+  /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|H|hh|h|mm|m|ss|s|A|WW|W|Z/g;
 
 export const DEFAULT_FORMAT: FormatPreset = 'time';
 
@@ -280,13 +283,40 @@ export function isoWeek(date: Date, timeZone?: string): number {
   return isoWeekOf(zonedParts(date, timeZone));
 }
 
-/** Short weekday names of the locale from Monday to Sunday, the order of ISO 8601. */
-export function weekdayNames(locale: string): string[] {
+/**
+ * Short weekday names of the locale for one week, from `firstDay` on (ISO numbers: 1 is Monday,
+ * 7 is Sunday). The default is Monday, the order of ISO 8601.
+ */
+export function weekdayNames(locale: string, firstDay = 1): string[] {
   const formatter = getFormatter(resolveLocale(locale), { weekday: 'short', timeZone: 'UTC' });
   // 5 January 2026 is a Monday; UTC dates and a UTC formatter never shift the day.
   return Array.from({ length: 7 }, (_, index) =>
-    formatter.format(new Date(Date.UTC(2026, 0, 5 + index))),
+    formatter.format(new Date(Date.UTC(2026, 0, 4 + firstDay + index))),
   );
+}
+
+export function isWeekStart(value: unknown): value is WeekStart {
+  return value === 'default' || value === 'monday';
+}
+
+// Older V8 versions have the getter `weekInfo` instead of the method; lib es2024 has neither.
+type LocaleWithWeekInfo = Intl.Locale & {
+  getWeekInfo?: () => { firstDay: number };
+  weekInfo?: { firstDay: number };
+};
+
+/**
+ * First day of the calendar week as an ISO number (1 is Monday, 7 is Sunday). `default` takes the
+ * day from the locale, for example Sunday for en-US, and Monday when Intl has no week data.
+ */
+export function resolveWeekStart(weekStart: WeekStart, locale: string): number {
+  if (weekStart === 'monday') {
+    return 1;
+  }
+  const tag = resolveLocale(locale) ?? new Intl.DateTimeFormat().resolvedOptions().locale;
+  const info = new Intl.Locale(tag) as LocaleWithWeekInfo;
+  const firstDay = info.getWeekInfo?.().firstDay ?? info.weekInfo?.firstDay;
+  return typeof firstDay === 'number' && firstDay >= 1 && firstDay <= 7 ? firstDay : 1;
 }
 
 /** Month and year as a title, for example "December 2026" or "grudzień 2026"; month is 1-12. */
@@ -297,6 +327,13 @@ export function formatMonthYear(year: number, month: number, locale: string): st
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+/** Offset from UTC as in ISO 8601 and RFC 3339, for example "+01:00", "-03:30" or "+00:00". */
+export function formatIsoOffset(minutes: number): string {
+  const sign = minutes < 0 ? '-' : '+';
+  const hours = Math.floor(Math.abs(minutes) / 60);
+  return `${sign}${pad(hours)}:${pad(Math.abs(minutes) % 60)}`;
 }
 
 /** Offset from UTC for the tooltip, for example "UTC", "UTC+1" or "UTC-3:30". */
@@ -437,6 +474,8 @@ function tokenValue(
       return pad(isoWeekOf(zoned));
     case 'W':
       return String(isoWeekOf(zoned));
+    case 'Z':
+      return formatIsoOffset(zoneOffsetMinutes(names.date, names.timeZone));
   }
 }
 

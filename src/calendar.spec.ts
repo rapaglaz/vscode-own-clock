@@ -41,4 +41,22 @@ describe('monthGrid', () => {
   it('handles 29 February in a leap year', () => {
     expect(monthGrid(2028, 2).at(-1)).toContain(29);
   });
+
+  it('starts the rows on Sunday', () => {
+    // 1 December 2026 is a Tuesday.
+    const grid = monthGrid(2026, 12, 7);
+    expect(grid[0]).toEqual([_, _, 1, 2, 3, 4, 5]);
+    expect(grid.at(-1)).toEqual([27, 28, 29, 30, 31, _, _]);
+  });
+
+  it('has a full first row for a month which starts on Sunday with weeks from Sunday', () => {
+    // 1 March 2026 is a Sunday.
+    expect(monthGrid(2026, 3, 7)[0]).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it('starts the rows on Saturday', () => {
+    expect(monthGrid(2026, 12, 6)[0]).toEqual([_, _, _, 1, 2, 3, 4]);
+    // 1 August 2026 is a Saturday.
+    expect(monthGrid(2026, 8, 6)[0]).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
 });

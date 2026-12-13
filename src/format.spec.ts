@@ -5,15 +5,18 @@ import {
   formatDateTime,
   formatLongDate,
   formatMonthYear,
+  formatIsoOffset,
   formatOffsetDifference,
   formatUtcOffset,
   formatZoneTime,
   isHourCycle,
   isPreset,
+  isWeekStart,
   isoWeek,
   resolveExtraZones,
   resolveLocale,
   resolveTimeZone,
+  resolveWeekStart,
   showsSeconds,
   weekdayNames,
   zonedParts,
@@ -44,6 +47,10 @@ describe('formatDateTime presets', () => {
 
   it('formats iso independent of the locale', () => {
     expect(format('iso', SATURDAY_EVENING, 'pl-PL')).toBe('2026-12-12 22:41');
+  });
+
+  it('formats rfc3339 with seconds and the offset, independent of the locale', () => {
+    expect(format('rfc3339', SATURDAY_EVENING, 'pl-PL')).toBe('2026-12-12T22:41:07+00:00');
   });
 
   it('uses the time preset for an empty format', () => {
@@ -132,12 +139,55 @@ describe('formatDateTime patterns', () => {
   });
 });
 
+describe('formatDateTime offset token', () => {
+  const zoned = (pattern: string, timeZone: string): string =>
+    formatDateTime(SATURDAY_EVENING, { format: pattern, locale: 'en-US', timeZone });
+
+  it('formats the offset of the time zone of the clock', () => {
+    expect(zoned('rfc3339', 'Europe/Berlin')).toBe('2026-12-12T23:41:07+01:00');
+    expect(zoned('rfc3339', 'America/New_York')).toBe('2026-12-12T17:41:07-05:00');
+  });
+
+  it('formats offsets which are not full hours', () => {
+    expect(zoned('HH:mm Z', 'America/St_Johns')).toBe('19:11 -03:30');
+    expect(zoned('HH:mm Z', 'Asia/Kathmandu')).toBe('04:26 +05:45');
+  });
+
+  it('follows daylight saving time', () => {
+    const summer = new Date(2026, 6, 1, 12, 0, 0);
+    expect(formatDateTime(summer, { format: 'Z', locale: '', timeZone: 'Europe/Berlin' })).toBe(
+      '+02:00',
+    );
+  });
+
+  it('keeps a Z in brackets as text', () => {
+    expect(zoned('HH:mm[Z]', 'UTC')).toBe('22:41Z');
+  });
+});
+
+describe('formatIsoOffset', () => {
+  it.each([
+    [0, '+00:00'],
+    [60, '+01:00'],
+    [-300, '-05:00'],
+    [345, '+05:45'],
+    [-210, '-03:30'],
+    [840, '+14:00'],
+  ])('formats %i minutes as %s', (minutes, text) => {
+    expect(formatIsoOffset(minutes)).toBe(text);
+  });
+});
+
 describe('showsSeconds', () => {
-  it('is false for all presets', () => {
+  it('is false for the presets without seconds', () => {
     expect(showsSeconds('time')).toBe(false);
     expect(showsSeconds('datetime')).toBe(false);
     expect(showsSeconds('iso')).toBe(false);
     expect(showsSeconds('')).toBe(false);
+  });
+
+  it('is true for the rfc3339 preset', () => {
+    expect(showsSeconds('rfc3339')).toBe(true);
   });
 
   it('is true for a pattern with a seconds token', () => {
@@ -386,6 +436,43 @@ describe('weekdayNames', () => {
   it('returns the short names from Monday to Sunday', () => {
     expect(weekdayNames('en-US')).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
     expect(weekdayNames('de-DE')).toEqual(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+  });
+
+  it('starts on the given first day', () => {
+    expect(weekdayNames('en-US', 7)).toEqual(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
+    expect(weekdayNames('en-US', 6)).toEqual(['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
+  });
+});
+
+describe('resolveWeekStart', () => {
+  it('returns Monday for monday, also in a locale with weeks from Sunday', () => {
+    expect(resolveWeekStart('monday', 'en-US')).toBe(1);
+    expect(resolveWeekStart('monday', 'ar-EG')).toBe(1);
+  });
+
+  it('takes the first day from the locale with default', () => {
+    expect(resolveWeekStart('default', 'en-US')).toBe(7);
+    expect(resolveWeekStart('default', 'de-DE')).toBe(1);
+    expect(resolveWeekStart('default', 'pl-PL')).toBe(1);
+    expect(resolveWeekStart('default', 'ar-EG')).toBe(6);
+  });
+
+  it('uses the default locale for an invalid locale', () => {
+    const fallback = resolveWeekStart('default', '');
+    expect(resolveWeekStart('default', 'de_DE')).toBe(fallback);
+    expect(fallback).toBeGreaterThanOrEqual(1);
+    expect(fallback).toBeLessThanOrEqual(7);
+  });
+});
+
+describe('isWeekStart', () => {
+  it('accepts only the values of the setting', () => {
+    for (const value of ['default', 'monday']) {
+      expect(isWeekStart(value)).toBe(true);
+    }
+    for (const value of ['auto', 'sunday', 'saturday', 'Monday', '', 1, undefined]) {
+      expect(isWeekStart(value)).toBe(false);
+    }
   });
 });
 

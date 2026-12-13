@@ -24,10 +24,19 @@ export function insertSections(clockFormat: string, formats: readonly string[]):
 }
 
 /**
- * Reads the format from the argument of a keybinding, for example `{ "format": "YYYY-MM-DD" }`.
- * Returns undefined for anything else, so that the command falls back to the QuickPick.
+ * Format of the copy command: the copy format setting, or the format of the clock when the
+ * setting is empty. An empty clock format renders as the default preset, so it returns that.
  */
-export function parseInsertArgs(args: unknown): string | undefined {
+export function resolveCopyFormat(clockFormat: string, copyFormat: string): string {
+  return copyFormat.trim() || clockFormat.trim() || DEFAULT_FORMAT;
+}
+
+/**
+ * Reads the format from the argument of a keybinding, for example `{ "format": "YYYY-MM-DD" }`.
+ * Returns undefined for anything else, so that the command uses its default: the QuickPick of
+ * insert, or the copy format.
+ */
+export function parseFormatArgs(args: unknown): string | undefined {
   if (typeof args !== 'object' || args === null || !('format' in args)) {
     return undefined;
   }

@@ -10,6 +10,7 @@ import {
   isoWeek,
   resolveExtraZones,
   resolveTimeZone,
+  resolveWeekStart,
   weekdayNames,
   zonedParts,
   zoneLabel,
@@ -77,11 +78,12 @@ function calendar(date: Date, config: ClockConfig): string {
   // "Today" and the month come from the time zone of the clock, not from the system.
   const today = zonedParts(date, resolveTimeZone(config.timeZone));
   const title = formatMonthYear(today.year, today.month, config.locale);
-  const head = weekdayNames(config.locale).map(
+  const firstDay = resolveWeekStart(config.weekStart, config.locale);
+  const head = weekdayNames(config.locale, firstDay).map(
     name => `${HEADER_PADDING}${escapeMarkdown(name)}${HEADER_PADDING}`,
   );
   const color = todayColor(config);
-  const rows = monthGrid(today.year, today.month).map(row =>
+  const rows = monthGrid(today.year, today.month, firstDay).map(row =>
     tableRow(
       row.map(day => {
         if (day === undefined) {

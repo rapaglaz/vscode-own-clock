@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insertSections, parseInsertArgs, parseStoredFormat } from './insert';
+import { insertSections, parseFormatArgs, parseStoredFormat, resolveCopyFormat } from './insert';
 
 describe('insertSections', () => {
   it('separates the format of the clock from the other formats', () => {
@@ -40,25 +40,39 @@ describe('insertSections', () => {
   });
 });
 
-describe('parseInsertArgs', () => {
+describe('parseFormatArgs', () => {
   it('reads the format of a keybinding', () => {
-    expect(parseInsertArgs({ format: 'YYYY-MM-DD' })).toBe('YYYY-MM-DD');
+    expect(parseFormatArgs({ format: 'YYYY-MM-DD' })).toBe('YYYY-MM-DD');
   });
 
   it('trims the format', () => {
-    expect(parseInsertArgs({ format: '  iso ' })).toBe('iso');
+    expect(parseFormatArgs({ format: '  iso ' })).toBe('iso');
   });
 
   it('returns undefined without arguments', () => {
-    expect(parseInsertArgs(undefined)).toBeUndefined();
-    expect(parseInsertArgs(null)).toBeUndefined();
+    expect(parseFormatArgs(undefined)).toBeUndefined();
+    expect(parseFormatArgs(null)).toBeUndefined();
   });
 
   it('returns undefined for invalid arguments', () => {
-    expect(parseInsertArgs('iso')).toBeUndefined();
-    expect(parseInsertArgs({})).toBeUndefined();
-    expect(parseInsertArgs({ format: 42 })).toBeUndefined();
-    expect(parseInsertArgs({ format: '   ' })).toBeUndefined();
+    expect(parseFormatArgs('iso')).toBeUndefined();
+    expect(parseFormatArgs({})).toBeUndefined();
+    expect(parseFormatArgs({ format: 42 })).toBeUndefined();
+    expect(parseFormatArgs({ format: '   ' })).toBeUndefined();
+  });
+});
+
+describe('resolveCopyFormat', () => {
+  it('prefers the copy format', () => {
+    expect(resolveCopyFormat('HH:mm', 'rfc3339')).toBe('rfc3339');
+  });
+
+  it('uses the format of the clock for an empty copy format', () => {
+    expect(resolveCopyFormat(' HH:mm ', '  ')).toBe('HH:mm');
+  });
+
+  it('uses the default preset when both formats are empty, the same as the clock', () => {
+    expect(resolveCopyFormat('', '')).toBe('time');
   });
 });
 
