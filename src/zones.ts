@@ -1,5 +1,12 @@
 import { parseColor } from './color';
-import { DEFAULT_FORMAT, formatDateTime, resolveTimeZone, zoneLabel } from './format';
+import {
+  DEFAULT_FORMAT,
+  formatDateTime,
+  resolveTimeZone,
+  resolveWeekStart,
+  zoneLabel,
+} from './format';
+import { TIME_ZONE_TERRITORIES } from './time-zone-territories';
 import type { ClockConfig, StatusBarZone } from './types';
 
 /** A time zone of the status bar with a known IANA name and all defaults applied. */
@@ -10,6 +17,8 @@ export type ResolvedZone = {
   format: string;
   /** Hex color or theme color id; empty means the color of the clock. */
   color: string;
+  /** First day of the tooltip calendar as an ISO weekday number. */
+  firstDay: number;
 };
 
 // Steps between the priorities of the zones. Small enough that a thousand zones stay between the
@@ -26,11 +35,20 @@ export function resolveStatusBarZones(zones: readonly StatusBarZone[]): Resolved
   for (const zone of zones) {
     const timeZone = resolveTimeZone(zone.timeZone);
     if (timeZone !== undefined) {
+      // Check the configured name first, since an alias can belong to another territory.
+      const territory =
+        TIME_ZONE_TERRITORIES[zone.timeZone.trim().toLowerCase()] ??
+        TIME_ZONE_TERRITORIES[timeZone.toLowerCase()] ??
+        '001';
       result.push({
         timeZone,
         label: zone.label.trim() || zoneLabel(timeZone),
         format: zone.format.trim() || DEFAULT_FORMAT,
         color: zone.color.trim(),
+        firstDay: resolveWeekStart(
+          zone.weekStart === 'mon' ? 'monday' : 'default',
+          `und-${territory}`,
+        ),
       });
     }
   }

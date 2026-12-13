@@ -20,6 +20,7 @@ const zone = (timeZone: string, label = '', format = '', color = '') => ({
   label,
   format,
   color,
+  weekStart: 'default' as const,
 });
 
 const resolved = (raw: ReturnType<typeof zone>): ResolvedZone => {
@@ -40,7 +41,7 @@ describe('resolveStatusBarZones', () => {
 
   it('keeps label, format and color, trimmed', () => {
     expect(resolveStatusBarZones([zone('Asia/Tokyo', ' TYO ', ' HH:mm ', ' #4fc1ff ')])).toEqual([
-      { timeZone: 'Asia/Tokyo', label: 'TYO', format: 'HH:mm', color: '#4fc1ff' },
+      { timeZone: 'Asia/Tokyo', label: 'TYO', format: 'HH:mm', color: '#4fc1ff', firstDay: 7 },
     ]);
   });
 
@@ -60,6 +61,16 @@ describe('resolveStatusBarZones', () => {
 
   it('keeps the time zone of the clock and duplicates, because the user lists them', () => {
     expect(resolveStatusBarZones([zone('UTC'), zone('UTC', 'Z')])).toHaveLength(2);
+  });
+
+  it.each([
+    [' US/Eastern ', 7],
+    ['Africa/Cairo', 6],
+    ['Africa/Asmera', 1],
+    ['Iceland', 7],
+    ['UTC', 1],
+  ])('uses the territory of %s for the first day of the week', (name, firstDay) => {
+    expect(resolved(zone(name)).firstDay).toBe(firstDay);
   });
 });
 

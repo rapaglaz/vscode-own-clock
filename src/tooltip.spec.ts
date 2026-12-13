@@ -130,7 +130,10 @@ describe('buildTooltipMarkdown', () => {
       weekStart: 'monday',
       extraTimeZones: ['Europe/London', 'Asia/Tokyo'],
     });
-    const text = buildTooltipMarkdown(SATURDAY_EVENING, config, 'Asia/Tokyo');
+    const text = buildTooltipMarkdown(SATURDAY_EVENING, config, {
+      timeZone: 'Asia/Tokyo',
+      firstDay: 7,
+    });
 
     expect(text).toContain('Sunday, 13 December 2026');
     expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');

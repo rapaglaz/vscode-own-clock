@@ -24,6 +24,8 @@ export type StatusBarZone = {
   format: string;
   /** Hex color or theme color id; empty means the color of the clock. */
   color: string;
+  /** First day of the tooltip calendar; `default` follows the territory of the time zone. */
+  weekStart: 'default' | 'mon';
 };
 
 export type ClockConfig = {

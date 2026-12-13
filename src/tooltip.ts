@@ -17,6 +17,7 @@ import {
   zoneOffsetMinutes,
 } from './format';
 import type { ClickAction, ClockConfig } from './types';
+import type { ResolvedZone } from './zones';
 
 const CLICK_HINTS: Record<ClickAction, string | undefined> = {
   copy: 'Click to copy',
@@ -49,19 +50,19 @@ const SECTION_RULE = '\n\n---\n\n';
 export function buildTooltipMarkdown(
   date: Date,
   config: ClockConfig,
-  statusBarTimeZone?: string,
+  zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay'>,
 ): string {
-  const tooltipConfig =
-    statusBarTimeZone === undefined ? config : { ...config, timeZone: statusBarTimeZone };
+  const tooltipConfig = zone === undefined ? config : { ...config, timeZone: zone.timeZone };
   const sections = [header(date, tooltipConfig)];
   if (tooltipConfig.tooltipCalendar) {
-    sections.push(calendar(date, tooltipConfig));
+    const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
+    sections.push(calendar(date, tooltipConfig, firstDay));
   }
   const zones = zoneTable(date, tooltipConfig);
   if (zones !== undefined) {
     sections.push(zones);
   }
-  const hints = statusBarTimeZone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
+  const hints = zone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
   const hint = hints[config.clickAction];
   if (hint !== undefined) {
     sections.push(`_${hint}_`);
@@ -87,11 +88,10 @@ function header(date: Date, config: ClockConfig): string {
   return `#### ${title}\n\n${escapeMarkdown(details)}`;
 }
 
-function calendar(date: Date, config: ClockConfig): string {
+function calendar(date: Date, config: ClockConfig, firstDay: number): string {
   // "Today" and the month come from the time zone of the clock, not from the system.
   const today = zonedParts(date, resolveTimeZone(config.timeZone));
   const title = formatMonthYear(today.year, today.month, config.locale);
-  const firstDay = resolveWeekStart(config.weekStart, config.locale);
   const head = weekdayNames(config.locale, firstDay).map(
     name => `${HEADER_PADDING}${escapeMarkdown(name)}${HEADER_PADDING}`,
   );

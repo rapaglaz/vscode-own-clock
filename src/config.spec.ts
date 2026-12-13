@@ -46,7 +46,7 @@ describe('normalizeConfig', () => {
         extraTimeZones: ['Asia/Tokyo'],
         statusBarTimeZones: [
           'Europe/London',
-          { timeZone: 'Asia/Tokyo', label: 'TYO', color: '#4fc1ff' },
+          { timeZone: 'Asia/Tokyo', label: 'TYO', color: '#4fc1ff', weekStart: 'mon' },
         ],
         statusBarTimeZoneSeparator: '|',
         tooltipCalendar: false,
@@ -70,8 +70,8 @@ describe('normalizeConfig', () => {
       timeZone: 'Europe/Berlin',
       extraTimeZones: ['Asia/Tokyo'],
       statusBarTimeZones: [
-        { timeZone: 'Europe/London', label: '', format: '', color: '' },
-        { timeZone: 'Asia/Tokyo', label: 'TYO', format: '', color: '#4fc1ff' },
+        { timeZone: 'Europe/London', label: '', format: '', color: '', weekStart: 'default' },
+        { timeZone: 'Asia/Tokyo', label: 'TYO', format: '', color: '#4fc1ff', weekStart: 'mon' },
       ],
       statusBarTimeZoneSeparator: '|',
       tooltipCalendar: false,
@@ -138,12 +138,12 @@ describe('normalizeConfig', () => {
           null,
           { label: 'no zone' },
           { timeZone: 7 },
-          { timeZone: 'Europe/London', label: 3, format: 'HH:mm', color: false },
+          { timeZone: 'Europe/London', label: 3, format: 'HH:mm', color: false, weekStart: 7 },
         ],
       }).statusBarTimeZones,
     ).toEqual([
-      { timeZone: 'Asia/Tokyo', label: '', format: '', color: '' },
-      { timeZone: 'Europe/London', label: '', format: 'HH:mm', color: '' },
+      { timeZone: 'Asia/Tokyo', label: '', format: '', color: '', weekStart: 'default' },
+      { timeZone: 'Europe/London', label: '', format: 'HH:mm', color: '', weekStart: 'default' },
     ]);
   });
 

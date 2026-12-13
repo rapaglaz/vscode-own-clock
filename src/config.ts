@@ -112,7 +112,7 @@ function asString(value: unknown, fallback: string): string {
 
 /**
  * Entries of ownClock.statusBarTimeZones: an IANA name as a string, or an object with
- * `timeZone` and optional `label`, `format` and `color`. A wrong entry drops only this entry.
+ * `timeZone` and optional `label`, `format`, `color` and `weekStart`.
  */
 function asZoneArray(value: unknown): StatusBarZone[] {
   if (!Array.isArray(value)) {
@@ -121,7 +121,7 @@ function asZoneArray(value: unknown): StatusBarZone[] {
   const zones: StatusBarZone[] = [];
   for (const entry of value) {
     if (typeof entry === 'string') {
-      zones.push({ timeZone: entry, label: '', format: '', color: '' });
+      zones.push({ timeZone: entry, label: '', format: '', color: '', weekStart: 'default' });
     } else if (typeof entry === 'object' && entry !== null && 'timeZone' in entry) {
       if (typeof entry.timeZone === 'string') {
         zones.push({
@@ -129,6 +129,7 @@ function asZoneArray(value: unknown): StatusBarZone[] {
           label: 'label' in entry ? asString(entry.label, '') : '',
           format: 'format' in entry ? asString(entry.format, '') : '',
           color: 'color' in entry ? asString(entry.color, '') : '',
+          weekStart: 'weekStart' in entry && entry.weekStart === 'mon' ? 'mon' : 'default',
         });
       }
     }

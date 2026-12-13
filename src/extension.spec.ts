@@ -76,6 +76,25 @@ afterEach(() => {
 });
 
 describe('status bar updates', () => {
+  it('uses the territorial default or Monday for each zone calendar', () => {
+    const items = startClock({
+      locale: 'en-GB',
+      timeZone: 'Europe/Berlin',
+      weekStart: 'monday',
+      statusBarTimeZones: [
+        'America/New_York',
+        { timeZone: 'America/New_York', weekStart: '' },
+        { timeZone: 'America/New_York', weekStart: 'default' },
+        { timeZone: 'America/New_York', weekStart: 'mon' },
+      ],
+    });
+
+    const firstColumns = items.map(
+      item => item.setTooltip.mock.lastCall?.[0].value.match(/^\| &nbsp;&nbsp;(\w+)/m)?.[1],
+    );
+    expect(firstColumns).toEqual(['Mon', 'Sun', 'Sun', 'Sun', 'Mon']);
+  });
+
   it('updates only the second-precision zone between minutes and refreshes its local tooltip at midnight', () => {
     const [main, london, tokyo] = startClock({
       locale: 'en-GB',

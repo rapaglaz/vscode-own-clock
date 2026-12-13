@@ -124,7 +124,7 @@ The tooltip of the clock has these sections:
 
 - The full date, the ISO week and the time zone with its offset from UTC. The date has the color of `ownClock.tooltipHeaderColor`, by default the color of the clock, or red. Set `editorHoverWidget.foreground` for the normal text color.
 - The calendar of the month. Today has a color: `ownClock.tooltipTodayColor`, else the color of the clock, else the red of the theme. Set `"ownClock.tooltipCalendar": false` to hide it.
-- The first day of the week follows `ownClock.weekStart`. With `default` it comes from the locale, for example Sunday for `en-US` and Monday for `de-DE`; when the locale has no data, Monday. With `monday` weeks always start on Monday.
+- The main clock's calendar follows `ownClock.weekStart`. With `default` it uses the first day of the locale, for example Sunday for `en-US` and Monday for `de-DE`, with Monday when the locale has no week data. With `monday` weeks always start on Monday.
 - A table of the extra time zones, see [Time zones](#time-zones).
 - The action of a click, see `ownClock.clickAction`.
 
@@ -149,13 +149,19 @@ Names of months and weekdays follow `ownClock.locale`. The month and today follo
 
 The label is the last part of the IANA name. Unknown names and the time zone of the clock are left out. The difference follows daylight saving time of both time zones.
 
-`ownClock.statusBarTimeZones` shows time zones in the status bar, right after the clock. An entry is an IANA name, or an object with `timeZone` and the optional `label`, `format` and `color`:
+`ownClock.statusBarTimeZones` shows time zones in the status bar, right after the clock. An entry is an IANA name or an object with `timeZone` and optional `label`, `format`, `color` and `weekStart`.
 
 ```json
 {
   "ownClock.statusBarTimeZones": [
     "Europe/London",
-    { "timeZone": "Asia/Tokyo", "label": "TYO", "format": "ddd HH:mm", "color": "#4fc1ff" }
+    {
+      "timeZone": "Asia/Tokyo",
+      "label": "TYO",
+      "format": "ddd HH:mm",
+      "color": "#4fc1ff",
+      "weekStart": "mon"
+    }
   ],
   "ownClock.statusBarTimeZoneSeparator": "|"
 }
@@ -168,6 +174,7 @@ With a clock in `Europe/Berlin` this gives `22:41 | London 21:41 | TYO Sun 06:41
 - `color` is a hex color or a theme color id, the same as `ownClock.color`. Empty or an invalid hex value uses the color of the clock.
 - `ownClock.statusBarTimeZoneSeparator` is text before every zone, for example `·`, `|` or the icon `$(dash)`. It has the color of the zone. An empty value uses only the standard gap between items.
 - Each zone's tooltip shows its local date, time zone and UTC offset. The calendar highlights the local day, and the `ownClock.extraTimeZones` table shows differences relative to that zone.
+- Set a zone's `weekStart` to `mon` for Monday. An empty value, `default`, or an omitted field uses the first day of the zone's territory, for example Sunday for `America/New_York`. Zones without a territory, such as `UTC`, use Monday.
 - `ownClock.locale`, `ownClock.hourCycle` and `ownClock.clickAction` apply to all zones. Clicking a zone to copy or insert uses the time zone of the main clock. **Own Clock: Toggle Clock** hides all clocks together. Screen readers read the label and time of each zone, without the separator.
 - Unknown names are left out. The time zone of the clock stays, so that it can show a label, for example `{ "timeZone": "Europe/Berlin", "label": "BER" }`.
 - Clocks with seconds in their format update every second. The other clocks and all tooltips update every minute.

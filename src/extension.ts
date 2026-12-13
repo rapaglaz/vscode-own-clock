@@ -70,7 +70,7 @@ export function activate(context: vscode.ExtensionContext): void {
         item.accessibilityInformation = { label: text };
       }
       if (refreshMinute) {
-        item.tooltip = buildTooltip(now, config, zone.timeZone);
+        item.tooltip = buildTooltip(now, config, zone);
       }
     }
     lastRenderedMinute = minute;
@@ -337,16 +337,9 @@ function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined
   }
 }
 
-function buildTooltip(
-  date: Date,
-  config: ClockConfig,
-  statusBarTimeZone?: string,
-): vscode.MarkdownString {
+function buildTooltip(date: Date, config: ClockConfig, zone?: ResolvedZone): vscode.MarkdownString {
   // The second argument enables theme icons like $(globe) in the table of time zones.
-  const tooltip = new vscode.MarkdownString(
-    buildTooltipMarkdown(date, config, statusBarTimeZone),
-    true,
-  );
+  const tooltip = new vscode.MarkdownString(buildTooltipMarkdown(date, config, zone), true);
   // Needed for the colored span of today. The Markdown comes from our own code, and names from
   // Intl are escaped, so no foreign HTML gets in.
   tooltip.supportHtml = true;
