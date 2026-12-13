@@ -34,7 +34,9 @@ export function resolveCopyFormat(clockFormat: string, copyFormat: string): stri
 
 // A zone-only argument keeps the insert picker and the configured copy format.
 export function parseFormatArgs(args: unknown): { format?: string; timeZone?: string } {
-  if (typeof args !== 'object' || args === null) return {};
+  if (typeof args !== 'object' || args === null) {
+    return {};
+  }
   return {
     format: 'format' in args ? asFormat(args.format) : undefined,
     timeZone:
