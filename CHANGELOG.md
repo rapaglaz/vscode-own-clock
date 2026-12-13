@@ -1,3 +1,12 @@
+## [0.5.3](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.2...v0.5.3) (2026-12-13)
+
+### Changes
+
+* handle failed clipboard and editor operations ([f8e757d](https://github.com/rapaglaz/vscode-own-clock/commit/f8e757d741820a07acb31bdce735d82659921689))
+* keep calendar dates consistent across locales ([25a8abb](https://github.com/rapaglaz/vscode-own-clock/commit/25a8abbcac55a94d902fc9fff112e2c03fc63338))
+* refresh clock when the system time zone changes ([992779a](https://github.com/rapaglaz/vscode-own-clock/commit/992779ae357a88857628e46df2674cc4a0d0467f))
+* validate theme color identifiers ([c50ce7c](https://github.com/rapaglaz/vscode-own-clock/commit/c50ce7cca4da34582dec74ca2286f6c4fa1f98ee))
+
 ## [0.5.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.1...v0.5.2) (2026-12-13)
 
 ### Changes
