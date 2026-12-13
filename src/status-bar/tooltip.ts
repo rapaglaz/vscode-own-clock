@@ -55,10 +55,10 @@ export function resolveTooltipContext(
     ...config.extraTimeZones,
   ];
   // A configured name that Intl rejects falls back to another zone, so it must not label that zone.
-  const mainName =
-    resolveTimeZone(config.timeZone) === mainZone
-      ? configuredZoneName(config.timeZone, mainZone)
-      : mainZone;
+  const mainName = configuredZoneName(
+    resolveTimeZone(config.timeZone) === mainZone ? config.timeZone : '',
+    mainZone,
+  );
   const zones = new Map([[mainZone, mainName], ...resolveExtraZones(mainZone, additionalZones)]);
   const firstDay = config.tooltipCalendar ? resolveWeekStart(config.weekStart, config.locale) : 1;
   return {

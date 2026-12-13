@@ -5,9 +5,40 @@ const zoneNames = new Map(
   Object.keys(TIME_ZONE_TERRITORIES).map(name => [name.toLowerCase(), name]),
 );
 
-/** Preserve the name selected in Settings even when Intl resolves it to another city. */
+/**
+ * ICU keeps outdated names as canonical names, also for the time zone of the system, for example
+ * "Europe/Kiev" for Europe/Kyiv. Generated from the links in the file `backward` of IANA tzdb
+ * 2026f whose name Intl reports for the target, so that only the label changes.
+ */
+export const CURRENT_ZONE_NAMES: Readonly<Record<string, string | undefined>> = {
+  'Africa/Asmera': 'Africa/Asmara',
+  'America/Buenos_Aires': 'America/Argentina/Buenos_Aires',
+  'America/Catamarca': 'America/Argentina/Catamarca',
+  'America/Cordoba': 'America/Argentina/Cordoba',
+  'America/Godthab': 'America/Nuuk',
+  'America/Indianapolis': 'America/Indiana/Indianapolis',
+  'America/Jujuy': 'America/Argentina/Jujuy',
+  'America/Louisville': 'America/Kentucky/Louisville',
+  'America/Mendoza': 'America/Argentina/Mendoza',
+  'Asia/Calcutta': 'Asia/Kolkata',
+  'Asia/Katmandu': 'Asia/Kathmandu',
+  'Asia/Rangoon': 'Asia/Yangon',
+  'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+  'Atlantic/Faeroe': 'Atlantic/Faroe',
+  'Europe/Kiev': 'Europe/Kyiv',
+  'Pacific/Enderbury': 'Pacific/Kanton',
+  'Pacific/Ponape': 'Pacific/Pohnpei',
+  'Pacific/Truk': 'Pacific/Chuuk',
+};
+
+/**
+ * Preserve the name selected in Settings even when Intl resolves it to another city. Without a
+ * known configured name, use the current IANA name of the zone.
+ */
 export function configuredZoneName(value: string, canonicalName: string): string {
-  return zoneNames.get(value.trim().toLowerCase()) ?? canonicalName;
+  return (
+    zoneNames.get(value.trim().toLowerCase()) ?? CURRENT_ZONE_NAMES[canonicalName] ?? canonicalName
+  );
 }
 
 /** Calendar date and wall clock time of an instant in one time zone. */

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  configuredZoneName,
+  CURRENT_ZONE_NAMES,
   effectiveTimeZone,
   offsetMinutesFromParts,
   resolveExtraZones,
@@ -7,6 +9,7 @@ import {
   zonedParts,
   zoneLabel,
 } from './time-zone';
+import { TIME_ZONE_TERRITORIES } from './time-zone-territories';
 
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.
 const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
@@ -25,6 +28,29 @@ describe('resolveTimeZone', () => {
   it('returns undefined for an unknown time zone', () => {
     expect(resolveTimeZone('Mars/Olympus_Mons')).toBeUndefined();
   });
+});
+
+describe('configuredZoneName', () => {
+  it('keeps the spelling selected in Settings', () => {
+    expect(configuredZoneName(' europe/kiev ', 'Europe/Kiev')).toBe('Europe/Kiev');
+    expect(configuredZoneName('Asia/Kolkata', 'Asia/Calcutta')).toBe('Asia/Kolkata');
+  });
+
+  it('replaces an outdated name of ICU without a configured name', () => {
+    expect(configuredZoneName('', 'Europe/Kiev')).toBe('Europe/Kyiv');
+    expect(configuredZoneName('', 'Asia/Calcutta')).toBe('Asia/Kolkata');
+    expect(configuredZoneName('', 'Europe/Berlin')).toBe('Europe/Berlin');
+  });
+});
+
+describe('CURRENT_ZONE_NAMES', () => {
+  it.each(Object.entries(CURRENT_ZONE_NAMES))(
+    'maps the ICU name %s to %s, a known name of the same zone',
+    (icuName, currentName = '') => {
+      expect(TIME_ZONE_TERRITORIES).toHaveProperty([currentName]);
+      expect(resolveTimeZone(currentName)).toBe(icuName);
+    },
+  );
 });
 
 describe('effectiveTimeZone', () => {

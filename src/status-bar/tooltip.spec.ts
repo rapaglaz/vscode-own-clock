@@ -36,6 +36,18 @@ describe('createTooltipRenderer', () => {
     expect(text).not.toContain('Kyiv');
   });
 
+  it('names a renamed system zone with its current IANA name, not the name of ICU', () => {
+    const config = normalizeConfig({ locale: 'en-US', statusBarTimeZones: ['Asia/Tokyo'] });
+    const render = createTooltipRenderer(
+      SATURDAY_EVENING,
+      resolveTooltipContext(config, 'Europe/Kiev'),
+    );
+    expect(render()).toContain('Week 50 · Europe/Kyiv \\(UTC\\+2\\)');
+    const tokyo = render({ timeZone: 'Asia/Tokyo', firstDay: 1, configuredName: 'Asia/Tokyo' });
+    expect(tokyo).toContain('$(globe) Kyiv</td>');
+    expect(tokyo).not.toContain('Kiev');
+  });
+
   it('shows the calendar of the month with today in the red of the theme', () => {
     const text = tooltip({ weekStart: 'monday' });
     expect(text).toContain('**December 2026**');
