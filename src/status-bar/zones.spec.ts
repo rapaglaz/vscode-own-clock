@@ -64,6 +64,7 @@ describe('resolveStatusBarZones', () => {
     expect(resolveStatusBarZones([zone('Asia/Tokyo', ' TYO ', ' HH:mm ', ' #4fc1ff ')])).toEqual([
       {
         timeZone: 'Asia/Tokyo',
+        configuredName: 'Asia/Tokyo',
         label: 'TYO',
         format: compileFormat('HH:mm'),
         color: '#4fc1ff',

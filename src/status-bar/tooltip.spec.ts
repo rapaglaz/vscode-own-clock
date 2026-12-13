@@ -170,6 +170,7 @@ describe('createTooltipRenderer', () => {
       config,
     )({
       timeZone: 'Asia/Tokyo',
+      configuredName: 'Asia/Tokyo',
       firstDay: 7,
     });
 

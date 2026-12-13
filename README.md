@@ -152,7 +152,7 @@ Names of months and weekdays follow `ownClock.locale`. The month and today follo
 | New York  | Sat 16:41 |       -6 h |
 | Tokyo     | Sun 06:41 |       +8 h |
 
-Each table shows the other configured zones once, starting with the main clock's zone if it differs from the hovered clock's zone, then the status bar zones and any additional zones. The label is the last part of the IANA name. Time differences are relative to the hovered clock and account for daylight saving time in both zones.
+Each table shows the other configured zones once, starting with the main clock's zone if it differs from the hovered clock's zone, then the status bar zones and any additional zones. If several names resolve to the same zone, the table uses the last part of the first name in that order. Each clock's tooltip header keeps its own configured IANA name. Time differences are relative to the hovered clock and account for daylight saving time in both zones.
 
 `ownClock.statusBarTimeZones` shows time zones in the status bar, right after the clock. Edit it in `settings.json`, where IntelliSense suggests time zone names. An entry is an IANA name or an object with `timeZone` and optional `label`, `format`, `color` and `weekStart`.
 

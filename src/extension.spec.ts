@@ -324,6 +324,35 @@ describe('status bar updates', () => {
     expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('00:00');
   });
 
+  it('keeps the configured names in tooltip headers and comparison rows', () => {
+    const [main, montreal] = startClock({
+      timeZone: 'Europe/Kyiv',
+      statusBarTimeZones: [{ timeZone: 'America/Montreal', label: 'YUL' }],
+      extraTimeZones: ['Asia/Kolkata'],
+    });
+    vi.advanceTimersByTime(2_000);
+    const mainText = main?.setTooltip.mock.lastCall?.[0].value;
+    expect(mainText).toContain('Europe/Kyiv');
+    expect(mainText).toContain('$(globe) Montreal');
+    expect(mainText).toContain('$(globe) Kolkata');
+    const zoneText = montreal?.setTooltip.mock.lastCall?.[0].value;
+    expect(zoneText).toContain('America/Montreal');
+    expect(zoneText).toContain('$(globe) Kyiv');
+  });
+
+  it('keeps each alias in its own header and the first alias in comparison rows', () => {
+    const [main, eastern, newYork] = startClock({
+      timeZone: 'UTC',
+      statusBarTimeZones: ['US/Eastern', 'America/New_York'],
+      extraTimeZones: ['America/New_York'],
+    });
+    const table = main?.setTooltip.mock.lastCall?.[0].value;
+    expect(table).toContain('$(globe) Eastern');
+    expect(table).not.toContain('$(globe) New York');
+    expect(eastern?.setTooltip.mock.lastCall?.[0].value).toContain('US/Eastern');
+    expect(newYork?.setTooltip.mock.lastCall?.[0].value).toContain('America/New\\_York');
+  });
+
   it('reads settings once on activation and once per relevant change', () => {
     const settings = { format: 'HH:mm:ss', timeZone: 'UTC', icon: 'none' };
     const [main] = startClock(settings);

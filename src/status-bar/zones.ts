@@ -13,6 +13,7 @@ import type { ClockConfig, StatusBarZone } from '../config/types';
 export type ResolvedZone = {
   /** Canonical IANA name. */
   timeZone: string;
+  configuredName: string;
   label: string;
   format: CompiledFormat;
   /** Hex color or theme color id; empty means the color of the clock. */
@@ -40,6 +41,7 @@ export function resolveStatusBarZones(zones: readonly StatusBarZone[]): Resolved
       const territory = TIME_ZONE_TERRITORIES[name] ?? TIME_ZONE_TERRITORIES[timeZone] ?? '001';
       result.push({
         timeZone,
+        configuredName: name,
         label: zone.label.trim() || zoneLabel(name),
         format: compileFormat(zone.format),
         color: zone.color.trim(),

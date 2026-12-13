@@ -10,6 +10,7 @@ import {
   weekdayNames,
 } from '../date-time/format';
 import {
+  configuredZoneName,
   effectiveTimeZone,
   offsetMinutesFromParts,
   resolveExtraZones,
@@ -43,13 +44,19 @@ const CELL_PADDING = '&nbsp;&nbsp;';
 const SECTION_RULE = '\n\n---\n\n';
 
 /** Shared comparison order for all tooltips: main clock, status bar clocks, then extra zones. */
-export function resolveTooltipZones(config: ClockConfig): string[] {
+export function resolveTooltipZones(
+  config: ClockConfig,
+  mainName = config.timeZone,
+): Map<string, string> {
   const mainZone = effectiveTimeZone(config.timeZone);
   const additionalZones = [
     ...config.statusBarTimeZones.map(zone => zone.timeZone),
     ...config.extraTimeZones,
   ];
-  return [mainZone, ...resolveExtraZones(mainZone, additionalZones)];
+  return new Map([
+    [mainZone, configuredZoneName(mainName, mainZone)],
+    ...resolveExtraZones(mainZone, additionalZones),
+  ]);
 }
 
 type ZoneSnapshot = {
@@ -64,28 +71,28 @@ type ZoneSnapshot = {
 export function createTooltipRenderer(
   date: Date,
   config: ClockConfig,
-  tooltipZones: readonly string[] = resolveTooltipZones(config),
+  tooltipZones: ReadonlyMap<string, string> = resolveTooltipZones(config),
 ) {
   const zones = new Map<string, ZoneSnapshot>();
-  for (const timeZone of tooltipZones) {
+  for (const [timeZone, name] of tooltipZones) {
     const parts = zonedParts(date, timeZone);
     zones.set(timeZone, {
       timeZone,
       parts,
       offset: offsetMinutesFromParts(date, parts),
-      label: escapeHtml(zoneLabel(timeZone)),
-      time:
-        tooltipZones.length > 1 ? escapeHtml(formatZoneTime(date, { ...config, timeZone })) : '',
+      label: escapeHtml(zoneLabel(name)),
+      time: tooltipZones.size > 1 ? escapeHtml(formatZoneTime(date, { ...config, timeZone })) : '',
     });
   }
 
-  return (zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay'>): string => {
+  return (zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName'>): string => {
     const timeZone = zone?.timeZone ?? effectiveTimeZone(config.timeZone);
     const current = zones.get(timeZone);
     if (!current) {
       throw new Error(`Missing tooltip data for ${timeZone}`);
     }
-    const sections = [header(date, config, current)];
+    const name = zone?.configuredName ?? tooltipZones.get(timeZone) ?? timeZone;
+    const sections = [header(date, config, current, name)];
     if (config.tooltipCalendar) {
       const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
       sections.push(calendar(current.parts, config, firstDay));
@@ -109,10 +116,10 @@ export function escapeMarkdown(text: string): string {
   return text.replace(/[\\`*_{}[\]()#+\-.!|<>~$]/g, '\\$&');
 }
 
-function header(date: Date, config: ClockConfig, current: ZoneSnapshot): string {
+function header(date: Date, config: ClockConfig, current: ZoneSnapshot, name: string): string {
   const offset = formatUtcOffset(current.offset);
   const longDate = formatLongDate(date, config.locale, current.timeZone);
-  const details = `Week ${isoWeekOf(current.parts)} · ${current.timeZone} (${offset})`;
+  const details = `Week ${isoWeekOf(current.parts)} · ${name} (${offset})`;
   // Hover HTML has no font size: h4 has the size of the text, so a color makes the date stand out.
   const title = colored(escapeMarkdown(longDate), headerColor(config));
   return `#### ${title}\n\n${escapeMarkdown(details)}`;

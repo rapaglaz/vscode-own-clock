@@ -35,7 +35,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
   let icon = '';
   let item = createItem(config);
   let zoneItems: ZoneItem[] = [];
-  let tooltipZones: string[] = [];
+  let tooltipZones = new Map<string, string>();
   let clockFormat = compileFormat(initialConfig.format);
   let tickUnit: TickUnit = 'minute';
   let lastRenderedMinute: number;
@@ -49,9 +49,10 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     // Keep a single zone for the whole render, including second ticks between refreshes.
     if (refreshMinute) {
       const timeZone = configuredZone ?? effectiveTimeZone();
-      if (config.timeZone !== timeZone || tooltipZones.length === 0) {
+      if (config.timeZone !== timeZone || tooltipZones.size === 0) {
+        const name = configuredZone ? config.timeZone : timeZone;
         config = { ...config, timeZone };
-        tooltipZones = resolveTooltipZones(config);
+        tooltipZones = resolveTooltipZones(config, name);
       }
     }
     if (refreshMinute || clockFormat.showsSeconds) {
@@ -126,7 +127,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     config = { ...nextConfig, locale: resolveLocale(nextConfig.locale) ?? '' };
     configuredZone = resolveTimeZone(nextConfig.timeZone);
     icon = resolveIcon(config.icon, config.customIcon);
-    tooltipZones = [];
+    tooltipZones.clear();
     // Alignment and priority of a status bar item are read-only, so a change needs a new item.
     if (
       item.alignment !== toStatusBarAlignment(config.alignment) ||

@@ -92,18 +92,21 @@ export function offsetMinutesFromParts(date: Date, parts: ZonedParts): number {
 }
 
 /**
- * Time zones for the tooltip: canonical names, without invalid entries, duplicates and the
+ * Time zones for the tooltip: canonical names mapped to the first configured spelling, without the
  * time zone of the clock, because a second line with the same time gives no information.
  */
-export function resolveExtraZones(clockZone: string, zones: readonly string[]): string[] {
-  const result = new Set<string>();
+export function resolveExtraZones(
+  clockZone: string,
+  zones: readonly string[],
+): Map<string, string> {
+  const result = new Map<string, string>();
   for (const zone of zones) {
     const resolved = resolveTimeZone(zone);
-    if (resolved !== undefined && resolved !== clockZone) {
-      result.add(resolved);
+    if (resolved !== undefined && resolved !== clockZone && !result.has(resolved)) {
+      result.set(resolved, configuredZoneName(zone, resolved));
     }
   }
-  return [...result];
+  return result;
 }
 
 /**

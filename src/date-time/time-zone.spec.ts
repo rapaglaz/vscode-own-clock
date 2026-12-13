@@ -95,10 +95,17 @@ describe('resolveExtraZones', () => {
         'Asia/Tokyo',
         ' America/New_York ',
       ]),
-    ).toEqual(['Asia/Tokyo', 'America/New_York']);
+    ).toEqual(
+      new Map([
+        ['Asia/Tokyo', 'Asia/Tokyo'],
+        ['America/New_York', 'America/New_York'],
+      ]),
+    );
   });
 
   it('leaves out the time zone of the clock', () => {
-    expect(resolveExtraZones('Europe/Berlin', ['europe/berlin', 'UTC'])).toEqual(['UTC']);
+    expect(resolveExtraZones('Europe/Berlin', ['europe/berlin', 'UTC'])).toEqual(
+      new Map([['UTC', 'UTC']]),
+    );
   });
 });
