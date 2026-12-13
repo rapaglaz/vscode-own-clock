@@ -8,6 +8,24 @@ const format = (pattern: string, date = SATURDAY_EVENING, locale = 'en-US'): str
   formatPattern(date, compilePattern(pattern), locale, 'UTC');
 
 describe('formatPattern', () => {
+  it.each(['UTC', 'Asia/Tokyo', 'America/New_York'])(
+    'formats Unix time independently of %s',
+    zone => {
+      const pattern = compilePattern('X x [X] [x]');
+      expect(formatPattern(new Date(1234567), pattern, 'en-US', zone)).toBe('1234 1234567 X x');
+    },
+  );
+
+  it('rounds Unix seconds down before the epoch', () => {
+    expect(format('X x', new Date(-1))).toBe('-1 -1');
+    expect(format('X x', new Date(0))).toBe('0 0');
+  });
+
+  it.each(['X', 'x'])('refreshes %s every second unless escaped', token => {
+    expect(compilePattern(token).showsSeconds).toBe(true);
+    expect(compilePattern('[' + token + ']').showsSeconds).toBe(false);
+  });
+
   it('formats padded numeric tokens', () => {
     expect(format('YYYY-MM-DD HH:mm:ss')).toBe('2026-12-12 22:41:07');
     expect(format('YY/MM/DD hh:mm:ss', EARLY_MORNING)).toBe('27/01/03 05:04:09');
@@ -50,7 +68,7 @@ describe('formatPattern', () => {
   });
 
   it('keeps text in brackets and characters that are no tokens', () => {
-    expect(format('[at] HH:mm, x')).toBe('at 22:41, x');
+    expect(format('[at] HH:mm, [x]')).toBe('at 22:41, x');
     expect(format('YYYY-MM-DDTHH:mm')).toBe('2026-12-12T22:41');
   });
 });
