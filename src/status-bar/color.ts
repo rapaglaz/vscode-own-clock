@@ -1,3 +1,5 @@
+import { CSS_NAMED_COLORS } from './css-named-colors';
+
 export type ParsedColor =
   { kind: 'default' } | { kind: 'hex'; value: string } | { kind: 'theme'; id: string };
 
@@ -7,13 +9,19 @@ const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const THEME_COLOR_ID = /^[A-Za-z][A-Za-z0-9.-]*$/;
 
 /**
- * Splits the color setting into a hex color, a theme color id or the theme default.
- * Invalid values fall back to the default.
+ * Splits the color setting into a hex color, a theme color id or the theme default. A CSS color
+ * name becomes its hex color. Invalid values fall back to the default.
  */
 export function parseColor(value: string): ParsedColor {
   const trimmed = value.trim();
   if (HEX.test(trimmed)) {
     return { kind: 'hex', value: trimmed };
+  }
+  // As a theme color id, "red" gives no color at all, and hover tooltips accept only hex colors.
+  // No theme color id of VS Code is a CSS color name.
+  const named = CSS_NAMED_COLORS.get(trimmed.toLowerCase());
+  if (named !== undefined) {
+    return { kind: 'hex', value: named };
   }
   if (THEME_COLOR_ID.test(trimmed)) {
     return { kind: 'theme', id: trimmed };

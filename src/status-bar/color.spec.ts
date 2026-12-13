@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseColor, toCssColor } from './color';
+import { CSS_NAMED_COLORS } from './css-named-colors';
 
 describe('parseColor', () => {
   it('returns the default for an empty value', () => {
@@ -38,6 +39,28 @@ describe('parseColor', () => {
 
   it('rejects values with whitespace inside', () => {
     expect(parseColor('status bar')).toEqual({ kind: 'default' });
+  });
+
+  it('turns a CSS color name into its hex color, in any letter case', () => {
+    expect(parseColor('red')).toEqual({ kind: 'hex', value: '#ff0000' });
+    expect(parseColor(' RebeccaPurple ')).toEqual({ kind: 'hex', value: '#663399' });
+    expect(parseColor('grey')).toEqual({ kind: 'hex', value: '#808080' });
+  });
+
+  it('keeps theme color ids without a dot that are no CSS color names', () => {
+    expect(parseColor('foreground')).toEqual({ kind: 'theme', id: 'foreground' });
+    expect(parseColor('errorForeground')).toEqual({ kind: 'theme', id: 'errorForeground' });
+    expect(parseColor('constructor')).toEqual({ kind: 'theme', id: 'constructor' });
+  });
+});
+
+describe('CSS_NAMED_COLORS', () => {
+  it('has the 148 named colors of CSS Color 4 as lowercase 6 digit hex colors', () => {
+    expect(CSS_NAMED_COLORS.size).toBe(148);
+    for (const [name, hex] of CSS_NAMED_COLORS) {
+      expect(name).toMatch(/^[a-z]+$/);
+      expect(hex).toMatch(/^#[0-9a-f]{6}$/);
+    }
   });
 });
 

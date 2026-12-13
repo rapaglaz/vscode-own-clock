@@ -61,8 +61,8 @@
               "color": {
                 "type": "string",
                 "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
-                "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
-                "description": "Hex color such as #4fc1ff, or a theme color id. Empty: the color of the clock."
+                "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
+                "description": "Hex color such as #4fc1ff, a CSS color name such as orange, or a theme color id. Empty: the color of the clock."
               },
               "weekStart": {
                 "type": "string",
@@ -101,8 +101,8 @@
       "order": 7,
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
-      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
-      "markdownDescription": "Color of every separator of `#ownClock.statusBarTimeZoneSeparator#`: a hex color such as `#808080`, or a theme color id such as `statusBar.foreground`.\n\nEmpty or an invalid hex value: the color of the zone after the separator."
+      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
+      "markdownDescription": "Color of every separator of `#ownClock.statusBarTimeZoneSeparator#`: a hex color such as `#808080`, a CSS color name such as `gray`, or a theme color id such as `statusBar.foreground`.\n\nEmpty or an invalid hex value: the color of the zone after the separator."
     },
     "ownClock.tooltipCalendar": {
       "type": "boolean",
@@ -126,16 +126,16 @@
       "order": 10,
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
-      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
-      "markdownDescription": "Color of today in the calendar of the tooltip: a hex color such as `#f14c4c`, or a theme color id such as `editorWarning.foreground`.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
+      "markdownDescription": "Color of today in the calendar of the tooltip: a hex color such as `#f14c4c`, a CSS color name such as `orange`, or a theme color id such as `editorWarning.foreground`.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
     },
     "ownClock.tooltipHeaderColor": {
       "type": "string",
       "order": 11,
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
-      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
-      "markdownDescription": "Color of the date in the header of the tooltip: a hex color such as `#4fc1ff`, or a theme color id. Use `editorHoverWidget.foreground` for the normal text color.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
+      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
+      "markdownDescription": "Color of the date in the header of the tooltip: a hex color such as `#4fc1ff`, a CSS color name such as `orange`, or a theme color id. Use `editorHoverWidget.foreground` for the normal text color.\n\nEmpty: the color of the clock (`#ownClock.color#`), or the red of the theme when the clock has no color."
     },
     "ownClock.hourCycle": {
       "type": "string",
@@ -154,8 +154,8 @@
       "order": 13,
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
-      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) or a theme color id, for example statusBar.foreground.",
-      "markdownDescription": "Text color: a hex color such as `#fff` or `#9cdcfe`, or a theme color id such as `statusBar.foreground`.\n\nEmpty: the color of the theme."
+      "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
+      "markdownDescription": "Text color: a hex color such as `#fff` or `#9cdcfe`, a CSS color name such as `orange`, or a theme color id such as `statusBar.foreground`.\n\nEmpty: the color of the theme."
     },
     "ownClock.icon": {
       "type": "string",

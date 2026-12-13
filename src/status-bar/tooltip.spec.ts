@@ -63,6 +63,12 @@ describe('createTooltipRenderer', () => {
     expect(text).not.toContain('`12`');
   });
 
+  it('shows today in the hex color of a CSS color name', () => {
+    expect(tooltip({ tooltipTodayColor: 'red' })).toContain(
+      '<span style="color:#ff0000;"><b>12</b></span>',
+    );
+  });
+
   it('uses the color of the clock for today', () => {
     expect(tooltip({ color: '#9cdcfe' })).toContain(
       '<span style="color:#9cdcfe;"><b>12</b></span>',
