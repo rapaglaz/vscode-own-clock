@@ -2,6 +2,10 @@
 
 Date and time in the VS Code status bar.
 
+| Clock                                                       | With icon                                                             | With time zones                                                                                                      |
+| ----------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| ![The clock in the status bar](images/screenshot-clock.png) | ![The clock with the built-in icon](images/screenshot-clock-icon.png) | ![The clock with Tokyo and New York in the status bar, each zone in its own color](images/screenshot-time-zones.png) |
+
 ## Features
 
 - Formats based on `Intl.DateTimeFormat`, so names and separators follow your locale.
