@@ -20,12 +20,21 @@ describe('parseColor', () => {
     expect(parseColor('#gggggg')).toEqual({ kind: 'default' });
   });
 
-  it('treats other values as theme color ids', () => {
+  it('accepts theme color ids with dots, digits and hyphens', () => {
     expect(parseColor('statusBar.foreground')).toEqual({
       kind: 'theme',
       id: 'statusBar.foreground',
     });
+    expect(parseColor(' theme-2.color ')).toEqual({ kind: 'theme', id: 'theme-2.color' });
   });
+
+  it.each(['bad"id', 'color;', 'theme)', '<tag>', '1color', 'a_b'])(
+    'rejects malformed theme color id %s',
+    value => {
+      expect(parseColor(value)).toEqual({ kind: 'default' });
+      expect(toCssColor(value)).toBeUndefined();
+    },
+  );
 
   it('rejects values with whitespace inside', () => {
     expect(parseColor('status bar')).toEqual({ kind: 'default' });

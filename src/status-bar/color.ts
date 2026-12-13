@@ -3,20 +3,22 @@ export type ParsedColor =
 
 // Same forms as CSS: #rgb, #rgba, #rrggbb and #rrggbbaa.
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+// Match manifest/settings.json before interpolating an id into a tooltip's style attribute.
+const THEME_COLOR_ID = /^[A-Za-z][A-Za-z0-9.-]*$/;
 
 /**
  * Splits the color setting into a hex color, a theme color id or the theme default.
- * An invalid hex value falls back to the default, so that a typo does not hide the clock.
+ * Invalid values fall back to the default.
  */
 export function parseColor(value: string): ParsedColor {
   const trimmed = value.trim();
-  if (trimmed === '' || /\s/.test(trimmed)) {
-    return { kind: 'default' };
+  if (HEX.test(trimmed)) {
+    return { kind: 'hex', value: trimmed };
   }
-  if (trimmed.startsWith('#')) {
-    return HEX.test(trimmed) ? { kind: 'hex', value: trimmed } : { kind: 'default' };
+  if (THEME_COLOR_ID.test(trimmed)) {
+    return { kind: 'theme', id: trimmed };
   }
-  return { kind: 'theme', id: trimmed };
+  return { kind: 'default' };
 }
 
 /**

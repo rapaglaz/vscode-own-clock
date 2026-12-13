@@ -74,6 +74,12 @@ describe('buildTooltipMarkdown', () => {
     expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: '#12' })).toContain('color:#9cdcfe;');
   });
 
+  it('keeps malformed theme ids out of the header and calendar HTML', () => {
+    const invalid = { tooltipHeaderColor: 'bad"id', tooltipTodayColor: 'bad);' };
+    expect(tooltip({ ...invalid, color: '#abc' })).toBe(tooltip({ color: '#abc' }));
+    expect(tooltip({ ...invalid, color: '<invalid>' })).toBe(tooltip());
+  });
+
   it('has no column of week numbers', () => {
     expect(tooltip()).not.toContain('| Wk |');
   });
