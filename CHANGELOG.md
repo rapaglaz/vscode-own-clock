@@ -1,3 +1,9 @@
+## [0.3.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+### Changes
+
+* add an optional icon to the status bar item ([#11](https://github.com/rapaglaz/vscode-own-clock/issues/11)) ([9cea61e](https://github.com/rapaglaz/vscode-own-clock/commit/9cea61e2c2c8aee308e5fb57028fc932caea11fc))
+
 ## [0.2.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.1.0...v0.2.0) (2026-12-12)
 
 ### Changes
