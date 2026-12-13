@@ -1,21 +1,23 @@
 import { monthGrid } from '../date-time/calendar';
 import { toCssColor } from './color';
 import {
-  effectiveTimeZone,
   formatLongDate,
   formatMonthYear,
   formatOffsetDifference,
   formatUtcOffset,
   formatZoneTime,
   isoWeekOf,
-  offsetMinutesFromParts,
-  resolveExtraZones,
   resolveWeekStart,
   weekdayNames,
+} from '../date-time/format';
+import {
+  effectiveTimeZone,
+  offsetMinutesFromParts,
+  resolveExtraZones,
   zonedParts,
   zoneLabel,
   type ZonedParts,
-} from '../date-time/format';
+} from '../date-time/time-zone';
 import type { ClickAction, ClockConfig } from '../config/types';
 import type { ResolvedZone } from './zones';
 

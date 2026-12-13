@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import {
+  effectiveTimeZone,
+  offsetMinutesFromParts,
+  resolveExtraZones,
+  resolveTimeZone,
+  zonedParts,
+  zoneLabel,
+} from './time-zone';
+
+// vitest.config.mts sets TZ=UTC, so local time is UTC here.
+const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
+
+describe('resolveTimeZone', () => {
+  it('returns undefined for an empty value', () => {
+    expect(resolveTimeZone('')).toBeUndefined();
+    expect(resolveTimeZone('   ')).toBeUndefined();
+  });
+
+  it('returns the canonical IANA name', () => {
+    expect(resolveTimeZone(' europe/berlin ')).toBe('Europe/Berlin');
+    expect(resolveTimeZone('UTC')).toBe('UTC');
+  });
+
+  it('returns undefined for an unknown time zone', () => {
+    expect(resolveTimeZone('Mars/Olympus_Mons')).toBeUndefined();
+  });
+});
+
+describe('effectiveTimeZone', () => {
+  it('returns the configured time zone', () => {
+    expect(effectiveTimeZone('Asia/Tokyo')).toBe('Asia/Tokyo');
+  });
+
+  it('returns the time zone of the system for an empty or invalid value', () => {
+    expect(effectiveTimeZone('')).toBe('UTC');
+    expect(effectiveTimeZone('Mars/Olympus_Mons')).toBe('UTC');
+  });
+});
+
+describe('zonedParts', () => {
+  it('returns the wall clock of the time zone with hours 0-23', () => {
+    const midnight = new Date(Date.UTC(2026, 11, 12, 15, 0, 5));
+    expect(zonedParts(midnight, 'Asia/Tokyo')).toEqual({
+      year: 2026,
+      month: 12,
+      day: 13,
+      hour: 0,
+      minute: 0,
+      second: 5,
+    });
+  });
+
+  it('uses the time zone of the system without a time zone', () => {
+    expect(zonedParts(SATURDAY_EVENING, undefined)).toEqual({
+      year: 2026,
+      month: 12,
+      day: 12,
+      hour: 22,
+      minute: 41,
+      second: 7,
+    });
+  });
+});
+
+describe('offsetMinutesFromParts', () => {
+  it.each([
+    ['Europe/Berlin', new Date(Date.UTC(2026, 0, 15, 12)), 60],
+    ['Europe/Berlin', new Date(Date.UTC(2026, 6, 15, 12)), 120],
+    ['America/New_York', new Date(Date.UTC(2026, 0, 15, 12)), -300],
+    ['Asia/Kathmandu', new Date(Date.UTC(2026, 0, 15, 12)), 345],
+    ['UTC', new Date(Date.UTC(2026, 0, 15, 12, 0, 0, 999)), 0],
+  ])('returns the offset of %s at %s', (timeZone, date, offset) => {
+    expect(offsetMinutesFromParts(date, zonedParts(date, timeZone))).toBe(offset);
+  });
+});
+
+describe('zoneLabel', () => {
+  it.each([
+    ['America/New_York', 'New York'],
+    ['America/Argentina/Buenos_Aires', 'Buenos Aires'],
+    ['UTC', 'UTC'],
+    ['Etc/GMT+5', 'GMT+5'],
+  ])('labels %s as %s', (timeZone, label) => {
+    expect(zoneLabel(timeZone)).toBe(label);
+  });
+});
+
+describe('resolveExtraZones', () => {
+  it('returns canonical names without invalid entries and duplicates', () => {
+    expect(
+      resolveExtraZones('UTC', [
+        'asia/tokyo',
+        'Mars/Olympus_Mons',
+        'Asia/Tokyo',
+        ' America/New_York ',
+      ]),
+    ).toEqual(['Asia/Tokyo', 'America/New_York']);
+  });
+
+  it('leaves out the time zone of the clock', () => {
+    expect(resolveExtraZones('Europe/Berlin', ['europe/berlin', 'UTC'])).toEqual(['UTC']);
+  });
+});

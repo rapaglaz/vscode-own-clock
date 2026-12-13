@@ -1,5 +1,13 @@
 import type { FormatPreset, HourCycle, WeekStart } from '../config/types';
-import { getFormatter, getSystemTimeZone } from './formatter-cache';
+import { getFormatter } from './formatter-cache';
+import {
+  effectiveTimeZone,
+  offsetMinutesFromParts,
+  resolveTimeZone,
+  withZone,
+  zonedParts,
+  type ZonedParts,
+} from './time-zone';
 
 export type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
@@ -13,18 +21,6 @@ export type FormatOptions = {
   hourCycle?: HourCycle;
   /** IANA time zone; empty, missing or invalid means the time zone of the system. */
   timeZone?: string;
-};
-
-/** Calendar date and wall clock time of an instant in one time zone. */
-export type ZonedParts = {
-  year: number;
-  /** 1-12. */
-  month: number;
-  day: number;
-  /** 0-23. */
-  hour: number;
-  minute: number;
-  second: number;
 };
 
 const HOUR_CYCLES: Record<HourCycle, Intl.DateTimeFormatOptions['hourCycle']> = {
@@ -104,23 +100,6 @@ export function resolveLocale(value: string): string | undefined {
     return Intl.getCanonicalLocales(trimmed)[0];
   } catch {
     // Intl throws a RangeError for tags like "de_DE"; the clock must still render.
-    return undefined;
-  }
-}
-
-/**
- * Returns the canonical IANA name, or undefined for an empty or invalid value.
- * Intl accepts any letter case, for example "europe/berlin" gives "Europe/Berlin".
- */
-export function resolveTimeZone(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (trimmed === '') {
-    return undefined;
-  }
-  try {
-    return getFormatter('en-US', { timeZone: trimmed }).resolvedOptions().timeZone;
-  } catch {
-    // Intl throws a RangeError for an unknown time zone; the clock must still render.
     return undefined;
   }
 }
@@ -223,58 +202,6 @@ export function formatAccessibleDateTime(
   ).format(date);
 }
 
-/** IANA name of the configured time zone, or of the system when the setting is empty or invalid. */
-export function effectiveTimeZone(timeZone = ''): string {
-  return resolveTimeZone(timeZone) ?? getSystemTimeZone();
-}
-
-/**
- * Date and time of an instant in a time zone. The Date getters know only the time zone of the
- * system, so the numbers come from Intl. The locale en-US with h23 gives ASCII digits and 0-23.
- */
-export function zonedParts(date: Date, timeZone: string | undefined): ZonedParts {
-  const parts = getFormatter(
-    'en-US',
-    withZone(
-      {
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        second: 'numeric',
-        hourCycle: 'h23',
-      },
-      timeZone,
-    ),
-  ).formatToParts(date);
-  const value = (type: Intl.DateTimeFormatPartTypes): number =>
-    Number(parts.find(part => part.type === type)?.value ?? 0);
-  return {
-    year: value('year'),
-    month: value('month'),
-    day: value('day'),
-    hour: value('hour'),
-    minute: value('minute'),
-    second: value('second'),
-  };
-}
-
-/** Offset of a time zone from UTC in minutes at an instant, for example 60 for Berlin in winter. */
-export function offsetMinutesFromParts(date: Date, parts: ZonedParts): number {
-  const wallClock = Date.UTC(
-    parts.year,
-    parts.month - 1,
-    parts.day,
-    parts.hour,
-    parts.minute,
-    parts.second,
-  );
-  // The parts have no milliseconds, so the instant is cut to full seconds as well.
-  const instant = Math.floor(date.getTime() / 1_000) * 1_000;
-  return Math.round((wallClock - instant) / 60_000);
-}
-
 /** Difference of two offsets for the tooltip, for example "+8 h", "-5 h 30 min" or "±0 h". */
 export function formatOffsetDifference(minutes: number): string {
   if (minutes === 0) {
@@ -284,29 +211,6 @@ export function formatOffsetDifference(minutes: number): string {
   const hours = Math.floor(Math.abs(minutes) / 60);
   const rest = Math.abs(minutes) % 60;
   return rest === 0 ? `${sign}${hours} h` : `${sign}${hours} h ${rest} min`;
-}
-
-/**
- * Time zones for the tooltip: canonical names, without invalid entries, duplicates and the
- * time zone of the clock, because a second line with the same time gives no information.
- */
-export function resolveExtraZones(clockZone: string, zones: readonly string[]): string[] {
-  const result = new Set<string>();
-  for (const zone of zones) {
-    const resolved = resolveTimeZone(zone);
-    if (resolved !== undefined && resolved !== clockZone) {
-      result.add(resolved);
-    }
-  }
-  return [...result];
-}
-
-/**
- * Label of a time zone for the tooltip: the last part of the IANA name without underscores,
- * for example "America/Argentina/Buenos_Aires" gives "Buenos Aires".
- */
-export function zoneLabel(timeZone: string): string {
-  return (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ');
 }
 
 /**
@@ -390,14 +294,6 @@ function withHourCycle(
 ): Intl.DateTimeFormatOptions {
   const value = HOUR_CYCLES[hourCycle ?? 'auto'];
   return value === undefined ? options : { ...options, hourCycle: value };
-}
-
-// Intl captures the system zone at construction. Include it in the formatter cache key.
-function withZone(
-  options: Intl.DateTimeFormatOptions,
-  timeZone = effectiveTimeZone(),
-): Intl.DateTimeFormatOptions {
-  return { ...options, timeZone };
 }
 
 function toPreset(format: string): Preset {

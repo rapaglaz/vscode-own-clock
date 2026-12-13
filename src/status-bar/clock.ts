@@ -3,12 +3,11 @@ import { statusBarPriority } from '../config/normalize';
 import type { Alignment, ClockConfig } from '../config/types';
 import {
   compileFormat,
-  effectiveTimeZone,
   formatAccessibleDateTime,
   formatCompiled,
   resolveLocale,
-  resolveTimeZone,
 } from '../date-time/format';
+import { effectiveTimeZone, resolveTimeZone } from '../date-time/time-zone';
 import { parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
 import { msUntilNextTick, type TickUnit } from './schedule';

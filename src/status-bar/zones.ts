@@ -3,10 +3,9 @@ import {
   compileFormat,
   formatCompiled,
   type CompiledFormat,
-  resolveTimeZone,
   resolveWeekStart,
-  zoneLabel,
 } from '../date-time/format';
+import { resolveTimeZone, zoneLabel } from '../date-time/time-zone';
 import { TIME_ZONE_TERRITORIES } from '../date-time/time-zone-territories';
 import type { ClockConfig, StatusBarZone } from '../config/types';
 
