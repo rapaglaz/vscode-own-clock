@@ -515,6 +515,46 @@ describe('status bar updates', () => {
     expect(main?.setText).toHaveBeenLastCalledWith('14:00');
   });
 
+  it('retries a failed minute update at the next boundary', ({ onTestFinished }) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    onTestFinished(() => log.mockRestore());
+    const [main] = startClock({ format: 'HH:mm', timeZone: 'UTC' });
+    const error = new Error('Status bar unavailable');
+    main?.setTooltip.mockImplementationOnce(() => {
+      throw error;
+    });
+
+    vi.advanceTimersByTime(2_000);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('Own Clock'), error);
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(60_000);
+    expect(main?.setText).toHaveBeenLastCalledWith('15:01');
+    expect(main?.setTooltip).toHaveBeenCalledTimes(3);
+  });
+
+  it('logs once per failure streak and refreshes the whole clock on recovery', ({
+    onTestFinished,
+  }) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    onTestFinished(() => log.mockRestore());
+    const [main] = startClock({ format: 'HH:mm:ss', timeZone: 'UTC' });
+    const fail = () => {
+      throw new Error('Status bar unavailable');
+    };
+    main?.setText.mockImplementationOnce(fail).mockImplementationOnce(fail);
+    vi.advanceTimersByTime(2_000);
+    expect(log).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1_000);
+    expect(main?.setText).toHaveBeenLastCalledWith('15:00:01');
+    expect(main?.setTooltip).toHaveBeenCalledTimes(2);
+
+    main?.setText.mockImplementationOnce(fail);
+    vi.advanceTimersByTime(2_000);
+    expect(log).toHaveBeenCalledTimes(2);
+    expect(main?.setTooltip).toHaveBeenCalledTimes(3);
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
   it('switches from minute ticks to second ticks when the main clock gains seconds', () => {
     const settings = { format: 'HH:mm' };
     const [main] = startClock(settings);

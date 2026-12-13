@@ -39,6 +39,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
   let clockFormat = compileFormat(initialConfig.format);
   let tickUnit: TickUnit = 'minute';
   let lastRenderedMinute: number;
+  let renderFailed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hidden = initiallyHidden;
 
@@ -81,7 +82,18 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     const now = new Date();
     const started = now.getTime();
     const deadline = started + msUntilNextTick(started, tickUnit);
-    render(now, force);
+    try {
+      render(now, force || renderFailed);
+      renderFailed = false;
+    } catch (error) {
+      if (!renderFailed) {
+        console.error('Own Clock: could not refresh the clock.', error);
+      }
+      renderFailed = true;
+      // Wait for the next boundary to avoid a tight retry loop on slow failures.
+      timer = setTimeout(tick, msUntilNextTick(Date.now(), tickUnit));
+      return;
+    }
     // Catch up immediately if rendering crossed the boundary or the system clock went back.
     const finished = Date.now();
     const delay = finished < started ? 0 : Math.max(0, deadline - finished);
