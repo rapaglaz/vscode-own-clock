@@ -1,4 +1,4 @@
-import { DEFAULT_FORMAT } from './format';
+import { DEFAULT_FORMAT } from '../date-time/format';
 
 export type InsertSections = {
   /** Format of the clock; an empty setting renders as the default preset, so it shows that. */

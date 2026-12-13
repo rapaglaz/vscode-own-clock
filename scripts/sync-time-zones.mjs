@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
-import { TIME_ZONE_TERRITORIES } from '../src/time-zone-territories.ts';
+import { TIME_ZONE_TERRITORIES } from '../src/date-time/time-zone-territories.ts';
 
 const manifestPath = fileURLToPath(new URL('../package.json', import.meta.url));
 const currentManifest = await readFile(manifestPath, 'utf8');

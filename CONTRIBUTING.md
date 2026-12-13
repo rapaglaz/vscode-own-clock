@@ -26,8 +26,11 @@ mise run install
 
 ## Structure
 
-- `src/extension.ts`: integration with VS Code only (status bar item, timer, configuration, command).
-- `src/format.ts`, `src/color.ts`, `src/config.ts`, `src/schedule.ts`: pure functions without the `vscode` import, so that Vitest can test them.
+- `src/extension.ts` activates the extension and registers commands and listeners.
+- `src/config/` reads settings from VS Code and normalizes them for the clock.
+- `src/date-time/` handles formatting, calendar calculations and time zone data.
+- `src/status-bar/` manages clock items, tick scheduling, icons, colors and tooltips.
+- `src/commands/` handles copying and inserting date and time.
 - `*.spec.ts` files are next to the source.
 
 ## Debugging

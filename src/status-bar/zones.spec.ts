@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeConfig, type RawConfig } from './config';
+import { normalizeConfig, type RawConfig } from '../config/normalize';
 import {
   resolveStatusBarZones,
   statusBarText,

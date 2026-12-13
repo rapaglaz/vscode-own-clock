@@ -1,4 +1,4 @@
-import type { IconMode, IconPosition } from './types';
+import type { IconMode, IconPosition } from '../config/types';
 
 /**
  * Built-in icon: Lucide clock-3 from images/clock.ttf, see contributes.icons in package.json.

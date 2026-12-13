@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { insertSections, parseFormatArgs, parseStoredFormat, resolveCopyFormat } from './insert';
+import { insertSections, parseFormatArgs, parseStoredFormat, resolveCopyFormat } from './formats';
 
 describe('insertSections', () => {
   it('separates the format of the clock from the other formats', () => {

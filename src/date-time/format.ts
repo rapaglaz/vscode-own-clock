@@ -1,4 +1,4 @@
-import type { FormatPreset, HourCycle, WeekStart } from './types';
+import type { FormatPreset, HourCycle, WeekStart } from '../config/types';
 
 export type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */

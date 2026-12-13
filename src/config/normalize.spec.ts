@@ -8,7 +8,7 @@ import {
   isIconPosition,
   normalizeConfig,
   statusBarPriority,
-} from './config';
+} from './normalize';
 
 describe('normalizeConfig', () => {
   it('returns the defaults for missing values', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeConfig, type RawConfig } from './config';
+import { normalizeConfig, type RawConfig } from '../config/normalize';
 import { buildTooltipMarkdown, escapeMarkdown, resolveTooltipZones } from './tooltip';
 
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.

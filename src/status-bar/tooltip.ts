@@ -1,4 +1,4 @@
-import { monthGrid } from './calendar';
+import { monthGrid } from '../date-time/calendar';
 import { toCssColor } from './color';
 import {
   effectiveTimeZone,
@@ -15,8 +15,8 @@ import {
   zonedParts,
   zoneLabel,
   zoneOffsetMinutes,
-} from './format';
-import type { ClickAction, ClockConfig } from './types';
+} from '../date-time/format';
+import type { ClickAction, ClockConfig } from '../config/types';
 import type { ResolvedZone } from './zones';
 
 const CLICK_HINTS: Record<ClickAction, string | undefined> = {

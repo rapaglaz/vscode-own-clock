@@ -5,9 +5,9 @@ import {
   resolveTimeZone,
   resolveWeekStart,
   zoneLabel,
-} from './format';
-import { TIME_ZONE_TERRITORIES } from './time-zone-territories';
-import type { ClockConfig, StatusBarZone } from './types';
+} from '../date-time/format';
+import { TIME_ZONE_TERRITORIES } from '../date-time/time-zone-territories';
+import type { ClockConfig, StatusBarZone } from '../config/types';
 
 /** A time zone of the status bar with a known IANA name and all defaults applied. */
 export type ResolvedZone = {
