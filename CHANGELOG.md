@@ -1,3 +1,13 @@
+## [0.5.4](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.3...v0.5.4) (2026-12-13)
+
+### Changes
+
+* clear cached formatters when settings or system time zone change ([7cab2bc](https://github.com/rapaglaz/vscode-own-clock/commit/7cab2bcd6bb6b36b4d0a7a93ba4f170b8790e694))
+* compile clock patterns on configuration changes ([f11c9f7](https://github.com/rapaglaz/vscode-own-clock/commit/f11c9f7ce25e21b9a5f1734e3f0e3e28ac84de2f))
+* reduce repeated configuration processing ([1c32ec4](https://github.com/rapaglaz/vscode-own-clock/commit/1c32ec4c4c90f15fc747790ab692a5708b0e07a3))
+* reuse zoned date parts for UTC offsets ([dd952b4](https://github.com/rapaglaz/vscode-own-clock/commit/dd952b42cfc3cc5871b46ff3d7233b21eccac27f))
+* share time zone calculations across clock tooltips ([f2194a2](https://github.com/rapaglaz/vscode-own-clock/commit/f2194a2f73675ac7aff0d4a84d537cdff865e1dc))
+
 ## [0.5.3](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.2...v0.5.3) (2026-12-13)
 
 ### Changes
