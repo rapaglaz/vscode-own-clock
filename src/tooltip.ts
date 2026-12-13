@@ -17,10 +17,17 @@ import {
   zoneOffsetMinutes,
 } from './format';
 import type { ClickAction, ClockConfig } from './types';
+import type { ResolvedZone } from './zones';
 
 const CLICK_HINTS: Record<ClickAction, string | undefined> = {
   copy: 'Click to copy',
   insert: 'Click to insert',
+  none: undefined,
+};
+
+const ZONE_CLICK_HINTS: Record<ClickAction, string | undefined> = {
+  copy: 'Click to copy from the main clock',
+  insert: 'Click to insert from the main clock',
   none: undefined,
 };
 
@@ -36,20 +43,38 @@ const HEADER_PADDING = '&nbsp;&nbsp;';
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
 
+/** Shared comparison order for all tooltips: main clock, status bar clocks, then extra zones. */
+export function resolveTooltipZones(config: ClockConfig): string[] {
+  const mainZone = effectiveTimeZone(config.timeZone);
+  const additionalZones = [
+    ...config.statusBarTimeZones.map(zone => zone.timeZone),
+    ...config.extraTimeZones,
+  ];
+  return [mainZone, ...resolveExtraZones(mainZone, additionalZones)];
+}
+
 /**
- * Markdown of the tooltip: header, month calendar, table of extra time zones and click hint.
+ * Markdown of the tooltip for the main clock or a status bar time zone.
  * Theme icons like $(globe) need `supportThemeIcons` on the MarkdownString.
  */
-export function buildTooltipMarkdown(date: Date, config: ClockConfig): string {
-  const sections = [header(date, config)];
-  if (config.tooltipCalendar) {
-    sections.push(calendar(date, config));
+export function buildTooltipMarkdown(
+  date: Date,
+  config: ClockConfig,
+  tooltipZones: readonly string[],
+  zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay'>,
+): string {
+  const tooltipConfig = zone === undefined ? config : { ...config, timeZone: zone.timeZone };
+  const sections = [header(date, tooltipConfig)];
+  if (tooltipConfig.tooltipCalendar) {
+    const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
+    sections.push(calendar(date, tooltipConfig, firstDay));
   }
-  const zones = zoneTable(date, config);
+  const zones = zoneTable(date, tooltipConfig, tooltipZones);
   if (zones !== undefined) {
     sections.push(zones);
   }
-  const hint = CLICK_HINTS[config.clickAction];
+  const hints = zone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
+  const hint = hints[config.clickAction];
   if (hint !== undefined) {
     sections.push(`_${hint}_`);
   }
@@ -74,11 +99,10 @@ function header(date: Date, config: ClockConfig): string {
   return `#### ${title}\n\n${escapeMarkdown(details)}`;
 }
 
-function calendar(date: Date, config: ClockConfig): string {
+function calendar(date: Date, config: ClockConfig, firstDay: number): string {
   // "Today" and the month come from the time zone of the clock, not from the system.
   const today = zonedParts(date, resolveTimeZone(config.timeZone));
   const title = formatMonthYear(today.year, today.month, config.locale);
-  const firstDay = resolveWeekStart(config.weekStart, config.locale);
   const head = weekdayNames(config.locale, firstDay).map(
     name => `${HEADER_PADDING}${escapeMarkdown(name)}${HEADER_PADDING}`,
   );
@@ -125,13 +149,17 @@ function settingColor(value: string, config: ClockConfig): string {
   return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
 }
 
-function zoneTable(date: Date, config: ClockConfig): string | undefined {
+function zoneTable(
+  date: Date,
+  config: ClockConfig,
+  tooltipZones: readonly string[],
+): string | undefined {
   const clockZone = effectiveTimeZone(config.timeZone);
-  const zones = resolveExtraZones(clockZone, config.extraTimeZones);
+  const zones = tooltipZones.filter(zone => zone !== clockZone);
   if (zones.length === 0) {
     return undefined;
   }
-  const clockOffset = zoneOffsetMinutes(date, resolveTimeZone(config.timeZone));
+  const clockOffset = zoneOffsetMinutes(date, clockZone);
   const rows = zones.map(zone => {
     const time = formatZoneTime(date, { ...config, timeZone: zone });
     const difference = formatOffsetDifference(zoneOffsetMinutes(date, zone) - clockOffset);

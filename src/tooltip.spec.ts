@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeConfig, type RawConfig } from './config';
-import { buildTooltipMarkdown, escapeMarkdown } from './tooltip';
+import { buildTooltipMarkdown, escapeMarkdown, resolveTooltipZones } from './tooltip';
 
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.
 const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
 
-const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string =>
-  buildTooltipMarkdown(date, normalizeConfig({ locale: 'en-US', ...raw }));
+const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string => {
+  const config = normalizeConfig({ locale: 'en-US', ...raw });
+  return buildTooltipMarkdown(date, config, resolveTooltipZones(config));
+};
 
 describe('buildTooltipMarkdown', () => {
   it('starts with the long date, the week and the time zone with its offset', () => {
@@ -108,7 +110,7 @@ describe('buildTooltipMarkdown', () => {
     expect(text).toMatch(/\| \$\(globe\) Tokyo \| Sun 07:41 \| \\\+9 h \|/);
   });
 
-  it('leaves out the table without extra time zones', () => {
+  it('leaves out the table with only one distinct time zone', () => {
     expect(tooltip()).not.toContain('Time zone');
   });
 
@@ -121,6 +123,26 @@ describe('buildTooltipMarkdown', () => {
     expect(tooltip().endsWith('_Click to copy_')).toBe(true);
     expect(tooltip({ clickAction: 'insert' }).endsWith('_Click to insert_')).toBe(true);
     expect(tooltip({ clickAction: 'none' })).not.toContain('Click');
+  });
+
+  it('uses the status bar zone for the date, calendar and offset comparisons', () => {
+    const config = normalizeConfig({
+      locale: 'en-GB',
+      timeZone: 'Europe/Berlin',
+      weekStart: 'monday',
+      extraTimeZones: ['Europe/London', 'Asia/Tokyo'],
+    });
+    const text = buildTooltipMarkdown(SATURDAY_EVENING, config, resolveTooltipZones(config), {
+      timeZone: 'Asia/Tokyo',
+      firstDay: 7,
+    });
+
+    expect(text).toContain('Sunday, 13 December 2026');
+    expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
+    expect(text).toContain('<b>13</b>');
+    expect(text).toContain('| $(globe) London | Sat 22:41 | \\-9 h |');
+    expect(text).not.toContain('| $(globe) Tokyo |');
+    expect(text).toMatch(/_Click to copy from the main clock_$/);
   });
 });
 

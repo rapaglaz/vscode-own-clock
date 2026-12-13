@@ -1,5 +1,12 @@
 import { isHourCycle, isWeekStart } from './format';
-import type { Alignment, ClickAction, ClockConfig, IconMode, IconPosition } from './types';
+import type {
+  Alignment,
+  ClickAction,
+  ClockConfig,
+  IconMode,
+  IconPosition,
+  StatusBarZone,
+} from './types';
 
 /** Low enough to put the clock at the outer edge, past the items of most other extensions. */
 export const DEFAULT_PRIORITY = -10_000;
@@ -29,6 +36,8 @@ export type RawConfig = {
   copyFormat?: unknown;
   timeZone?: unknown;
   extraTimeZones?: unknown;
+  statusBarTimeZones?: unknown;
+  statusBarTimeZoneSeparator?: unknown;
   tooltipCalendar?: unknown;
   weekStart?: unknown;
   tooltipTodayColor?: unknown;
@@ -62,6 +71,8 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     locale: asString(raw.locale, ''),
     timeZone: asString(raw.timeZone, ''),
     extraTimeZones: asStringArray(raw.extraTimeZones, []),
+    statusBarTimeZones: asZoneArray(raw.statusBarTimeZones),
+    statusBarTimeZoneSeparator: asString(raw.statusBarTimeZoneSeparator, ''),
     tooltipCalendar: asBoolean(raw.tooltipCalendar, true),
     weekStart: isWeekStart(raw.weekStart) ? raw.weekStart : 'default',
     tooltipTodayColor: asString(raw.tooltipTodayColor, ''),
@@ -97,6 +108,33 @@ function asBoolean(value: unknown, fallback: boolean): boolean {
 
 function asString(value: unknown, fallback: string): string {
   return typeof value === 'string' ? value : fallback;
+}
+
+/**
+ * Entries of ownClock.statusBarTimeZones: an IANA name as a string, or an object with
+ * `timeZone` and optional `label`, `format`, `color` and `weekStart`.
+ */
+function asZoneArray(value: unknown): StatusBarZone[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const zones: StatusBarZone[] = [];
+  for (const entry of value) {
+    if (typeof entry === 'string') {
+      zones.push({ timeZone: entry, label: '', format: '', color: '', weekStart: 'default' });
+    } else if (typeof entry === 'object' && entry !== null && 'timeZone' in entry) {
+      if (typeof entry.timeZone === 'string') {
+        zones.push({
+          timeZone: entry.timeZone,
+          label: 'label' in entry ? asString(entry.label, '') : '',
+          format: 'format' in entry ? asString(entry.format, '') : '',
+          color: 'color' in entry ? asString(entry.color, '') : '',
+          weekStart: 'weekStart' in entry && entry.weekStart === 'mon' ? 'mon' : 'default',
+        });
+      }
+    }
+  }
+  return zones;
 }
 
 // A single wrong entry drops only this entry, so that the other formats stay usable.
