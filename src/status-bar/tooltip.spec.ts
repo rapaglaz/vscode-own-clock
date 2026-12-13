@@ -11,6 +11,13 @@ const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string => {
 };
 
 describe('buildTooltipMarkdown', () => {
+  it('keeps the header and month title aligned with the Gregorian grid', () => {
+    const text = tooltip({ locale: 'en-US-u-ca-islamic' });
+    expect(text).toContain('Saturday, December 12, 2026');
+    expect(text).toContain('**December 2026**');
+    expect(text).toContain('<b>12</b>');
+  });
+
   it('starts with the long date, the week and the time zone with its offset', () => {
     const text = tooltip({ timeZone: 'Europe/Berlin' });
     expect(text).toMatch(

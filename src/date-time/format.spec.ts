@@ -58,6 +58,22 @@ describe('formatDateTime presets', () => {
   });
 });
 
+describe('Gregorian calendar consistency', () => {
+  it.each(['fa-IR', 'ar-SA', 'en-US-u-ca-islamic'])(
+    'keeps localized dates and month names Gregorian for %s',
+    locale => {
+      const gregorian = new Intl.Locale(locale, { calendar: 'gregory' }).toString();
+      const date = SATURDAY_EVENING;
+      for (const pattern of ['D MMMM YYYY', 'MMM', 'datetime']) {
+        expect(format(pattern, date, locale)).toBe(format(pattern, date, gregorian));
+      }
+      expect(formatAccessibleDateTime(date, { locale })).toBe(
+        formatAccessibleDateTime(date, { locale: gregorian }),
+      );
+    },
+  );
+});
+
 describe('formatDateTime hourCycle', () => {
   const withCycle = (
     pattern: string,

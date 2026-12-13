@@ -511,7 +511,8 @@ function getFormatter(
   const key = `${locale ?? ''}|${JSON.stringify(options)}`;
   let formatter = formatters.get(key);
   if (formatter === undefined) {
-    formatter = new Intl.DateTimeFormat(locale, options);
+    // Localized names must match the Gregorian numeric tokens, ISO weeks and calendar grid.
+    formatter = new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory' });
     formatters.set(key, formatter);
   }
   return formatter;

@@ -63,7 +63,7 @@ Presets:
 | `iso`      | `2026-12-12 22:41`          | Same for all locales                                                                                          |
 | `rfc3339`  | `2026-12-12T22:41:07+01:00` | [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) with seconds and the offset from UTC, same for all locales |
 
-The `time` and `datetime` presets use `ownClock.locale`, with the default locale of `Intl` when the setting is empty or invalid. Set `"ownClock.hourCycle": "24h"` to force 24-hour time in these presets. The `iso` and `rfc3339` presets use fixed formats with 24-hour time. In custom patterns, use `HH` or `H` for 24-hour time and `hh` or `h` for 12-hour time.
+Dates always use the Gregorian calendar, even when the locale specifies another calendar. The `time` and `datetime` presets use `ownClock.locale`, with the default locale of `Intl` when the setting is empty or invalid. Set `"ownClock.hourCycle": "24h"` to force 24-hour time in these presets. The `iso` and `rfc3339` presets use fixed formats with 24-hour time. In custom patterns, use `HH` or `H` for 24-hour time and `hh` or `h` for 12-hour time.
 
 Any other value is a pattern. Tokens:
 

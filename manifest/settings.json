@@ -13,7 +13,7 @@
       "order": 2,
       "default": "",
       "examples": ["en-GB", "de-DE", "pl-PL"],
-      "markdownDescription": "Language and region for names and localized presets, for example `de-DE` or `en-GB`.\n\nAn empty value or an invalid locale tag uses the default locale of `Intl`. For 12 or 24 hours with any locale, see `#ownClock.hourCycle#`."
+      "markdownDescription": "Language and region for names and localized presets, for example `de-DE` or `en-GB`.\n\nDates always use the Gregorian calendar, even when the locale specifies another calendar. An empty value or an invalid locale tag uses the default locale of `Intl`. For 12 or 24 hours with any locale, see `#ownClock.hourCycle#`."
     },
     "ownClock.timeZone": {
       "type": "string",
