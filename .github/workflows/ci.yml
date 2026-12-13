@@ -35,9 +35,8 @@ jobs:
       - name: Quality check
         run: mise run check
 
-      # Shows the content of the package in the log, so that a wrong .vscodeignore is visible in review.
-      - name: List package files
-        run: pnpm run package:list
+      - name: Build and verify VSIX
+        run: mise run pack
 
   checks-pass:
     name: Checks pass

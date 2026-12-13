@@ -33,8 +33,8 @@ description = "Run all checks of CI: formatting, types, tests and build"
 depends = ["format:check", "typecheck", "test", "build"]
 
 [tasks.pack]
-description = "Build the .vsix package"
-run = "pnpm run pack"
+description = "Build and verify the .vsix package"
+run = ["pnpm run pack", "node scripts/verify-vsix.mjs"]
 
 [tasks."changelog:preview"]
 description = "Print the notes of the next release without writing files"
