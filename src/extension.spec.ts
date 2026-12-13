@@ -76,6 +76,39 @@ afterEach(() => {
 });
 
 describe('status bar updates', () => {
+  it('compares the same set of zones in every tooltip, relative to the hovered clock', () => {
+    const items = startClock({
+      locale: 'en-GB',
+      hourCycle: '24h',
+      timeZone: 'Europe/Berlin',
+      statusBarTimeZones: [{ timeZone: 'America/New_York' }, 'Europe/London'],
+      extraTimeZones: ['Asia/Tokyo', 'US/Eastern', 'Mars/Olympus'],
+    });
+
+    const rows = items.map(item =>
+      item.setTooltip.mock.lastCall?.[0].value
+        .split('\n')
+        .filter(line => line.startsWith('| $(globe)')),
+    );
+    expect(rows).toEqual([
+      [
+        '| $(globe) New York | Sat 09:59 | \\-6 h |',
+        '| $(globe) London | Sat 14:59 | \\-1 h |',
+        '| $(globe) Tokyo | Sat 23:59 | \\+8 h |',
+      ],
+      [
+        '| $(globe) Berlin | Sat 15:59 | \\+6 h |',
+        '| $(globe) London | Sat 14:59 | \\+5 h |',
+        '| $(globe) Tokyo | Sat 23:59 | \\+14 h |',
+      ],
+      [
+        '| $(globe) Berlin | Sat 15:59 | \\+1 h |',
+        '| $(globe) New York | Sat 09:59 | \\-5 h |',
+        '| $(globe) Tokyo | Sat 23:59 | \\+9 h |',
+      ],
+    ]);
+  });
+
   it('uses the territorial default or Monday for each zone calendar', () => {
     const items = startClock({
       locale: 'en-GB',

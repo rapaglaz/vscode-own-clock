@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeConfig, type RawConfig } from './config';
-import { buildTooltipMarkdown, escapeMarkdown } from './tooltip';
+import { buildTooltipMarkdown, escapeMarkdown, resolveTooltipZones } from './tooltip';
 
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.
 const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
 
-const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string =>
-  buildTooltipMarkdown(date, normalizeConfig({ locale: 'en-US', ...raw }));
+const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string => {
+  const config = normalizeConfig({ locale: 'en-US', ...raw });
+  return buildTooltipMarkdown(date, config, resolveTooltipZones(config));
+};
 
 describe('buildTooltipMarkdown', () => {
   it('starts with the long date, the week and the time zone with its offset', () => {
@@ -108,7 +110,7 @@ describe('buildTooltipMarkdown', () => {
     expect(text).toMatch(/\| \$\(globe\) Tokyo \| Sun 07:41 \| \\\+9 h \|/);
   });
 
-  it('leaves out the table without extra time zones', () => {
+  it('leaves out the table with only one distinct time zone', () => {
     expect(tooltip()).not.toContain('Time zone');
   });
 
@@ -130,7 +132,7 @@ describe('buildTooltipMarkdown', () => {
       weekStart: 'monday',
       extraTimeZones: ['Europe/London', 'Asia/Tokyo'],
     });
-    const text = buildTooltipMarkdown(SATURDAY_EVENING, config, {
+    const text = buildTooltipMarkdown(SATURDAY_EVENING, config, resolveTooltipZones(config), {
       timeZone: 'Asia/Tokyo',
       firstDay: 7,
     });

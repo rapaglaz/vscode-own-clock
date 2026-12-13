@@ -25,6 +25,13 @@ export type ResolvedZone = {
 // clock and an item of another extension at the next integer priority.
 const ZONE_PRIORITY_STEP = 1 / 1000;
 
+const territoriesByLowercaseName = new Map(
+  Object.entries(TIME_ZONE_TERRITORIES).map(([timeZone, territory]) => [
+    timeZone.toLowerCase(),
+    territory,
+  ]),
+);
+
 /**
  * Time zones for the status bar: unknown names are left out, the label defaults to the city of
  * the IANA name and the format to the `time` preset. The time zone of the clock stays, because
@@ -37,8 +44,8 @@ export function resolveStatusBarZones(zones: readonly StatusBarZone[]): Resolved
     if (timeZone !== undefined) {
       // Check the configured name first, since an alias can belong to another territory.
       const territory =
-        TIME_ZONE_TERRITORIES[zone.timeZone.trim().toLowerCase()] ??
-        TIME_ZONE_TERRITORIES[timeZone.toLowerCase()] ??
+        territoriesByLowercaseName.get(zone.timeZone.trim().toLowerCase()) ??
+        territoriesByLowercaseName.get(timeZone.toLowerCase()) ??
         '001';
       result.push({
         timeZone,

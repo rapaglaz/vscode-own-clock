@@ -43,6 +43,16 @@ const HEADER_PADDING = '&nbsp;&nbsp;';
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
 
+/** Shared comparison order for all tooltips: main clock, status bar clocks, then extra zones. */
+export function resolveTooltipZones(config: ClockConfig): string[] {
+  const mainZone = effectiveTimeZone(config.timeZone);
+  const additionalZones = [
+    ...config.statusBarTimeZones.map(zone => zone.timeZone),
+    ...config.extraTimeZones,
+  ];
+  return [mainZone, ...resolveExtraZones(mainZone, additionalZones)];
+}
+
 /**
  * Markdown of the tooltip for the main clock or a status bar time zone.
  * Theme icons like $(globe) need `supportThemeIcons` on the MarkdownString.
@@ -50,6 +60,7 @@ const SECTION_RULE = '\n\n---\n\n';
 export function buildTooltipMarkdown(
   date: Date,
   config: ClockConfig,
+  tooltipZones: readonly string[],
   zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay'>,
 ): string {
   const tooltipConfig = zone === undefined ? config : { ...config, timeZone: zone.timeZone };
@@ -58,7 +69,7 @@ export function buildTooltipMarkdown(
     const firstDay = zone?.firstDay ?? resolveWeekStart(config.weekStart, config.locale);
     sections.push(calendar(date, tooltipConfig, firstDay));
   }
-  const zones = zoneTable(date, tooltipConfig);
+  const zones = zoneTable(date, tooltipConfig, tooltipZones);
   if (zones !== undefined) {
     sections.push(zones);
   }
@@ -138,13 +149,17 @@ function settingColor(value: string, config: ClockConfig): string {
   return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
 }
 
-function zoneTable(date: Date, config: ClockConfig): string | undefined {
+function zoneTable(
+  date: Date,
+  config: ClockConfig,
+  tooltipZones: readonly string[],
+): string | undefined {
   const clockZone = effectiveTimeZone(config.timeZone);
-  const zones = resolveExtraZones(clockZone, config.extraTimeZones);
+  const zones = tooltipZones.filter(zone => zone !== clockZone);
   if (zones.length === 0) {
     return undefined;
   }
-  const clockOffset = zoneOffsetMinutes(date, resolveTimeZone(config.timeZone));
+  const clockOffset = zoneOffsetMinutes(date, clockZone);
   const rows = zones.map(zone => {
     const time = formatZoneTime(date, { ...config, timeZone: zone });
     const difference = formatOffsetDifference(zoneOffsetMinutes(date, zone) - clockOffset);

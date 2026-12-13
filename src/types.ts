@@ -37,7 +37,7 @@ export type ClockConfig = {
   locale: string;
   /** IANA time zone of the clock; empty means the time zone of the system. */
   timeZone: string;
-  /** IANA time zones which the tooltip shows next to the clock. */
+  /** Additional IANA time zones for the tooltip comparison tables. */
   extraTimeZones: string[];
   /** Time zones which the status bar shows after the clock. */
   statusBarTimeZones: StatusBarZone[];

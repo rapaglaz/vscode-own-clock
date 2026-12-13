@@ -5,7 +5,7 @@ import { formatAccessibleDateTime, formatDateTime, showsSeconds } from './format
 import { resolveIcon, withIcon } from './icon';
 import { insertSections, parseFormatArgs, parseStoredFormat, resolveCopyFormat } from './insert';
 import { msUntilNextTick, type TickUnit } from './schedule';
-import { buildTooltipMarkdown } from './tooltip';
+import { buildTooltipMarkdown, resolveTooltipZones } from './tooltip';
 import type { Alignment, ClickAction, ClockConfig } from './types';
 import {
   resolveStatusBarZones,
@@ -40,6 +40,7 @@ export function activate(context: vscode.ExtensionContext): void {
   let config = readConfig();
   let item = createItem(config);
   let zoneItems: ZoneItem[] = [];
+  let tooltipZones: string[] = [];
   let clockShowsSeconds = false;
   let tickUnit: TickUnit = 'minute';
   let lastRenderedMinute: number;
@@ -60,7 +61,7 @@ export function activate(context: vscode.ExtensionContext): void {
     if (refreshMinute) {
       // The main clock's accessible label and all tooltips show time to minute precision.
       item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
-      item.tooltip = buildTooltip(now, config);
+      item.tooltip = buildTooltip(now, config, tooltipZones);
     }
     for (const zoneItem of zoneItems) {
       const { zone, item } = zoneItem;
@@ -70,7 +71,7 @@ export function activate(context: vscode.ExtensionContext): void {
         item.accessibilityInformation = { label: text };
       }
       if (refreshMinute) {
-        item.tooltip = buildTooltip(now, config, zone);
+        item.tooltip = buildTooltip(now, config, tooltipZones, zone);
       }
     }
     lastRenderedMinute = minute;
@@ -104,6 +105,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const applyConfig = (): void => {
     config = readConfig();
+    tooltipZones = resolveTooltipZones(config);
     // Alignment and priority of a status bar item are read-only, so a change needs a new item.
     if (
       item.alignment !== toStatusBarAlignment(config.alignment) ||
@@ -337,9 +339,17 @@ function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined
   }
 }
 
-function buildTooltip(date: Date, config: ClockConfig, zone?: ResolvedZone): vscode.MarkdownString {
+function buildTooltip(
+  date: Date,
+  config: ClockConfig,
+  tooltipZones: readonly string[],
+  zone?: ResolvedZone,
+): vscode.MarkdownString {
   // The second argument enables theme icons like $(globe) in the table of time zones.
-  const tooltip = new vscode.MarkdownString(buildTooltipMarkdown(date, config, zone), true);
+  const tooltip = new vscode.MarkdownString(
+    buildTooltipMarkdown(date, config, tooltipZones, zone),
+    true,
+  );
   // Needed for the colored span of today. The Markdown comes from our own code, and names from
   // Intl are escaped, so no foreign HTML gets in.
   tooltip.supportHtml = true;
