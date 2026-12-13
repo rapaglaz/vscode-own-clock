@@ -1,3 +1,15 @@
+## [0.6.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.8...v0.6.0) (2026-12-13)
+
+### Features
+
+* add Unix timestamp pattern tokens X and x ([6010386](https://github.com/rapaglaz/vscode-own-clock/commit/60103867254bb50da5e0eda18d09afada7b08a43))
+* copy and insert date and time from the clicked zone ([c1927a2](https://github.com/rapaglaz/vscode-own-clock/commit/c1927a2af1e183170671db9cf04793fe2dcfc15f))
+* support vscode.dev and github.dev ([cbb286b](https://github.com/rapaglaz/vscode-own-clock/commit/cbb286b508cba1ef58bf6645177235b78280deec))
+
+### Documentation
+
+* use pnpm dlx for the web extension smoke test ([36c3169](https://github.com/rapaglaz/vscode-own-clock/commit/36c3169f0e4f84efaff45ec17724f3ad341832e8))
+
 ## [0.5.8](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.7...v0.5.8) (2026-12-13)
 
 ### Bug Fixes
