@@ -4,6 +4,9 @@ import { activate } from './extension';
 
 const vscode = vi.hoisted(() => ({
   items: vi.fn(),
+  commands: new Map<string, (args?: unknown) => Promise<void>>(),
+  writeText: vi.fn(),
+  replace: vi.fn(),
   getConfiguration: vi.fn(),
   onDidChangeConfiguration: vi.fn(),
   onDidChangeWindowState: vi.fn(),
@@ -14,7 +17,16 @@ vi.mock('vscode', () => ({
   MarkdownString: class {
     constructor(readonly value: string) {}
   },
+  env: { clipboard: { writeText: vscode.writeText } },
   window: {
+    setStatusBarMessage: vi.fn(),
+    activeTextEditor: {
+      selections: [{}],
+      edit: async (callback: (builder: { replace: typeof vscode.replace }) => void) => {
+        callback({ replace: vscode.replace });
+        return true;
+      },
+    },
     createStatusBarItem: vscode.items,
     onDidChangeWindowState: vscode.onDidChangeWindowState,
   },
@@ -23,7 +35,10 @@ vi.mock('vscode', () => ({
     onDidChangeConfiguration: vscode.onDidChangeConfiguration,
   },
   commands: {
-    registerCommand: () => ({ dispose: vi.fn() }),
+    registerCommand: (id: string, handler: (args?: unknown) => Promise<void>) => {
+      vscode.commands.set(id, handler);
+      return { dispose: () => vscode.commands.delete(id) };
+    },
     executeCommand: vi.fn(),
   },
 }));
@@ -70,12 +85,52 @@ function startClock(settings: Record<string, unknown>) {
 }
 
 afterEach(() => {
+  vscode.commands.clear();
+  vi.unstubAllEnvs();
   vi.clearAllTimers();
   vi.useRealTimers();
   vi.clearAllMocks();
 });
 
 describe('status bar updates', () => {
+  it('follows the system zone on focus and at the next minute, including comparison tables', () => {
+    const [main, tokyo] = startClock({
+      format: 'rfc3339',
+      locale: 'en-GB',
+      statusBarTimeZones: ['Asia/Tokyo'],
+      extraTimeZones: ['UTC'],
+    });
+    expect(main?.setText).toHaveBeenLastCalledWith('2026-12-12T14:59:58+00:00');
+    vi.stubEnv('TZ', 'America/New_York');
+    vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
+    expect(main?.setText).toHaveBeenLastCalledWith('2026-12-12T09:59:58-05:00');
+    expect(main?.setAccessibility.mock.lastCall?.[0].label).toContain('09:59');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) UTC');
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) New York');
+
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    vi.advanceTimersByTime(2_000);
+    expect(main?.setText).toHaveBeenLastCalledWith('2026-12-13T00:00:00+09:00');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('Sunday, 13 December 2026');
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).not.toContain('$(globe) New York');
+  });
+
+  it('copies and inserts in the new system zone before the next refresh', async () => {
+    startClock({ format: 'HH:mm', timeZone: 'Invalid/Zone' });
+    vi.stubEnv('TZ', 'America/New_York');
+    await vscode.commands.get('ownClock.copy')?.();
+    await vscode.commands.get('ownClock.insert')?.({ format: 'HH:mm' });
+    expect(vscode.writeText).toHaveBeenCalledWith('09:59');
+    expect(vscode.replace).toHaveBeenCalledWith(expect.anything(), '09:59');
+  });
+
+  it('keeps an explicit zone when the system zone changes', () => {
+    const [main] = startClock({ format: 'HH:mm', timeZone: 'UTC' });
+    vi.stubEnv('TZ', 'America/New_York');
+    vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
+    expect(main?.setText).toHaveBeenLastCalledWith('14:59');
+  });
+
   it('compares the same set of zones in every tooltip, relative to the hovered clock', () => {
     const items = startClock({
       locale: 'en-GB',

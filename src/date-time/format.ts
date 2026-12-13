@@ -126,7 +126,7 @@ export function resolveTimeZone(value: string): string | undefined {
 
 export function formatDateTime(date: Date, options: FormatOptions): string {
   const locale = resolveLocale(options.locale);
-  const timeZone = resolveTimeZone(options.timeZone ?? '');
+  const timeZone = effectiveTimeZone(options.timeZone);
   const preset = toPreset(options.format);
   if (preset.kind === 'pattern') {
     return formatPattern(date, preset.pattern, locale, timeZone);
@@ -365,12 +365,12 @@ function withHourCycle(
   return value === undefined ? options : { ...options, hourCycle: value };
 }
 
-// Without a time zone the option stays out, so that the cache key is the same as before.
+// Intl captures the system zone at construction. Include it in the formatter cache key.
 function withZone(
   options: Intl.DateTimeFormatOptions,
-  timeZone: string | undefined,
+  timeZone = effectiveTimeZone(),
 ): Intl.DateTimeFormatOptions {
-  return timeZone === undefined ? options : { ...options, timeZone };
+  return { ...options, timeZone };
 }
 
 function toPreset(format: string): Preset {

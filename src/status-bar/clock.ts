@@ -1,7 +1,12 @@
 import * as vscode from 'vscode';
 import { statusBarPriority } from '../config/normalize';
 import type { Alignment, ClockConfig } from '../config/types';
-import { formatAccessibleDateTime, formatDateTime, showsSeconds } from '../date-time/format';
+import {
+  effectiveTimeZone,
+  formatAccessibleDateTime,
+  formatDateTime,
+  showsSeconds,
+} from '../date-time/format';
 import { parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
 import { msUntilNextTick, type TickUnit } from './schedule';
@@ -19,6 +24,7 @@ type ZoneItem = { zone: ResolvedZone; item: vscode.StatusBarItem; showsSeconds: 
 
 export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean) {
   let config = initialConfig;
+  let configuredZone = initialConfig.timeZone;
   let item = createItem(config);
   let zoneItems: ZoneItem[] = [];
   let tooltipZones: string[] = [];
@@ -32,6 +38,14 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     const now = new Date();
     const minute = Math.floor(now.getTime() / 60_000);
     const refreshMinute = force || minute !== lastRenderedMinute;
+    // Keep a single zone for the whole render, including second ticks between refreshes.
+    if (refreshMinute) {
+      const timeZone = effectiveTimeZone(configuredZone);
+      if (config.timeZone !== timeZone || tooltipZones.length === 0) {
+        config = { ...config, timeZone };
+        tooltipZones = resolveTooltipZones(config);
+      }
+    }
     if (refreshMinute || clockShowsSeconds) {
       item.text = withIcon(
         formatDateTime(now, config),
@@ -86,7 +100,8 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
 
   const applyConfig = (nextConfig: ClockConfig, command: string | undefined): void => {
     config = nextConfig;
-    tooltipZones = resolveTooltipZones(config);
+    configuredZone = nextConfig.timeZone;
+    tooltipZones = [];
     // Alignment and priority of a status bar item are read-only, so a change needs a new item.
     if (
       item.alignment !== toStatusBarAlignment(config.alignment) ||
