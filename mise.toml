@@ -29,12 +29,14 @@ description = "Format files with Prettier"
 run = "pnpm exec prettier --write ."
 
 [tasks.check]
-description = "Run all checks of CI: formatting, types, tests and build"
-depends = ["format:check", "typecheck", "test", "build"]
+description = "Run all checks of CI: formatting, types, tests, build and package"
+depends = ["format:check", "typecheck", "test", "pack"]
 
 [tasks.pack]
 description = "Build and verify the .vsix package"
-run = ["pnpm run pack", "node scripts/verify-vsix.mjs"]
+# A dependency instead of `pnpm run pack`, so that `check` builds the extension only once.
+depends = ["build"]
+run = ["pnpm run package:vsix", "node scripts/verify-vsix.mjs"]
 
 [tasks."changelog:preview"]
 description = "Print the notes of the next release without writing files"

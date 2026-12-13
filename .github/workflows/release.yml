@@ -66,11 +66,9 @@ jobs:
       - name: Create release notes
         run: git cliff --latest --strip all --output release-notes.md
 
-      # Use the packaging task from the checked-out tag, including for manual re-runs.
-      - name: Package extension
-        run: |
-          echo "VSIX=own-clock-${TAG#v}.vsix" >> "$GITHUB_ENV"
-          mise run pack
+      # The quality check has packaged and verified the VSIX of the checked-out tag.
+      - name: Set package path
+        run: echo "VSIX=own-clock-${TAG#v}.vsix" >> "$GITHUB_ENV"
 
       # Skipped when the release exists already, so that a repeated run only publishes.
       - name: Create GitHub release

@@ -94,7 +94,8 @@
     "test:watch": "vitest",
     "prepare": "lefthook install",
     "package:list": "cd dist/extension && vsce ls --no-dependencies",
-    "pack": "pnpm run build && cd dist/extension && vsce pack --no-dependencies -o ../.."
+    "package:vsix": "cd dist/extension && vsce pack --no-dependencies -o ../..",
+    "pack": "pnpm run build && pnpm run package:vsix"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
