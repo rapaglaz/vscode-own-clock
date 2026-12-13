@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { monthGrid } from './calendar';
+import { isoWeekOf, monthGrid } from './calendar';
+import { zonedParts } from './time-zone';
 
 const _ = undefined;
 
@@ -58,5 +59,20 @@ describe('monthGrid', () => {
     expect(monthGrid(2026, 12, 6)[0]).toEqual([_, _, _, 1, 2, 3, 4]);
     // 1 August 2026 is a Saturday.
     expect(monthGrid(2026, 8, 6)[0]).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+});
+
+describe('isoWeekOf', () => {
+  it.each([
+    [new Date(2026, 11, 12), 50],
+    // 2026 starts on a Thursday, so it has 53 weeks and 1 January 2027 still belongs to it.
+    [new Date(2027, 0, 1), 53],
+    [new Date(2027, 0, 4), 1],
+    // 30 December 2024 is the Monday of week 1 of 2025.
+    [new Date(2024, 11, 30), 1],
+    [new Date(2021, 0, 1), 53],
+    [new Date(2026, 0, 1), 1],
+  ])('returns the week of %s', (date, week) => {
+    expect(isoWeekOf(zonedParts(date, undefined))).toBe(week);
   });
 });

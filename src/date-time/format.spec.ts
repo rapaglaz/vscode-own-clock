@@ -4,24 +4,20 @@ import {
   formatDateTime,
   formatLongDate,
   formatMonthYear,
-  formatIsoOffset,
   formatOffsetDifference,
   formatUtcOffset,
   formatZoneTime,
   isHourCycle,
   isPreset,
   isWeekStart,
-  isoWeekOf,
   resolveLocale,
   resolveWeekStart,
   compileFormat,
   weekdayNames,
 } from './format';
-import { zonedParts } from './time-zone';
 
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.
 const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
-const EARLY_MORNING = new Date(2027, 0, 3, 5, 4, 9);
 
 const format = (pattern: string, date = SATURDAY_EVENING, locale = 'en-US'): string =>
   formatDateTime(date, { format: pattern, locale });
@@ -111,40 +107,6 @@ describe('isHourCycle', () => {
 });
 
 describe('formatDateTime patterns', () => {
-  it('formats padded numeric tokens', () => {
-    expect(format('YYYY-MM-DD HH:mm:ss')).toBe('2026-12-12 22:41:07');
-    expect(format('YY/MM/DD hh:mm:ss', EARLY_MORNING)).toBe('27/01/03 05:04:09');
-  });
-
-  it('formats unpadded numeric tokens', () => {
-    expect(format('D.M. H:m:s', EARLY_MORNING)).toBe('3.1. 5:4:9');
-  });
-
-  it('formats 12 hour tokens with the day period', () => {
-    expect(format('h:mm A')).toBe('10:41 PM');
-    expect(format('hh A', new Date(2026, 11, 12, 0, 5))).toBe('12 AM');
-  });
-
-  it('formats weekday and month names of the locale', () => {
-    expect(format('ddd, dddd')).toBe('Sat, Saturday');
-    expect(format('MMM, MMMM')).toBe('Dec, December');
-  });
-
-  it('uses the month form for a day in the pattern', () => {
-    expect(format('D MMMM', SATURDAY_EVENING, 'pl-PL')).toBe('12 grudnia');
-    expect(format('MMMM YYYY', SATURDAY_EVENING, 'pl-PL')).toBe('grudzień 2026');
-  });
-
-  it('formats the ISO week number', () => {
-    expect(format('[KW] W')).toBe('KW 50');
-    expect(format('WW', EARLY_MORNING)).toBe('53');
-  });
-
-  it('keeps text in brackets and characters that are no tokens', () => {
-    expect(format('[at] HH:mm, x')).toBe('at 22:41, x');
-    expect(format('YYYY-MM-DDTHH:mm')).toBe('2026-12-12T22:41');
-  });
-
   it('falls back to the default locale for an invalid locale', () => {
     expect(() => format('dddd HH:mm', SATURDAY_EVENING, 'de_DE')).not.toThrow();
   });
@@ -183,19 +145,6 @@ describe('formatDateTime offset token', () => {
   });
 });
 
-describe('formatIsoOffset', () => {
-  it.each([
-    [0, '+00:00'],
-    [60, '+01:00'],
-    [-300, '-05:00'],
-    [345, '+05:45'],
-    [-210, '-03:30'],
-    [840, '+14:00'],
-  ])('formats %i minutes as %s', (minutes, text) => {
-    expect(formatIsoOffset(minutes)).toBe(text);
-  });
-});
-
 describe('compileFormat showsSeconds', () => {
   it('is false for the presets without seconds', () => {
     expect(compileFormat('time').showsSeconds).toBe(false);
@@ -215,21 +164,6 @@ describe('compileFormat showsSeconds', () => {
 
   it('ignores seconds inside brackets', () => {
     expect(compileFormat('[ss] HH:mm').showsSeconds).toBe(false);
-  });
-});
-
-describe('isoWeekOf', () => {
-  it.each([
-    [new Date(2026, 11, 12), 50],
-    // 2026 starts on a Thursday, so it has 53 weeks and 1 January 2027 still belongs to it.
-    [new Date(2027, 0, 1), 53],
-    [new Date(2027, 0, 4), 1],
-    // 30 December 2024 is the Monday of week 1 of 2025.
-    [new Date(2024, 11, 30), 1],
-    [new Date(2021, 0, 1), 53],
-    [new Date(2026, 0, 1), 1],
-  ])('returns the week of %s', (date, week) => {
-    expect(isoWeekOf(zonedParts(date, undefined))).toBe(week);
   });
 });
 

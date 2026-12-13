@@ -1,13 +1,7 @@
 import type { FormatPreset, HourCycle, WeekStart } from '../config/types';
 import { getFormatter } from './formatter-cache';
-import {
-  effectiveTimeZone,
-  offsetMinutesFromParts,
-  resolveTimeZone,
-  withZone,
-  zonedParts,
-  type ZonedParts,
-} from './time-zone';
+import { compilePattern, formatPattern, type CompiledPattern } from './pattern';
+import { effectiveTimeZone, resolveTimeZone, withZone } from './time-zone';
 
 export type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
@@ -54,36 +48,6 @@ const PRESETS: Record<FormatPreset, Preset> = {
   rfc3339: { kind: 'pattern', pattern: 'YYYY-MM-DD[T]HH:mm:ssZ' },
 };
 
-type Token =
-  | 'YYYY'
-  | 'YY'
-  | 'MMMM'
-  | 'MMM'
-  | 'MM'
-  | 'M'
-  | 'DD'
-  | 'D'
-  | 'dddd'
-  | 'ddd'
-  | 'HH'
-  | 'H'
-  | 'hh'
-  | 'h'
-  | 'mm'
-  | 'm'
-  | 'ss'
-  | 's'
-  | 'A'
-  | 'WW'
-  | 'W'
-  | 'Z';
-
-type Part = { kind: 'literal'; text: string } | { kind: 'token'; token: Token };
-
-// Longer tokens come first, so that "MMMM" is not read as "MM" + "MM".
-const TOKEN_PATTERN =
-  /\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|H|hh|h|mm|m|ss|s|A|WW|W|Z/g;
-
 export const DEFAULT_FORMAT: FormatPreset = 'time';
 
 export function isPreset(value: string): value is FormatPreset {
@@ -104,13 +68,6 @@ export function resolveLocale(value: string): string | undefined {
   }
 }
 
-type CompiledPattern = {
-  kind: 'pattern';
-  parts: readonly Part[];
-  monthWithDay: boolean;
-  showsSeconds: boolean;
-};
-
 export type CompiledFormat =
   { kind: 'intl'; options: Intl.DateTimeFormatOptions; showsSeconds: boolean } | CompiledPattern;
 
@@ -120,18 +77,7 @@ export function compileFormat(format: string): CompiledFormat {
   if (preset.kind === 'intl') {
     return { ...preset, showsSeconds: preset.options.second !== undefined };
   }
-  const parts = tokenize(preset.pattern);
-  return {
-    kind: 'pattern',
-    parts,
-    // Polish uses different month forms in "12 grudnia" and "grudzień 2026".
-    monthWithDay: parts.some(
-      part => part.kind === 'token' && (part.token === 'D' || part.token === 'DD'),
-    ),
-    showsSeconds: parts.some(
-      part => part.kind === 'token' && (part.token === 'ss' || part.token === 's'),
-    ),
-  };
+  return compilePattern(preset.pattern);
 }
 
 export function formatDateTime(date: Date, options: FormatOptions): string {
@@ -259,13 +205,6 @@ export function formatMonthYear(year: number, month: number, locale: string): st
   }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
-/** Offset from UTC as in ISO 8601 and RFC 3339, for example "+01:00", "-03:30" or "+00:00". */
-export function formatIsoOffset(minutes: number): string {
-  const sign = minutes < 0 ? '-' : '+';
-  const hours = Math.floor(Math.abs(minutes) / 60);
-  return `${sign}${pad(hours)}:${pad(Math.abs(minutes) % 60)}`;
-}
-
 /** Offset from UTC for the tooltip, for example "UTC", "UTC+1" or "UTC-3:30". */
 export function formatUtcOffset(minutes: number): string {
   if (minutes === 0) {
@@ -274,18 +213,7 @@ export function formatUtcOffset(minutes: number): string {
   const sign = minutes > 0 ? '+' : '-';
   const hours = Math.floor(Math.abs(minutes) / 60);
   const rest = Math.abs(minutes) % 60;
-  return rest === 0 ? `UTC${sign}${hours}` : `UTC${sign}${hours}:${pad(rest)}`;
-}
-
-/** ISO weeks start on Monday. Week 1 contains the first Thursday of the year. */
-export function isoWeekOf(parts: Pick<ZonedParts, 'year' | 'month' | 'day'>): number {
-  // UTC arithmetic on the calendar date avoids errors from daylight saving time.
-  const day = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
-  const weekday = day.getUTCDay() || 7;
-  // The Thursday of the same week decides the year that the week belongs to.
-  day.setUTCDate(day.getUTCDate() + 4 - weekday);
-  const yearStart = Date.UTC(day.getUTCFullYear(), 0, 1);
-  return Math.ceil(((day.getTime() - yearStart) / 86_400_000 + 1) / 7);
+  return rest === 0 ? `UTC${sign}${hours}` : `UTC${sign}${hours}:${String(rest).padStart(2, '0')}`;
 }
 
 function withHourCycle(
@@ -299,122 +227,4 @@ function withHourCycle(
 function toPreset(format: string): Preset {
   const trimmed = format.trim() || DEFAULT_FORMAT;
   return isPreset(trimmed) ? PRESETS[trimmed] : { kind: 'pattern', pattern: trimmed };
-}
-
-function tokenize(pattern: string): Part[] {
-  const parts: Part[] = [];
-  let last = 0;
-  for (const match of pattern.matchAll(TOKEN_PATTERN)) {
-    if (match.index > last) {
-      parts.push({ kind: 'literal', text: pattern.slice(last, match.index) });
-    }
-    const escaped = match[1];
-    parts.push(
-      escaped !== undefined
-        ? { kind: 'literal', text: escaped }
-        : { kind: 'token', token: match[0] as Token },
-    );
-    last = match.index + match[0].length;
-  }
-  if (last < pattern.length) {
-    parts.push({ kind: 'literal', text: pattern.slice(last) });
-  }
-  return parts;
-}
-
-function formatPattern(
-  date: Date,
-  { parts, monthWithDay }: CompiledPattern,
-  locale: string | undefined,
-  timeZone: string,
-): string {
-  const zoned = zonedParts(date, timeZone);
-  const names: NameContext = { date, locale, timeZone };
-  return parts
-    .map(part =>
-      part.kind === 'literal' ? part.text : tokenValue(part.token, zoned, names, monthWithDay),
-    )
-    .join('');
-}
-
-/** What a name token needs: the instant, the locale for the language and the time zone. */
-type NameContext = { date: Date; locale: string | undefined; timeZone: string | undefined };
-
-// Numbers come from the zoned parts, so that they are always ASCII digits with a fixed padding.
-// Intl formats names with the same time zone, so that a name and a number never disagree.
-function tokenValue(
-  token: Token,
-  zoned: ZonedParts,
-  names: NameContext,
-  monthWithDay: boolean,
-): string {
-  const hours = zoned.hour;
-  switch (token) {
-    case 'YYYY':
-      return String(zoned.year).padStart(4, '0');
-    case 'YY':
-      return pad(zoned.year % 100);
-    case 'MMMM':
-      return monthName(names, 'long', monthWithDay);
-    case 'MMM':
-      return monthName(names, 'short', monthWithDay);
-    case 'MM':
-      return pad(zoned.month);
-    case 'M':
-      return String(zoned.month);
-    case 'DD':
-      return pad(zoned.day);
-    case 'D':
-      return String(zoned.day);
-    case 'dddd':
-      return namePart(names, { weekday: 'long' }, 'weekday');
-    case 'ddd':
-      return namePart(names, { weekday: 'short' }, 'weekday');
-    case 'HH':
-      return pad(hours);
-    case 'H':
-      return String(hours);
-    case 'hh':
-      return pad(hours % 12 || 12);
-    case 'h':
-      return String(hours % 12 || 12);
-    case 'mm':
-      return pad(zoned.minute);
-    case 'm':
-      return String(zoned.minute);
-    case 'ss':
-      return pad(zoned.second);
-    case 's':
-      return String(zoned.second);
-    case 'A':
-      return namePart(names, { hour: 'numeric', hourCycle: 'h12' }, 'dayPeriod');
-    case 'WW':
-      return pad(isoWeekOf(zoned));
-    case 'W':
-      return String(isoWeekOf(zoned));
-    case 'Z':
-      return formatIsoOffset(offsetMinutesFromParts(names.date, zoned));
-  }
-}
-
-function monthName(names: NameContext, width: 'long' | 'short', withDay: boolean): string {
-  const options: Intl.DateTimeFormatOptions = withDay
-    ? { day: 'numeric', month: width }
-    : { month: width };
-  return namePart(names, options, 'month');
-}
-
-function namePart(
-  names: NameContext,
-  options: Intl.DateTimeFormatOptions,
-  type: Intl.DateTimeFormatPartTypes,
-): string {
-  const part = getFormatter(names.locale, withZone(options, names.timeZone))
-    .formatToParts(names.date)
-    .find(item => item.type === type);
-  return part?.value ?? '';
-}
-
-function pad(value: number): string {
-  return String(value).padStart(2, '0');
 }

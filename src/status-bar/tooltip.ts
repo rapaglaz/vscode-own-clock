@@ -1,4 +1,4 @@
-import { monthGrid } from '../date-time/calendar';
+import { isoWeekOf, monthGrid } from '../date-time/calendar';
 import { toCssColor } from './color';
 import {
   formatLongDate,
@@ -6,7 +6,6 @@ import {
   formatOffsetDifference,
   formatUtcOffset,
   formatZoneTime,
-  isoWeekOf,
   resolveWeekStart,
   weekdayNames,
 } from '../date-time/format';
