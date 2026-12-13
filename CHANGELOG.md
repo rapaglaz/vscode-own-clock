@@ -1,3 +1,9 @@
+## [0.5.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.1...v0.5.2) (2026-12-13)
+
+### Changes
+
+* align documentation with extension behavior ([219af18](https://github.com/rapaglaz/vscode-own-clock/commit/219af18fe7cdd7bba262ce6fee751aa1bf25d91e))
+
 ## [0.5.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.0...v0.5.1) (2026-12-13)
 
 ### Changes
