@@ -5,6 +5,10 @@ const UNIT_MS: Record<TickUnit, number> = {
   minute: 60_000,
 };
 
+// Timers stand still while the computer sleeps, so a timer for the next minute can show an old
+// time for up to a minute after resume. Wake-ups within the rendered minute do not render.
+const MAX_WAIT_MS = 5_000;
+
 /**
  * Milliseconds from `now` until the next full second or minute.
  * Exactly on a boundary it returns a full unit, so that one boundary never renders twice.
@@ -36,6 +40,10 @@ export function createClockSchedule(render: (now: Date, refreshMinute: boolean) 
       const now = new Date();
       const started = now.getTime();
       const minute = Math.floor(started / UNIT_MS.minute);
+      if (unit === 'minute' && !renderFailed && minute === lastRenderedMinute) {
+        timer = setTimeout(tick, Math.min(msUntilNextTick(started, unit), MAX_WAIT_MS));
+        return;
+      }
       const deadline = started + msUntilNextTick(started, unit);
       try {
         render(now, renderFailed || minute !== lastRenderedMinute);
@@ -53,7 +61,7 @@ export function createClockSchedule(render: (now: Date, refreshMinute: boolean) 
       // Catch up immediately if rendering crossed the boundary or the system clock went back.
       const finished = Date.now();
       const delay = finished < started ? 0 : Math.max(0, deadline - finished);
-      timer = setTimeout(tick, delay);
+      timer = setTimeout(tick, Math.min(delay, MAX_WAIT_MS));
     }
 
     tick();

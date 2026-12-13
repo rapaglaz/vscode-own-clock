@@ -28,6 +28,26 @@ describe('createClockSchedule', () => {
     schedule.stop();
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it('shows the new minute within seconds after timers stood still, as in sleep', ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers({ now: at('2026-12-12T22:41:15Z') });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const render = vi.fn();
+    const schedule = createClockSchedule(render);
+    schedule.restart('minute');
+    expect(render).toHaveBeenCalledTimes(1);
+
+    // setSystemTime moves the wall clock and keeps the remaining time of pending timers.
+    vi.setSystemTime(at('2026-12-13T00:30:00Z'));
+    vi.advanceTimersByTime(5_000);
+    expect(render).toHaveBeenCalledTimes(2);
+    expect(render).toHaveBeenLastCalledWith(new Date('2026-12-13T00:30:05Z'), true);
+    schedule.stop();
+  });
 });
 
 describe('msUntilNextTick', () => {

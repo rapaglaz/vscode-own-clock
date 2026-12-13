@@ -62,7 +62,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       applyConfig(changed.includes('statusBarTimeZones'));
     }),
-    // Timers can stay behind after sleep of the computer; the window focus corrects the clock.
+    // The schedule catches up within seconds after sleep; the window focus corrects it at once.
     vscode.window.onDidChangeWindowState(state => {
       if (state.focused) {
         clock.restart();
