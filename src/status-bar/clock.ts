@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { COPY_COMMAND } from '../commands/ids';
 import { statusBarPriority } from '../config/normalize';
 import type { Alignment, ClockConfig } from '../config/types';
 import { compileFormat, formatAccessibleDateTime, formatCompiled } from '../date-time/format';
@@ -228,5 +229,6 @@ function buildTooltip(markdown: string): vscode.MarkdownString {
   // Needed for the colored span of today. The Markdown comes from our own code, and names from
   // Intl are escaped, so no foreign HTML gets in.
   tooltip.supportHtml = true;
+  tooltip.isTrusted = { enabledCommands: [COPY_COMMAND] };
   return tooltip;
 }

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { resolveCopyFormat } from './formats';
 import { CONFIG_SECTION, ZONE_KEY } from '../config/read';
 import { readZoneSetting } from '../config/zone-setting';
 import type { ClockConfig } from '../config/types';
@@ -51,26 +52,31 @@ function previews(config: ClockConfig) {
   return items;
 }
 
-const STEPS = 6;
+const STEPS = 7;
 
 function step(index: number, zone?: string) {
   return `Add Time Zone${zone ? ' · ' + zone : ''} (${index}/${STEPS})`;
 }
 
-async function pickFormat(config: ClockConfig, timeZone: string) {
+async function pickFormat(config: ClockConfig, timeZone: string, copy = false) {
+  const title = step(copy ? 5 : 4, timeZone);
+  const fallback = copy ? resolveCopyFormat(config.format, config.copyFormat) : 'time';
   const now = new Date();
   const preview = (format: string) => formatDateTime(now, { ...config, timeZone, format });
   const picked = await vscode.window.showQuickPick(
     [
-      { label: 'Default', description: preview('time'), format: '' },
+      { label: 'Default', description: preview(fallback), format: '' },
       ...FORMAT_PRESETS.map(format => ({ label: format, description: preview(format), format })),
       { label: '$(edit) Custom format…', description: 'Type a pattern', format: undefined },
     ],
-    { title: step(4, timeZone), placeHolder: 'Format of the zone in the status bar' },
+    {
+      title,
+      placeHolder: copy ? 'Copy format for this zone' : 'Format of the zone in the status bar',
+    },
   );
   if (!picked || picked.format !== undefined) return picked?.format;
   return vscode.window.showInputBox({
-    title: step(4, timeZone),
+    title,
     prompt: 'Preset or pattern, for example HH:mm or ddd HH:mm',
     validateInput: input => validateFormat(input, preview),
   });
@@ -101,8 +107,10 @@ async function askZone(config: ClockConfig) {
   if (label === undefined) return;
   const format = await pickFormat(config, timeZone);
   if (format === undefined) return;
+  const copyFormat = await pickFormat(config, timeZone, true);
+  if (copyFormat === undefined) return;
   const color = await vscode.window.showInputBox({
-    title: step(5, timeZone),
+    title: step(6, timeZone),
     prompt: 'Hex color, CSS color name or theme color ID. Leave empty for the color of the clock.',
     placeHolder: '#4fc1ff, orange or charts.blue',
     validateInput: input =>
@@ -116,13 +124,14 @@ async function askZone(config: ClockConfig) {
       { label: 'Default', description: 'First day of the zone territory', weekStart: 'default' },
       { label: 'Monday', weekStart: 'mon' },
     ],
-    { title: step(6, timeZone), placeHolder: 'First day of the week in the tooltip calendar' },
+    { title: step(7, timeZone), placeHolder: 'First day of the week in the tooltip calendar' },
   );
   if (!week) return;
   return {
     timeZone,
     label: label.trim(),
     format: format.trim(),
+    copyFormat: copyFormat.trim(),
     color: color.trim(),
     weekStart: week.weekStart,
     showInStatusBar: place.showInStatusBar,

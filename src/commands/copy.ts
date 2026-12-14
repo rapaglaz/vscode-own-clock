@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import type { ClockConfig } from '../config/types';
+import { effectiveTimeZone, resolveTimeZone } from '../date-time/time-zone';
 import { formatDateTime } from '../date-time/format';
 import { parseFormatArgs, resolveCopyFormat } from './formats';
 
@@ -7,7 +8,13 @@ const COPY_MESSAGE_MS = 2_000;
 
 export async function copyDateTime(config: ClockConfig, args: unknown): Promise<void> {
   const { format: requested, timeZone } = parseFormatArgs(args);
-  const format = requested ?? resolveCopyFormat(config.format, config.copyFormat);
+  const zoneFormat =
+    timeZone && timeZone !== effectiveTimeZone(config.timeZone)
+      ? config.timeZones
+          .find(zone => resolveTimeZone(zone.timeZone) === timeZone)
+          ?.copyFormat.trim()
+      : undefined;
+  const format = requested ?? resolveCopyFormat(config.format, zoneFormat || config.copyFormat);
   const text = formatDateTime(new Date(), {
     ...config,
     format,

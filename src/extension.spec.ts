@@ -163,6 +163,52 @@ describe('copy and insert commands', () => {
     }
   });
 
+  it.each(['copy', 'insert', 'none'])(
+    'copies a tooltip-only zone with clickAction %s',
+    async clickAction => {
+      const [main] = startClock({
+        timeZone: 'UTC',
+        timeZones: [{ timeZone: 'Asia/Tokyo', showInStatusBar: false, copyFormat: 'DD HH:mm' }],
+        clickAction,
+        copyFormat: 'HH',
+      });
+      const tooltip = main?.setTooltip.mock.lastCall?.[0];
+      expect(tooltip).toMatchObject({
+        isTrusted: { enabledCommands: ['ownClock.copy'] },
+        supportHtml: true,
+      });
+      const args = tooltip?.value.match(
+        /href="command:ownClock\.copy\?([^"]+)" title="Copy time">\$\(globe\) Tokyo<\/a>/,
+      )?.[1];
+      if (!args) throw new Error('Missing Tokyo copy link');
+      const [arg] = JSON.parse(decodeURIComponent(args));
+      expect(arg).toEqual({ timeZone: 'Asia/Tokyo' });
+      vi.advanceTimersByTime(2000);
+      await vscode.commands.get('ownClock.copy')?.(arg);
+      expect(vscode.writeText).toHaveBeenCalledWith('13 00:00');
+    },
+  );
+
+  it.each([
+    [' HH:mm:ss ', 'DD', '23:59:58'],
+    ['  ', 'DD', '12'],
+    ['', '', '23:59'],
+  ])(
+    'copies from a status bar zone with format %j and global fallback %j',
+    async (zoneFormat, copyFormat, expected) => {
+      const [, item] = startClock({
+        timeZone: 'UTC',
+        format: 'HH:mm',
+        copyFormat,
+        timeZones: [{ timeZone: 'Asia/Tokyo', format: 'HH', copyFormat: zoneFormat }],
+      });
+      const command = item?.command;
+      if (!command || typeof command === 'string') throw new Error('Missing zone command');
+      await vscode.commands.get(command.command)?.(command.arguments?.[0]);
+      expect(vscode.writeText).toHaveBeenCalledWith(expected);
+    },
+  );
+
   it('accepts independent zone and format arguments without changing the configured zone', async () => {
     startClock({ timeZone: 'Asia/Tokyo', format: 'HH:mm' });
     await vscode.commands.get('ownClock.copy')?.({ timeZone: 'UTC' });
@@ -761,6 +807,7 @@ describe('status bar updates', () => {
     const rows = items.map(item =>
       item.setTooltip.mock.lastCall?.[0].value
         .replaceAll('&nbsp;', '')
+        .replaceAll(/<a [^>]+>|<\/a>/g, '')
         .split('\n')
         .filter(line => line.startsWith('<tr><td>$(globe)')),
     );
@@ -1025,6 +1072,7 @@ describe('zone commands', () => {
     timeZone,
     label: '',
     format: '',
+    copyFormat: '',
     color: '',
     weekStart: 'default',
     showInStatusBar,
@@ -1033,12 +1081,20 @@ describe('zone commands', () => {
   const answer = (
     zone: string,
     place = 'Status bar and tooltip',
-    { label = '', format = 'Default', custom = '', color = '', week = 'Default' } = {},
+    {
+      label = '',
+      format = 'Default',
+      copyFormat = 'Default',
+      custom = '',
+      color = '',
+      week = 'Default',
+    } = {},
   ) => {
     vscode.showQuickPick
       .mockImplementationOnce(pickZone(zone))
       .mockImplementationOnce(pickZone(place))
       .mockImplementationOnce(pickZone(format))
+      .mockImplementationOnce(pickZone(copyFormat))
       .mockImplementationOnce(pickZone(week));
     vscode.showInputBox.mockResolvedValueOnce(label);
     if (custom) vscode.showInputBox.mockResolvedValueOnce(custom);
@@ -1091,6 +1147,7 @@ describe('zone commands', () => {
       label: ' TYO ',
       format: '$(edit) Custom format…',
       custom: 'HH:mm',
+      copyFormat: 'rfc3339',
       color: '#4fc1ff',
       week: 'Monday',
     });
@@ -1102,6 +1159,7 @@ describe('zone commands', () => {
           timeZone: 'Asia/Tokyo',
           label: 'TYO',
           format: 'HH:mm',
+          copyFormat: 'rfc3339',
           color: '#4fc1ff',
           weekStart: 'mon',
           showInStatusBar: true,
@@ -1141,6 +1199,7 @@ describe('zone commands', () => {
     ['label', 'input', 'TYO'],
     ['format', 'pick', '$(edit) Custom format…'],
     ['custom pattern', 'input', 'HH:mm'],
+    ['copy format', 'pick', 'Default'],
     ['color', 'input', 'red'],
     ['week start', 'pick', 'Monday'],
   ] as const;
@@ -1229,7 +1288,7 @@ describe('zone commands', () => {
   it('keeps zones that are added while Add Time Zone is open', async () => {
     startClock({});
     const { state, update } = changing(['UTC']);
-    for (const name of ['Asia/Tokyo', 'Status bar and tooltip', 'Default', 'Default']) {
+    for (const name of ['Asia/Tokyo', 'Status bar and tooltip', 'Default', 'Default', 'Default']) {
       vscode.showQuickPick.mockImplementationOnce(pickZone(name));
     }
     // Label and color: the list changes while the questions are open.

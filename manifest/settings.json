@@ -69,6 +69,10 @@
                 "type": "string",
                 "description": "Preset or pattern, the same as in ownClock.format. Empty: time."
               },
+              "copyFormat": {
+                "type": "string",
+                "description": "Preset or pattern for copying from the status bar or tooltip. Empty uses ownClock.copyFormat, then ownClock.format."
+              },
               "color": {
                 "type": "string",
                 "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
@@ -96,9 +100,10 @@
                   "timeZone": "${1:Europe/London}",
                   "label": "$2",
                   "format": "$3",
-                  "color": "$4",
-                  "weekStart": "${5|default,mon|}",
-                  "showInStatusBar": "^${6|true,false|}"
+                  "copyFormat": "$4",
+                  "color": "$5",
+                  "weekStart": "${6|default,mon|}",
+                  "showInStatusBar": "^${7|true,false|}"
                 }
               },
               {
@@ -120,6 +125,7 @@
             "timeZone": "Asia/Tokyo",
             "label": "TYO",
             "format": "HH:mm",
+            "copyFormat": "rfc3339",
             "color": "#4fc1ff",
             "weekStart": "mon",
             "showInStatusBar": true
@@ -130,7 +136,7 @@
           }
         ]
       ],
-      "markdownDescription": "[Add Time Zone](command:ownClock.addTimeZone) or [Remove Time Zone](command:ownClock.removeTimeZone), or edit the list in settings.json.\n\nEvery zone appears in the comparison tables of the tooltips, in this order. A zone also appears in the status bar, right after the clock, unless `showInStatusBar` is `false`. Each status bar zone has its own tooltip.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `format`, `color`, `weekStart` and `showInStatusBar`. The label defaults to the city of the IANA name, the format to the preset `time`, the color to `#ownClock.color#`. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Copy and insert use the clicked time zone. Copy uses `#ownClock.copyFormat#` or, when empty, `#ownClock.format#`. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`.\n\nIn settings.json, press Ctrl+Space inside the list for a ready entry, and inside the quotes of `timeZone` for the names of the time zones.\n\nExample:\n\n```json\n\"ownClock.timeZones\": [\n  \"Europe/London\",\n  {\n    \"timeZone\": \"Asia/Tokyo\",\n    \"label\": \"TYO\",\n    \"format\": \"HH:mm\",\n    \"color\": \"#4fc1ff\",\n    \"weekStart\": \"mon\",\n    \"showInStatusBar\": true\n  },\n  { \"timeZone\": \"America/New_York\", \"showInStatusBar\": false }\n]\n```",
+      "markdownDescription": "[Add Time Zone](command:ownClock.addTimeZone) or [Remove Time Zone](command:ownClock.removeTimeZone), or edit the list in settings.json.\n\nEvery zone appears in the comparison tables of the tooltips, in this order. A zone also appears in the status bar, right after the clock, unless `showInStatusBar` is `false`. Each status bar zone has its own tooltip.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `format`, `copyFormat`, `color`, `weekStart` and `showInStatusBar`. The label defaults to the city of the IANA name, the format to the preset `time`, the color to `#ownClock.color#`. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Copy and insert use the clicked time zone. Copy uses the first non-empty format from the zone’s `copyFormat`, `#ownClock.copyFormat#` and `#ownClock.format#`. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`.\n\nIn settings.json, press Ctrl+Space inside the list for a ready entry, and inside the quotes of `timeZone` for the names of the time zones.\n\nExample:\n\n```json\n\"ownClock.timeZones\": [\n  \"Europe/London\",\n  {\n    \"timeZone\": \"Asia/Tokyo\",\n    \"label\": \"TYO\",\n    \"format\": \"HH:mm\",\n    \"copyFormat\": \"rfc3339\",\n    \"color\": \"#4fc1ff\",\n    \"weekStart\": \"mon\",\n    \"showInStatusBar\": true\n  },\n  { \"timeZone\": \"America/New_York\", \"showInStatusBar\": false }\n]\n```",
       "defaultSnippets": [
         {
           "label": "Time zones with one entry",
@@ -139,9 +145,10 @@
               "timeZone": "${1:Europe/London}",
               "label": "$2",
               "format": "$3",
-              "color": "$4",
-              "weekStart": "${5|default,mon|}",
-              "showInStatusBar": "^${6|true,false|}"
+              "copyFormat": "$4",
+              "color": "$5",
+              "weekStart": "${6|default,mon|}",
+              "showInStatusBar": "^${7|true,false|}"
             }
           ]
         }
@@ -262,16 +269,16 @@
       "enumDescriptions": [
         "Copy the date and time to the clipboard.",
         "Insert the date and time at the cursor, with the list of formats.",
-        "Nothing; the clock is only a display."
+        "Nothing; zone names in the tooltip still copy their time."
       ],
-      "markdownDescription": "Action for a click on the clock. `insert` opens the list of the command **Own Clock: Insert Date and Time**, see `#ownClock.insertFormats#`."
+      "markdownDescription": "Action for a click on the status bar clock. Clicking a zone name in the tooltip always copies the time in that zone using its `copyFormat` or the global copy settings. `insert` opens the list of the command **Own Clock: Insert Date and Time**, see `#ownClock.insertFormats#`."
     },
     "ownClock.copyFormat": {
       "type": "string",
       "order": 20,
       "default": "",
       "examples": ["iso", "rfc3339", "YYYY-MM-DD HH:mm:ss"],
-      "markdownDescription": "Format for the command **Own Clock: Copy Date and Time** and for a click with `\"ownClock.clickAction\": \"copy\"`: a preset or a pattern, the same as in `#ownClock.format#`.\n\nEmpty: the format of the clock. For example, the clock can show `HH:mm` and copy `rfc3339`."
+      "markdownDescription": "Format for the command **Own Clock: Copy Date and Time**, for zone links in the tooltip and for a click with `\"ownClock.clickAction\": \"copy\"`: a preset or a pattern, the same as in `#ownClock.format#`.\n\nA zone’s own `copyFormat` takes precedence. An empty global value uses the main clock format. For example, the clock can show `HH:mm` and copy `rfc3339`."
     },
     "ownClock.insertFormats": {
       "type": "array",

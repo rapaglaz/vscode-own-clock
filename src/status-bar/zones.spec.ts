@@ -20,6 +20,7 @@ const zone = (timeZone: string, label = '', format = '', color = '') => ({
   timeZone,
   label,
   format,
+  copyFormat: '',
   color,
   weekStart: 'default' as const,
   showInStatusBar: true,

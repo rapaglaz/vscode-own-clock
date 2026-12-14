@@ -1,3 +1,4 @@
+import { COPY_COMMAND } from '../commands/ids';
 import { resolveSchedules, workStatus } from '../date-time/work-hours';
 import { isoWeekOf, monthGrid } from '../date-time/calendar';
 import { toCssColor } from './color';
@@ -76,7 +77,7 @@ type ZoneSnapshot = {
   timeZone: string;
   parts: ZonedParts;
   offset: number;
-  label: string;
+  copyLink: string;
   time: string;
   status: string | undefined;
 };
@@ -96,7 +97,7 @@ export function createTooltipRenderer(
       parts,
       status: workStatus(parts, context.schedules.get(timeZone)),
       offset: offsetMinutesFromParts(date, parts),
-      label: escapeHtml(zoneLabel(name)),
+      copyLink: zoneCopyLink(timeZone, name),
       time:
         context.zones.size > 1
           ? escapeHtml(formatZoneTime(date, { locale, hourCycle, timeZone }))
@@ -212,6 +213,11 @@ function settingColor(value: string, config: ClockConfig): string {
   return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
 }
 
+function zoneCopyLink(timeZone: string, name: string): string {
+  const args = encodeURIComponent(JSON.stringify([{ timeZone }]));
+  return `<a href="command:${COPY_COMMAND}?${args}" title="Copy time">$(globe) ${escapeHtml(zoneLabel(name))}</a>`;
+}
+
 function zoneTable(
   current: ZoneSnapshot,
   zones: ReadonlyMap<string, ZoneSnapshot>,
@@ -225,7 +231,7 @@ function zoneTable(
     const difference = formatOffsetDifference(zone.offset - current.offset);
     const marker = showHours ? `<td>${CELL_PADDING}${zone.status ?? '—'}</td>` : '';
     rows.push(
-      `<tr><td>${CELL_PADDING}$(globe) ${zone.label}</td><td>${CELL_PADDING}${zone.time}</td><td>${CELL_PADDING}${escapeHtml(difference)}</td>${marker}</tr>`,
+      `<tr><td>${CELL_PADDING}${zone.copyLink}</td><td>${CELL_PADDING}${zone.time}</td><td>${CELL_PADDING}${escapeHtml(difference)}</td>${marker}</tr>`,
     );
   }
   return [

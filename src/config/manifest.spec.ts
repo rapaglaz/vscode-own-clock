@@ -68,6 +68,7 @@ describe('settings manifest', () => {
       timeZone: expect.stringMatching(/^\$\{\d+:[^}]+\}$/),
       label: expect.any(String),
       format: expect.any(String),
+      copyFormat: expect.any(String),
       color: expect.any(String),
       weekStart: expect.stringMatching(/^\$\{\d+\|default,mon\|\}$/),
       showInStatusBar: expect.stringMatching(/^\^\$\{\d+\|true,false\|\}$/),

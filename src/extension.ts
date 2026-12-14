@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { addTimeZone, removeTimeZone } from './commands/time-zones';
+import { COPY_COMMAND } from './commands/ids';
 import { copyDateTime } from './commands/copy';
 import { insertDateTime } from './commands/insert';
 import { CONFIG_KEYS, CONFIG_SECTION, readConfig, ZONE_KEY } from './config/read';
@@ -7,7 +8,6 @@ import type { ClickAction, ClockConfig } from './config/types';
 import { clearFormatterCache } from './date-time/formatter-cache';
 import { createClock } from './status-bar/clock';
 
-const COPY_COMMAND = 'ownClock.copy';
 const INSERT_COMMAND = 'ownClock.insert';
 const TOGGLE_COMMAND = 'ownClock.toggle';
 

@@ -22,6 +22,8 @@ export type TimeZoneEntry = {
   label: string;
   /** Preset or pattern; empty means the `time` preset. */
   format: string;
+  /** Empty inherits the global copy format. */
+  copyFormat: string;
   /** Hex color, CSS color name or theme color ID. Empty uses the main clock color. */
   color: string;
   /** First day of the tooltip calendar; `default` follows the territory of the time zone. */

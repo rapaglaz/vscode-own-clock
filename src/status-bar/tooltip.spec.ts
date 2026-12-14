@@ -47,8 +47,8 @@ describe('createTooltipRenderer', () => {
     );
     expect(render()).toContain('Week 50 · Europe/Kyiv \\(UTC\\+2\\)');
     const tokyo = render({ timeZone: 'Asia/Tokyo', firstDay: 1, configuredName: 'Asia/Tokyo' });
-    expect(tokyo).toContain('$(globe) Kyiv</td>');
-    expect(tokyo).not.toContain('Kiev');
+    expect(tokyo).toContain('$(globe) Kyiv</a></td>');
+    expect(tokyo).not.toContain('$(globe) Kiev');
   });
 
   it('shows the calendar of the month with today in the red of the theme', () => {
@@ -154,13 +154,13 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Time</th>');
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Difference</th>');
     expect(text).toContain(
-      '<td>&nbsp;&nbsp;$(globe) New York</td><td>&nbsp;&nbsp;Sat 17:41</td><td>&nbsp;&nbsp;-5 h</td>',
+      '$(globe) New York</a></td><td>&nbsp;&nbsp;Sat 17:41</td><td>&nbsp;&nbsp;-5 h</td>',
     );
     expect(text).toContain(
-      '<td>&nbsp;&nbsp;$(globe) Tokyo</td><td>&nbsp;&nbsp;Sun 07:41</td><td>&nbsp;&nbsp;+9 h</td>',
+      '$(globe) Tokyo</a></td><td>&nbsp;&nbsp;Sun 07:41</td><td>&nbsp;&nbsp;+9 h</td>',
     );
     expect(text).toContain(
-      '<td>&nbsp;&nbsp;$(globe) Broken Hill</td><td>&nbsp;&nbsp;Sun 09:11</td><td>&nbsp;&nbsp;+10 h 30 min</td>',
+      '$(globe) Broken Hill</a></td><td>&nbsp;&nbsp;Sun 09:11</td><td>&nbsp;&nbsp;+10 h 30 min</td>',
     );
   });
 
@@ -209,7 +209,7 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
     expect(text).toContain('<b>13</b>');
     expect(text).toContain(
-      '<td>&nbsp;&nbsp;$(globe) London</td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
+      '$(globe) London</a></td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
     );
     expect(text).not.toContain('$(globe) Tokyo');
     expect(text).toMatch(/_Click to copy in this time zone_$/);
