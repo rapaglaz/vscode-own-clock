@@ -33,7 +33,8 @@ function measure(seconds, count) {
     format: seconds ? 'rfc3339' : 'time',
     locale: 'pl-PL',
     timeZone: 'UTC',
-    statusBarTimeZones: zones.slice(0, count),
+    workHours: process.env.OWN_CLOCK_BENCH_WORK_HOURS ?? '',
+    timeZones: zones.slice(0, count),
   };
   let now = Date.parse('2026-12-12T08:00:00Z');
   class ClockDate extends Date {
@@ -48,6 +49,7 @@ function measure(seconds, count) {
   const items = [];
   const noop = () => {};
   const vscode = {
+    ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 },
     StatusBarAlignment: { Right: 2 },
     MarkdownString: class {
       constructor(value) {
@@ -61,9 +63,13 @@ function measure(seconds, count) {
         return item;
       },
       onDidChangeWindowState: noop,
+      onDidChangeActiveTextEditor: noop,
     },
     workspace: {
-      getConfiguration: () => ({ get: key => settings[key] }),
+      getConfiguration: () => ({
+        get: key => settings[key],
+        inspect: key => (key in settings ? { globalValue: settings[key] } : {}),
+      }),
       onDidChangeConfiguration: noop,
     },
     commands: { registerCommand: noop, executeCommand: noop },

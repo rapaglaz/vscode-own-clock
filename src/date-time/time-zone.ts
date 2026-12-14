@@ -122,11 +122,16 @@ export function offsetMinutesFromParts(date: Date, parts: ZonedParts): number {
   return Math.round((wallClock - instant) / 60_000);
 }
 
+// A configured alias can belong to a different territory than the canonical name.
+export function zoneTerritory(name: string, canonical: string) {
+  return TIME_ZONE_TERRITORIES[name] ?? TIME_ZONE_TERRITORIES[canonical];
+}
+
 /**
  * Time zones for the tooltip: canonical names mapped to the first configured spelling, without the
  * time zone of the clock, because a second line with the same time gives no information.
  */
-export function resolveExtraZones(
+export function resolveComparisonZones(
   clockZone: string,
   zones: readonly string[],
 ): Map<string, string> {

@@ -14,16 +14,19 @@ import {
 import { CONFIG_SECTION, readConfig } from './read';
 
 const get = vi.hoisted(() => vi.fn());
-vi.mock('vscode', () => ({ workspace: { getConfiguration: () => ({ get }) } }));
+vi.mock('vscode', () => ({
+  workspace: { getConfiguration: () => ({ get }) },
+}));
 
 describe('settings manifest', () => {
-  const zone = properties['ownClock.statusBarTimeZones'].items.anyOf.find(
+  const zone = properties['ownClock.timeZones'].items.anyOf.find(
     item => item.properties,
   )?.properties;
 
   it('declares the same defaults and keys that the extension reads', () => {
-    // VS Code reads the menu condition directly, outside readConfig.
+    // VS Code reads the menu condition directly.
     const { 'ownClock.insertInContextMenu': menu, ...settings } = properties;
+    expect(properties).not.toHaveProperty(['ownClock.extraTimeZones']);
     expect(menu.default).toBe(false);
     const defaults = Object.fromEntries(
       Object.entries(settings).map(([key, setting]) => [
@@ -51,11 +54,36 @@ describe('settings manifest', () => {
     }
   });
 
+  it('offers matching full entries and a tooltip-only entry with boolean visibility', () => {
+    const setting = properties['ownClock.timeZones'];
+    const object = setting.items.anyOf.find(item => item.properties);
+    expect(object?.required).toContain('timeZone');
+    const bodies = object?.defaultSnippets?.map(snippet => snippet.body) ?? [];
+    const full = bodies.find(body => body.showInStatusBar !== false);
+    const tooltipOnly = bodies.find(body => body.showInStatusBar === false);
+    expect(full).toEqual({
+      timeZone: expect.stringMatching(/^\$\{\d+:[^}]+\}$/),
+      label: expect.any(String),
+      format: expect.any(String),
+      color: expect.any(String),
+      weekStart: expect.stringMatching(/^\$\{\d+\|default,mon\|\}$/),
+      showInStatusBar: expect.stringMatching(/^\^\$\{\d+\|true,false\|\}$/),
+    });
+    expect(tooltipOnly).toEqual({ timeZone: full?.timeZone, showInStatusBar: false });
+    expect(setting.defaultSnippets.map(snippet => snippet.body)).toContainEqual([full]);
+    for (const body of [...bodies, ...setting.defaultSnippets.flatMap(snippet => snippet.body)]) {
+      expect(body.timeZone).toBeTruthy();
+      expect(zone && Object.keys(zone)).toEqual(expect.arrayContaining(Object.keys(body)));
+      const choices = /^\$\{\d+\|(.*)\|\}$/.exec(String(body.weekStart ?? ''))?.[1]?.split(',');
+      for (const choice of choices ?? []) expect(zone?.weekStart.enum).toContain(choice);
+    }
+  });
+
   it('accepts the week start choices of additional clocks', () => {
-    if (!zone) throw new Error('Missing status bar time zone settings');
+    if (!zone) throw new Error('Missing time zone settings');
     for (const weekStart of zone.weekStart.enum) {
-      const config = normalizeConfig({ statusBarTimeZones: [{ timeZone: 'UTC', weekStart }] });
-      expect(config.statusBarTimeZones[0]?.weekStart).toBe(weekStart || 'default');
+      const config = normalizeConfig({ timeZones: [{ timeZone: 'UTC', weekStart }] });
+      expect(config.timeZones[0]?.weekStart).toBe(weekStart || 'default');
     }
   });
 
@@ -111,4 +139,23 @@ it('declares separate entry points for the desktop and web hosts', () => {
     main: './dist/extension.js',
     browser: './dist/extension-web.js',
   });
+});
+
+it('accepts the same wall clock ranges in the schema and at runtime', () => {
+  const schema = properties['ownClock.workHours'];
+  for (const value of [
+    '',
+    '00:00-23:59',
+    '22:00-06:00',
+    '09:00-17:00',
+    '9:00-17:00',
+    '24:00-12:00',
+    '09:60-17:00',
+    '09:00-09:00',
+    ' 09:00-17:00',
+  ]) {
+    const valid = ['', '00:00-23:59', '22:00-06:00', '09:00-17:00'].includes(value);
+    expect(new RegExp(schema.pattern).test(value), value).toBe(valid);
+    expect(normalizeConfig({ workHours: value }).workHours).toBe(valid ? value : '');
+  }
 });

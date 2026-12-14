@@ -17,8 +17,8 @@ describe('normalizeConfig', () => {
       color: '',
       locale: '',
       timeZone: '',
-      extraTimeZones: [],
-      statusBarTimeZones: [],
+      workHours: '',
+      timeZones: [],
       statusBarTimeZoneSeparator: '',
       statusBarTimeZoneSeparatorColor: '',
       tooltipCalendar: true,
@@ -44,10 +44,10 @@ describe('normalizeConfig', () => {
         color: '#9cdcfe',
         locale: 'de-DE',
         timeZone: 'Europe/Berlin',
-        extraTimeZones: ['Asia/Tokyo'],
-        statusBarTimeZones: [
+        timeZones: [
           'Europe/London',
           { timeZone: 'Asia/Tokyo', label: 'TYO', color: '#4fc1ff', weekStart: 'mon' },
+          { timeZone: 'America/New_York', showInStatusBar: false },
         ],
         statusBarTimeZoneSeparator: '|',
         statusBarTimeZoneSeparatorColor: 'statusBar.foreground',
@@ -70,10 +70,32 @@ describe('normalizeConfig', () => {
       color: '#9cdcfe',
       locale: 'de-DE',
       timeZone: 'Europe/Berlin',
-      extraTimeZones: ['Asia/Tokyo'],
-      statusBarTimeZones: [
-        { timeZone: 'Europe/London', label: '', format: '', color: '', weekStart: 'default' },
-        { timeZone: 'Asia/Tokyo', label: 'TYO', format: '', color: '#4fc1ff', weekStart: 'mon' },
+      workHours: '',
+      timeZones: [
+        {
+          timeZone: 'Europe/London',
+          label: '',
+          format: '',
+          color: '',
+          weekStart: 'default',
+          showInStatusBar: true,
+        },
+        {
+          timeZone: 'Asia/Tokyo',
+          label: 'TYO',
+          format: '',
+          color: '#4fc1ff',
+          weekStart: 'mon',
+          showInStatusBar: true,
+        },
+        {
+          timeZone: 'America/New_York',
+          label: '',
+          format: '',
+          color: '',
+          weekStart: 'default',
+          showInStatusBar: false,
+        },
       ],
       statusBarTimeZoneSeparator: '|',
       statusBarTimeZoneSeparatorColor: 'statusBar.foreground',
@@ -100,8 +122,7 @@ describe('normalizeConfig', () => {
         color: null,
         locale: [],
         timeZone: 1,
-        extraTimeZones: 'Asia/Tokyo',
-        statusBarTimeZones: 'Asia/Tokyo',
+        timeZones: 'Asia/Tokyo',
         statusBarTimeZoneSeparator: 1,
         statusBarTimeZoneSeparatorColor: 2,
         tooltipCalendar: 'yes',
@@ -126,29 +147,48 @@ describe('normalizeConfig', () => {
     expect(normalizeConfig({ priority: Number.POSITIVE_INFINITY }).priority).toBe(DEFAULT_PRIORITY);
   });
 
-  it('drops extra time zones which are not strings', () => {
-    expect(normalizeConfig({ extraTimeZones: ['Asia/Tokyo', 7, 'UTC'] }).extraTimeZones).toEqual([
-      'Asia/Tokyo',
-      'UTC',
-    ]);
-  });
-
-  it('drops wrong entries of the status bar time zones and keeps the others', () => {
+  it('drops wrong time zone entries and keeps the others', () => {
     expect(
       normalizeConfig({
-        statusBarTimeZones: [
+        timeZones: [
           'Asia/Tokyo',
           42,
           null,
           { label: 'no zone' },
           { timeZone: 7 },
-          { timeZone: 'Europe/London', label: 3, format: 'HH:mm', color: false, weekStart: 7 },
+          {
+            timeZone: 'Europe/London',
+            label: 3,
+            format: 'HH:mm',
+            color: false,
+            weekStart: 7,
+            showInStatusBar: 'no',
+          },
         ],
-      }).statusBarTimeZones,
+      }).timeZones,
     ).toEqual([
-      { timeZone: 'Asia/Tokyo', label: '', format: '', color: '', weekStart: 'default' },
-      { timeZone: 'Europe/London', label: '', format: 'HH:mm', color: '', weekStart: 'default' },
+      {
+        timeZone: 'Asia/Tokyo',
+        label: '',
+        format: '',
+        color: '',
+        weekStart: 'default',
+        showInStatusBar: true,
+      },
+      {
+        timeZone: 'Europe/London',
+        label: '',
+        format: 'HH:mm',
+        color: '',
+        weekStart: 'default',
+        showInStatusBar: true,
+      },
     ]);
+  });
+
+  it('ignores the removed extra time zones', () => {
+    const settings = { timeZone: 'UTC', extraTimeZones: ['Europe/Berlin'] };
+    expect(normalizeConfig(settings).timeZones).toEqual([]);
   });
 
   it('keeps an empty list of insert formats', () => {

@@ -1,4 +1,4 @@
-export type TickUnit = 'second' | 'minute';
+type TickUnit = 'second' | 'minute';
 
 const UNIT_MS: Record<TickUnit, number> = {
   second: 1_000,

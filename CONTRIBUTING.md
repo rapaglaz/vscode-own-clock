@@ -11,16 +11,16 @@ mise run install
 
 ## Tasks
 
-| Task                         | Description                                             |
-| ---------------------------- | ------------------------------------------------------- |
-| `mise run check`             | Formatting, types, tests, build and package, same as CI |
-| `mise run typecheck`         | Check types with tsc                                    |
-| `mise run test`              | Run the unit tests with Vitest                          |
-| `mise run build`             | Bundle the extension with esbuild (production)          |
-| `mise run pack`              | Build and verify the `.vsix` package                    |
-| `mise run format:check`      | Check formatting with Prettier                          |
-| `mise run format:write`      | Format files with Prettier                              |
-| `mise run changelog:preview` | Print the notes of the next release                     |
+| Task                         | Description                                                              |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `mise run check`             | Check formatting and types, run unit tests, build and verify the package |
+| `mise run typecheck`         | Check types with tsc                                                     |
+| `mise run test`              | Run the unit tests with Vitest                                           |
+| `mise run build`             | Bundle the extension with esbuild (production)                           |
+| `mise run pack`              | Build and verify the `.vsix` package                                     |
+| `mise run format:check`      | Check formatting with Prettier                                           |
+| `mise run format:write`      | Format files with Prettier                                               |
+| `mise run changelog:preview` | Print the notes of the next release                                      |
 
 `mise tasks ls` lists all tasks. `pnpm run test:watch` runs Vitest in watch mode.
 
@@ -32,7 +32,7 @@ mise run install
 
 Run `pnpm run test:host` to build the extension and test it in the minimum VS Code version declared in `engines.vscode`. The first run downloads VS Code into `.vscode-test/`. The test uses a separate profile with other installed extensions disabled. It checks activation, the default format, command registration, toggling and date insertion in an untitled editor.
 
-On headless Linux, use `xvfb-run -a pnpm run test:host`. CI runs the same test using the production build from `mise run check`.
+On headless Linux, use `xvfb-run -a pnpm run test:host`. CI runs the host test separately after `mise run check`. It reuses the production build.
 
 ## Web extension smoke test
 
@@ -54,15 +54,17 @@ Run `pnpm run bench` to build the production bundle and measure scheduled update
 
 After 100 warm-up ticks per scenario, the script collects 300 minute samples or 3,000 second samples. Second samples exclude full-minute refreshes. The table shows the median and 95th percentile in microseconds and the final combined UTF-8 size of the tooltip strings.
 
+Use `OWN_CLOCK_BENCH_WORK_HOURS=09:00-17:00 pnpm run bench` to measure the same updates with work hours enabled.
+
 Compare several runs on the same machine with the same Node and ICU versions. The script simulates the VS Code API and time. It measures synchronous extension work only, excluding timer latency, communication with VS Code and UI rendering. Tooltip bytes measure text size, not heap usage.
 
 ## Structure
 
 - `src/extension.ts` activates the extension and registers commands and listeners.
-- `src/config/` reads settings from VS Code and normalizes them for the clock.
+- `src/config/` reads and normalizes settings and selects the scope for time zone edits.
 - `src/date-time/` handles formatting, calendar calculations and time zone data.
 - `src/status-bar/` manages clock items, tick scheduling, icons, colors and tooltips.
-- `src/commands/` handles copying and inserting date and time.
+- `src/commands/` handles copy, insert, Add Time Zone and Remove Time Zone.
 - `*.spec.ts` files are next to the source.
 
 Edit the settings schema in `manifest/settings.json`. The build adds the time zone choices from

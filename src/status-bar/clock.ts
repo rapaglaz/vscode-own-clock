@@ -49,7 +49,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     const renderTooltip = refreshMinute ? createTooltipRenderer(now, tooltipContext) : undefined;
     if (renderTooltip) {
       // The main clock's accessible label and all tooltips show time to minute precision.
-      item.accessibilityInformation = { label: formatAccessibleDateTime(now, config) };
+      item.accessibilityInformation = {
+        label: formatAccessibleDateTime(now, config) + renderTooltip.accessibleHours,
+      };
       item.tooltip = buildTooltip(renderTooltip());
     }
     for (const { zone, item } of zoneItems) {
@@ -111,11 +113,13 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     const separatorText = config.statusBarTimeZoneSeparator.trim();
     if (moved || zonesChanged) {
       zoneItems.forEach(disposeZoneItem);
-      zoneItems = resolveStatusBarZones(config.statusBarTimeZones).map((zone, index) => ({
-        zone,
-        separator: separatorText ? createSeparatorItem(config, zone, index) : undefined,
-        item: createZoneItem(config, zone, index),
-      }));
+      zoneItems = resolveStatusBarZones(config.timeZones.filter(zone => zone.showInStatusBar)).map(
+        (zone, index) => ({
+          zone,
+          separator: separatorText ? createSeparatorItem(config, zone, index) : undefined,
+          item: createZoneItem(config, zone, index),
+        }),
+      );
     }
     zoneItems.forEach((entry, index) => {
       const { zone, item } = entry;

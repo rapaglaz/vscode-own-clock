@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
+import { addTimeZone, removeTimeZone } from './commands/time-zones';
 import { copyDateTime } from './commands/copy';
 import { insertDateTime } from './commands/insert';
-import { CONFIG_KEYS, CONFIG_SECTION, readConfig } from './config/read';
+import { CONFIG_KEYS, CONFIG_SECTION, readConfig, ZONE_KEY } from './config/read';
 import type { ClickAction, ClockConfig } from './config/types';
 import { clearFormatterCache } from './date-time/formatter-cache';
 import { createClock } from './status-bar/clock';
@@ -13,8 +14,6 @@ const TOGGLE_COMMAND = 'ownClock.toggle';
 const FORMATTER_SETTINGS: readonly (keyof ClockConfig)[] = [
   'locale',
   'timeZone',
-  'extraTimeZones',
-  'statusBarTimeZones',
   'hourCycle',
   'format',
 ];
@@ -31,7 +30,12 @@ const HIDDEN_KEY = 'ownClock.hidden';
 const HIDDEN_CONTEXT = 'ownClock.hidden';
 
 export function activate(context: vscode.ExtensionContext): void {
-  let config = readConfig();
+  function activeFolder() {
+    const uri = vscode.window.activeTextEditor?.document?.uri;
+    return uri ? vscode.workspace.getWorkspaceFolder(uri)?.uri : undefined;
+  }
+  let folder = activeFolder();
+  let config = readConfig(folder);
   let hidden = context.globalState.get(HIDDEN_KEY) === true;
   const clock = createClock(config, hidden);
 
@@ -41,6 +45,16 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     clock,
+    vscode.window.onDidChangeActiveTextEditor(() => {
+      const next = activeFolder();
+      if (next?.toString() === folder?.toString()) return;
+      folder = next;
+      config = readConfig(folder);
+      clearFormatterCache();
+      applyConfig(true);
+    }),
+    vscode.commands.registerCommand('ownClock.addTimeZone', () => addTimeZone(config, folder)),
+    vscode.commands.registerCommand('ownClock.removeTimeZone', () => removeTimeZone(folder)),
     { dispose: clearFormatterCache },
     vscode.workspace.onDidChangeConfiguration(event => {
       if (!event.affectsConfiguration(CONFIG_SECTION)) {
@@ -53,14 +67,15 @@ export function activate(context: vscode.ExtensionContext): void {
       if (changed.length === 0) {
         return;
       }
-      config = readConfig();
+      config = readConfig(folder);
       if (changed.every(key => key === 'copyFormat' || key === 'insertFormats')) {
         return;
       }
-      if (FORMATTER_SETTINGS.some(key => changed.includes(key))) {
+      const zonesChanged = changed.includes(ZONE_KEY);
+      if (zonesChanged || FORMATTER_SETTINGS.some(key => changed.includes(key))) {
         clearFormatterCache();
       }
-      applyConfig(changed.includes('statusBarTimeZones'));
+      applyConfig(zonesChanged);
     }),
     // The schedule catches up within seconds after sleep; the window focus corrects it at once.
     vscode.window.onDidChangeWindowState(state => {

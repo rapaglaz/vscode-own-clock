@@ -4,7 +4,7 @@ import {
   CURRENT_ZONE_NAMES,
   effectiveTimeZone,
   offsetMinutesFromParts,
-  resolveExtraZones,
+  resolveComparisonZones,
   resolveTimeZone,
   zonedParts,
   zoneLabel,
@@ -112,10 +112,10 @@ describe('zoneLabel', () => {
   });
 });
 
-describe('resolveExtraZones', () => {
+describe('resolveComparisonZones', () => {
   it('returns canonical names without invalid entries and duplicates', () => {
     expect(
-      resolveExtraZones('UTC', [
+      resolveComparisonZones('UTC', [
         'asia/tokyo',
         'Mars/Olympus_Mons',
         'Asia/Tokyo',
@@ -130,7 +130,7 @@ describe('resolveExtraZones', () => {
   });
 
   it('leaves out the time zone of the clock', () => {
-    expect(resolveExtraZones('Europe/Berlin', ['europe/berlin', 'UTC'])).toEqual(
+    expect(resolveComparisonZones('Europe/Berlin', ['europe/berlin', 'UTC'])).toEqual(
       new Map([['UTC', 'UTC']]),
     );
   });

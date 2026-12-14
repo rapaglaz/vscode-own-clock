@@ -1,3 +1,4 @@
+import { resolveSchedules, workStatus } from '../date-time/work-hours';
 import { isoWeekOf, monthGrid } from '../date-time/calendar';
 import { toCssColor } from './color';
 import {
@@ -14,7 +15,7 @@ import {
   configuredZoneName,
   effectiveTimeZone,
   offsetMinutesFromParts,
-  resolveExtraZones,
+  resolveComparisonZones,
   resolveTimeZone,
   zonedParts,
   zoneLabel,
@@ -45,26 +46,27 @@ const CELL_PADDING = '&nbsp;&nbsp;';
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
 
-/** Shared comparison order for all tooltips: main clock, status bar clocks, then extra zones. */
+/** Shared comparison order for all tooltips: main clock, then ownClock.timeZones in order. */
 export function resolveTooltipContext(
   config: ClockConfig,
   mainZone = effectiveTimeZone(config.timeZone),
 ) {
-  const additionalZones = [
-    ...config.statusBarTimeZones.map(zone => zone.timeZone),
-    ...config.extraTimeZones,
-  ];
+  const additionalZones = config.timeZones.map(zone => zone.timeZone);
   // A configured name that Intl rejects falls back to another zone, so it must not label that zone.
   const mainName = configuredZoneName(
     resolveTimeZone(config.timeZone) === mainZone ? config.timeZone : '',
     mainZone,
   );
-  const zones = new Map([[mainZone, mainName], ...resolveExtraZones(mainZone, additionalZones)]);
+  const zones = new Map([
+    [mainZone, mainName],
+    ...resolveComparisonZones(mainZone, additionalZones),
+  ]);
   const firstDay = config.tooltipCalendar ? resolveWeekStart(config.weekStart, config.locale) : 1;
   return {
     config: { ...config, timeZone: mainZone, locale: resolveLocale(config.locale) ?? '' },
     firstDay,
     zones,
+    schedules: resolveSchedules(config, zones),
     // Keep only the latest local date per zone and week start. Settings replace this context.
     calendars: new Map<string, { date: string; markdown: string }>(),
   };
@@ -76,6 +78,7 @@ type ZoneSnapshot = {
   offset: number;
   label: string;
   time: string;
+  status: string | undefined;
 };
 
 /** Share wall times and offsets across all tooltips for this refresh only. */
@@ -91,6 +94,7 @@ export function createTooltipRenderer(
     zones.set(timeZone, {
       timeZone,
       parts,
+      status: workStatus(parts, context.schedules.get(timeZone)),
       offset: offsetMinutesFromParts(date, parts),
       label: escapeHtml(zoneLabel(name)),
       time:
@@ -100,7 +104,9 @@ export function createTooltipRenderer(
     });
   }
 
-  return (zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName'>): string => {
+  const render = (
+    zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName'>,
+  ): string => {
     const timeZone = zone?.timeZone ?? config.timeZone;
     const current = zones.get(timeZone);
     if (!current) {
@@ -121,7 +127,7 @@ export function createTooltipRenderer(
       sections.push(cached.markdown);
     }
     if (zones.size > 1) {
-      sections.push(zoneTable(current, zones));
+      sections.push(zoneTable(current, zones, context.schedules.size > 0));
     }
     const hints = zone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
     const hint = hints[config.clickAction];
@@ -130,6 +136,16 @@ export function createTooltipRenderer(
     }
     return sections.join(SECTION_RULE);
   };
+
+  // Tooltip-only zones have no focusable item of their own.
+  let accessibleHours = '';
+  if (zones.size > 1 && context.schedules.size) {
+    for (const [id, zone] of zones) {
+      if (id !== config.timeZone && zone.status)
+        accessibleHours += `, ${zoneLabel(context.zones.get(id) ?? id)}: ${zone.status}`;
+    }
+  }
+  return Object.assign(render, { accessibleHours });
 }
 
 /**
@@ -196,15 +212,20 @@ function settingColor(value: string, config: ClockConfig): string {
   return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
 }
 
-function zoneTable(current: ZoneSnapshot, zones: ReadonlyMap<string, ZoneSnapshot>): string {
+function zoneTable(
+  current: ZoneSnapshot,
+  zones: ReadonlyMap<string, ZoneSnapshot>,
+  showHours: boolean,
+): string {
   const rows: string[] = [];
   for (const zone of zones.values()) {
     if (zone === current) {
       continue;
     }
     const difference = formatOffsetDifference(zone.offset - current.offset);
+    const marker = showHours ? `<td>${CELL_PADDING}${zone.status ?? '—'}</td>` : '';
     rows.push(
-      `<tr><td>${CELL_PADDING}$(globe) ${zone.label}</td><td>${CELL_PADDING}${zone.time}</td><td>${CELL_PADDING}${escapeHtml(difference)}</td></tr>`,
+      `<tr><td>${CELL_PADDING}$(globe) ${zone.label}</td><td>${CELL_PADDING}${zone.time}</td><td>${CELL_PADDING}${escapeHtml(difference)}</td>${marker}</tr>`,
     );
   }
   return [
@@ -213,7 +234,7 @@ function zoneTable(current: ZoneSnapshot, zones: ReadonlyMap<string, ZoneSnapsho
     '',
     // VS Code preserves the width attribute on tables in Markdown tooltips.
     '<table width="100%">',
-    `<thead><tr><th align="left">${CELL_PADDING}Time zone</th><th align="left">${CELL_PADDING}Time</th><th align="left">${CELL_PADDING}Difference</th></tr></thead>`,
+    `<thead><tr><th align="left">${CELL_PADDING}Time zone</th><th align="left">${CELL_PADDING}Time</th><th align="left">${CELL_PADDING}Difference</th>${showHours ? `<th align="left">${CELL_PADDING}Work hours</th>` : ''}</tr></thead>`,
     '<tbody>',
     ...rows,
     '</tbody>',

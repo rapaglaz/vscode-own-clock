@@ -53,6 +53,16 @@
         "category": "Own Clock"
       },
       {
+        "command": "ownClock.addTimeZone",
+        "title": "Add Time Zone",
+        "category": "Own Clock"
+      },
+      {
+        "command": "ownClock.removeTimeZone",
+        "title": "Remove Time Zone",
+        "category": "Own Clock"
+      },
+      {
         "command": "ownClock.toggle",
         "title": "Toggle Clock",
         "category": "Own Clock"

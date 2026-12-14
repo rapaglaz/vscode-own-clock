@@ -12,8 +12,9 @@ const ICON_ID = /^(?:([A-Za-z0-9-]+(?:~[A-Za-z]+)?)|\$\(([A-Za-z0-9-]+(?:~[A-Za-
 
 /**
  * Returns the icon as text for the status bar, or an empty string for no icon. A custom value is
- * an icon id: a codicon or an icon of another extension. Text, emoji and glyphs of icon fonts
- * such as Nerd Fonts are not possible, because the status bar uses the font of the system.
+ * a codicon ID or an icon ID contributed by another extension. Only the syntax is checked. Text,
+ * emoji and glyphs of icon fonts such as Nerd Fonts are not possible, because the status bar uses
+ * the font of the system.
  */
 export function resolveIcon(mode: IconMode, customIcon: string): string {
   switch (mode) {

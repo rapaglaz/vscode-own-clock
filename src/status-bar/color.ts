@@ -1,6 +1,6 @@
 import { CSS_NAMED_COLORS } from './css-named-colors';
 
-export type ParsedColor =
+type ParsedColor =
   { kind: 'default' } | { kind: 'hex'; value: string } | { kind: 'theme'; id: string };
 
 // Same forms as CSS: #rgb, #rgba, #rrggbb and #rrggbbaa.

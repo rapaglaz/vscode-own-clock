@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { normalizeConfig, type RawConfig } from '../config/normalize';
 import { createTooltipRenderer, escapeMarkdown, resolveTooltipContext } from './tooltip';
 
+const tooltipOnly = (...names: string[]) =>
+  names.map(timeZone => ({ timeZone, showInStatusBar: false }));
+
 // vitest.config.mts sets TZ=UTC, so local time is UTC here.
 const SATURDAY_EVENING = new Date(2026, 11, 12, 22, 41, 7);
 
@@ -37,7 +40,7 @@ describe('createTooltipRenderer', () => {
   });
 
   it('names a renamed system zone with its current IANA name, not the name of ICU', () => {
-    const config = normalizeConfig({ locale: 'en-US', statusBarTimeZones: ['Asia/Tokyo'] });
+    const config = normalizeConfig({ locale: 'en-US', timeZones: ['Asia/Tokyo'] });
     const render = createTooltipRenderer(
       SATURDAY_EVENING,
       resolveTooltipContext(config, 'Europe/Kiev'),
@@ -144,7 +147,7 @@ describe('createTooltipRenderer', () => {
     const text = tooltip({
       locale: 'en-GB',
       hourCycle: '24h',
-      extraTimeZones: ['America/New_York', 'Asia/Tokyo', 'Australia/Broken_Hill'],
+      timeZones: tooltipOnly('America/New_York', 'Asia/Tokyo', 'Australia/Broken_Hill'),
     });
     expect(text).toContain('<table width="100%">');
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Time zone</th>');
@@ -166,7 +169,7 @@ describe('createTooltipRenderer', () => {
   });
 
   it('uses the same separator between the header, calendar and comparison', () => {
-    const sections = tooltip({ extraTimeZones: ['Asia/Tokyo'] }).split('\n\n---\n\n');
+    const sections = tooltip({ timeZones: tooltipOnly('Asia/Tokyo') }).split('\n\n---\n\n');
     expect(sections).toEqual([
       expect.stringMatching(/^#### /),
       expect.stringMatching(/^\*\*December 2026\*\*/),
@@ -176,7 +179,7 @@ describe('createTooltipRenderer', () => {
   });
 
   it('separates the comparison from the date header with a rule when the calendar is hidden', () => {
-    const text = tooltip({ extraTimeZones: ['Asia/Tokyo'], tooltipCalendar: false });
+    const text = tooltip({ timeZones: tooltipOnly('Asia/Tokyo'), tooltipCalendar: false });
     expect(text).toContain('\n\n---\n\n<p></p>\n\n<table width="100%">');
   });
 
@@ -191,7 +194,7 @@ describe('createTooltipRenderer', () => {
       locale: 'en-GB',
       timeZone: 'Europe/Berlin',
       weekStart: 'monday',
-      extraTimeZones: ['Europe/London', 'Asia/Tokyo'],
+      timeZones: tooltipOnly('Europe/London', 'Asia/Tokyo'),
     });
     const text = createTooltipRenderer(
       SATURDAY_EVENING,
@@ -221,5 +224,47 @@ describe('escapeMarkdown', () => {
 
   it('keeps letters, digits and spaces', () => {
     expect(escapeMarkdown('grudzień 2026')).toBe('grudzień 2026');
+  });
+});
+
+describe('work hours', () => {
+  it.each([
+    ['Asia/Kolkata', '2026-03-09T03:29Z', 'Outside hours'],
+    ['Asia/Kolkata', '2026-03-09T03:30Z', 'In hours'],
+    ['Asia/Kathmandu', '2026-03-09T03:15Z', 'In hours'],
+    ['Asia/Kathmandu', '2026-03-09T11:15Z', 'Outside hours'],
+    ['America/New_York', '2026-03-06T13:00Z', 'Outside hours'],
+    ['America/New_York', '2026-03-09T13:00Z', 'In hours'],
+    ['Asia/Riyadh', '2026-03-06T10:00Z', 'Outside hours'],
+    ['Asia/Riyadh', '2026-03-08T10:00Z', 'In hours'],
+  ])('uses %s local time and weekend at %s', (zone, instant, status) => {
+    const html = tooltip(
+      { workHours: '09:00-17:00', timeZones: tooltipOnly(zone) },
+      new Date(instant),
+    );
+    expect(html).toContain('Work hours');
+    expect(html).toContain(status);
+  });
+  it.each([
+    ['2026-03-06T22:00Z', 'In hours'],
+    ['2026-03-07T05:59Z', 'In hours'],
+    ['2026-03-07T06:00Z', 'Outside hours'],
+    ['2026-03-09T01:00Z', 'Outside hours'],
+  ])('uses the weekend of the starting day for an overnight range at %s', (instant, status) => {
+    expect(
+      tooltip(
+        { timeZone: 'Europe/London', workHours: '22:00-06:00', timeZones: tooltipOnly('UTC') },
+        new Date(instant),
+      ),
+    ).toMatch(new RegExp('UTC.*' + status));
+  });
+  it('keeps the original table by default and applies one range to every zone', () => {
+    const zones = {
+      timeZones: [{ timeZone: 'Europe/Berlin' }, ...tooltipOnly('Asia/Tokyo')],
+    };
+    expect(tooltip(zones)).not.toContain('Work hours');
+    const html = tooltip({ ...zones, workHours: '09:00-17:00' }, new Date('2026-03-09T10:00Z'));
+    expect(html).toMatch(/Berlin.*In hours/);
+    expect(html).toMatch(/Tokyo.*Outside hours/);
   });
 });

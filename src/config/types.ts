@@ -14,36 +14,38 @@ export type IconMode = 'none' | 'default' | 'custom';
 
 export type IconPosition = 'before' | 'after';
 
-/** A time zone of the status bar; empty label and format mean the defaults. */
-export type StatusBarZone = {
+/** An entry of ownClock.timeZones; empty label and format mean the defaults. */
+export type TimeZoneEntry = {
   /** IANA time zone. */
   timeZone: string;
   /** Text before the time; empty means the city of the IANA name. */
   label: string;
   /** Preset or pattern; empty means the `time` preset. */
   format: string;
-  /** Hex color or theme color id; empty means the color of the clock. */
+  /** Hex color, CSS color name or theme color ID. Empty uses the main clock color. */
   color: string;
   /** First day of the tooltip calendar; `default` follows the territory of the time zone. */
   weekStart: 'default' | 'mon';
+  /** Controls status bar visibility. Tooltip comparisons include hidden zones. */
+  showInStatusBar: boolean;
 };
 
 export type ClockConfig = {
+  /** Local work hours `HH:mm-HH:mm` of every zone in the tooltip table; empty disables them. */
+  workHours: string;
   /** A preset or a custom pattern. */
   format: string;
-  /** Hex color or theme color id; empty means the theme default. */
+  /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
   color: string;
   /** BCP 47 locale tag; empty means the default locale of Intl. */
   locale: string;
   /** IANA time zone of the clock; empty means the time zone of the system. */
   timeZone: string;
-  /** Additional IANA time zones for the tooltip comparison tables. */
-  extraTimeZones: string[];
-  /** Time zones which the status bar shows after the clock. */
-  statusBarTimeZones: StatusBarZone[];
+  /** Time zones of the tooltip tables, in order; some of them also in the status bar. */
+  timeZones: TimeZoneEntry[];
   /** Text before every zone in the status bar, for example `|`; empty means none. */
   statusBarTimeZoneSeparator: string;
-  /** Hex color or theme color id of every separator; empty means the color of the zone. */
+  /** Hex color, CSS color name or theme color ID. Empty uses the following zone’s color. */
   statusBarTimeZoneSeparatorColor: string;
   /** Shows the calendar of the month in the tooltip. */
   tooltipCalendar: boolean;
@@ -53,7 +55,7 @@ export type ClockConfig = {
   tooltipTodayColor: string;
   /** Color of the date in the tooltip header. An empty value uses the clock color, then theme red. */
   tooltipHeaderColor: string;
-  /** Forces 12 or 24 hours in the presets; `auto` follows the locale. */
+  /** Hour cycle for localized times. `auto` follows the locale. */
   hourCycle: HourCycle;
   /** Icon next to the text: none, the built-in clock or `customIcon`. */
   icon: IconMode;

@@ -19,8 +19,7 @@ export async function createExtensionManifest() {
   const timeZones = ['UTC', ...Object.keys(territories)];
 
   settings['ownClock.timeZone'].enum = ['', ...timeZones];
-  settings['ownClock.extraTimeZones'].items.enum = timeZones;
-  const [zoneName, zoneObject] = settings['ownClock.statusBarTimeZones'].items.anyOf;
+  const [zoneName, zoneObject] = settings['ownClock.timeZones'].items.anyOf;
   zoneName.enum = timeZones;
   zoneObject.properties.timeZone.enum = timeZones;
 

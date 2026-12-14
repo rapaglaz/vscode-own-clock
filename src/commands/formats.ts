@@ -1,7 +1,7 @@
 import { resolveTimeZone } from '../date-time/time-zone';
 import { DEFAULT_FORMAT } from '../date-time/format';
 
-export type InsertSections = {
+type InsertSections = {
   /** Format of the clock; an empty setting renders as the default preset, so it shows that. */
   clock: string;
   /** Configured formats without the format of the clock. */

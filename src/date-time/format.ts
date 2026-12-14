@@ -3,7 +3,7 @@ import { getFormatter } from './formatter-cache';
 import { compilePattern, formatPattern, type CompiledPattern } from './pattern';
 import { effectiveTimeZone, withZone } from './time-zone';
 
-export type FormatOptions = {
+type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
   format: string;
   /** BCP 47 locale tag; empty or invalid means the default locale of Intl. */
@@ -47,6 +47,9 @@ const PRESETS: Record<FormatPreset, Preset> = {
   // RFC 3339 with the offset, so that a copied time is exact also outside of the time zone.
   rfc3339: { kind: 'pattern', pattern: 'YYYY-MM-DD[T]HH:mm:ssZ' },
 };
+
+// Object.keys() returns string[]. The cast is safe, because PRESETS has exactly these keys.
+export const FORMAT_PRESETS = Object.keys(PRESETS) as readonly FormatPreset[];
 
 export const DEFAULT_FORMAT: FormatPreset = 'time';
 
@@ -172,9 +175,15 @@ export function isWeekStart(value: unknown): value is WeekStart {
 
 // Older V8 versions have the getter `weekInfo` instead of the method; lib es2024 has neither.
 type LocaleWithWeekInfo = Intl.Locale & {
-  getWeekInfo?: () => { firstDay: number };
-  weekInfo?: { firstDay: number };
+  getWeekInfo?: () => { firstDay: number; weekend: number[] };
+  weekInfo?: { firstDay: number; weekend: number[] };
 };
+
+export function resolveWeekend(territory: string | undefined): readonly number[] {
+  if (!territory) return [6, 7];
+  const info = new Intl.Locale('und-' + territory) as LocaleWithWeekInfo;
+  return info.getWeekInfo?.().weekend ?? info.weekInfo?.weekend ?? [6, 7];
+}
 
 /**
  * First day of the calendar week as an ISO number (1 is Monday, 7 is Sunday). `default` takes the

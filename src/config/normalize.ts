@@ -5,7 +5,7 @@ import type {
   ClockConfig,
   IconMode,
   IconPosition,
-  StatusBarZone,
+  TimeZoneEntry,
 } from './types';
 
 /** Low enough to put the clock at the outer edge, past the items of most other extensions. */
@@ -49,8 +49,8 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     color: asString(raw.color, ''),
     locale: asString(raw.locale, ''),
     timeZone: asString(raw.timeZone, ''),
-    extraTimeZones: asStringArray(raw.extraTimeZones, []),
-    statusBarTimeZones: asZoneArray(raw.statusBarTimeZones),
+    workHours: asWorkHours(raw.workHours) ?? '',
+    timeZones: asZoneArray(raw.timeZones),
     statusBarTimeZoneSeparator: asString(raw.statusBarTimeZoneSeparator, ''),
     statusBarTimeZoneSeparatorColor: asString(raw.statusBarTimeZoneSeparatorColor, ''),
     tooltipCalendar: asBoolean(raw.tooltipCalendar, true),
@@ -82,6 +82,13 @@ export function statusBarPriority(alignment: Alignment, priority: number): numbe
   return alignment === 'right' ? priority : 0 - priority;
 }
 
+function asWorkHours(value: unknown) {
+  return typeof value === 'string' &&
+    /^(?:$|(?!(\d{2}:\d{2})-\1$)(?:[01]\d|2[0-3]):[0-5]\d-(?:[01]\d|2[0-3]):[0-5]\d$)/.test(value)
+    ? value
+    : undefined;
+}
+
 function asBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback;
 }
@@ -91,28 +98,31 @@ function asString(value: unknown, fallback: string): string {
 }
 
 /**
- * Entries of ownClock.statusBarTimeZones: an IANA name as a string, or an object with
- * `timeZone` and optional `label`, `format`, `color` and `weekStart`.
+ * Entries of ownClock.timeZones: an IANA name as a string, or an object with `timeZone` and
+ * optional `label`, `format`, `color`, `weekStart` and `showInStatusBar`.
  */
-function asZoneArray(value: unknown): StatusBarZone[] {
+function asZoneArray(value: unknown): TimeZoneEntry[] {
   if (!Array.isArray(value)) {
     return [];
   }
-  const zones: StatusBarZone[] = [];
-  for (const entry of value) {
-    if (typeof entry === 'string') {
-      zones.push({ timeZone: entry, label: '', format: '', color: '', weekStart: 'default' });
-    } else if (typeof entry === 'object' && entry !== null && 'timeZone' in entry) {
-      if (typeof entry.timeZone === 'string') {
-        zones.push({
-          timeZone: entry.timeZone,
-          label: 'label' in entry ? asString(entry.label, '') : '',
-          format: 'format' in entry ? asString(entry.format, '') : '',
-          color: 'color' in entry ? asString(entry.color, '') : '',
-          weekStart: 'weekStart' in entry && entry.weekStart === 'mon' ? 'mon' : 'default',
-        });
-      }
-    }
+  const zones: TimeZoneEntry[] = [];
+  for (const item of value) {
+    const entry: unknown = typeof item === 'string' ? { timeZone: item } : item;
+    if (
+      typeof entry !== 'object' ||
+      entry === null ||
+      !('timeZone' in entry) ||
+      typeof entry.timeZone !== 'string'
+    )
+      continue;
+    zones.push({
+      timeZone: entry.timeZone,
+      label: 'label' in entry ? asString(entry.label, '') : '',
+      format: 'format' in entry ? asString(entry.format, '') : '',
+      color: 'color' in entry ? asString(entry.color, '') : '',
+      weekStart: 'weekStart' in entry && entry.weekStart === 'mon' ? 'mon' : 'default',
+      showInStatusBar: !('showInStatusBar' in entry) || entry.showInStatusBar !== false,
+    });
   }
   return zones;
 }

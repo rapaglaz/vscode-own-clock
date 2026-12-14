@@ -23,6 +23,7 @@ const zone = (timeZone: string, label = '', format = '', color = '') => ({
   format,
   color,
   weekStart: 'default' as const,
+  showInStatusBar: true,
 });
 
 const resolved = (raw: ReturnType<typeof zone>): ResolvedZone => {

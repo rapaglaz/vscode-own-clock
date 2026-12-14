@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import type { ClockConfig } from '../config/types';
 import { formatDateTime } from '../date-time/format';
+import { validateFormat } from './validate-format';
 import { insertSections, parseFormatArgs, parseStoredFormat } from './formats';
 
 const LAST_CUSTOM_FORMAT_KEY = 'ownClock.lastCustomFormat';
@@ -95,19 +96,8 @@ async function promptCustomFormat(
     prompt: 'Preset or pattern, for example DD.MM.YYYY or [KW] W',
     value: initial,
     valueSelection: [0, initial.length],
-    validateInput: input => {
-      const preview =
-        input.trim() === '' ? '' : formatDateTime(new Date(), { ...config, format: input });
-      return preview === ''
-        ? {
-            message: 'Type a preset or a pattern that produces text.',
-            severity: vscode.InputBoxValidationSeverity.Error,
-          }
-        : {
-            message: `Preview: ${preview}`,
-            severity: vscode.InputBoxValidationSeverity.Info,
-          };
-    },
+    validateInput: input =>
+      validateFormat(input, format => formatDateTime(new Date(), { ...config, format })),
   });
   const format = parseStoredFormat(value);
   if (format !== undefined) {
