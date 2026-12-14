@@ -25,7 +25,7 @@ export async function insertDateTime(
   // Formatted now and not when the QuickPick opened, so that a long open QuickPick never
   // inserts an old time. The preview can differ by one minute or second.
   const text = formatDateTime(new Date(), { ...options, format });
-  if (text === '') {
+  if (text.trim() === '') {
     void vscode.window.showWarningMessage('Own Clock: the date format produced no text.');
     return;
   }
@@ -101,11 +101,10 @@ async function promptCustomFormat(
   });
   const format = parseStoredFormat(value);
   if (format !== undefined) {
-    try {
-      await state.update(LAST_CUSTOM_FORMAT_KEY, format);
-    } catch (error) {
-      console.warn('Own Clock: could not save the last custom format.', error);
-    }
+    // Not awaited, so that the inserted time is the time of confirmation and not of the save.
+    void Promise.resolve()
+      .then(() => state.update(LAST_CUSTOM_FORMAT_KEY, format))
+      .catch(error => console.warn('Own Clock: could not save the last custom format.', error));
   }
   return format;
 }

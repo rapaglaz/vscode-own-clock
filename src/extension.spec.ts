@@ -174,17 +174,24 @@ describe('copy and insert commands', () => {
     expect(vscode.writeText).toHaveBeenLastCalledWith('23');
   });
 
-  it('keeps the clipboard when the configured copy format produces no text', async () => {
-    startClock({ copyFormat: '[]' });
-    await vscode.commands.get('ownClock.copy')?.();
-    expect(vscode.writeText).not.toHaveBeenCalled();
-    expect(vscode.setStatusBarMessage).not.toHaveBeenCalled();
-    expect(vscode.showWarningMessage).toHaveBeenCalledOnce();
-  });
+  it.each(['[]', '[ ]'])(
+    'keeps the clipboard when copy format %s produces no text',
+    async copyFormat => {
+      startClock({ copyFormat });
+      await vscode.commands.get('ownClock.copy')?.();
+      expect(vscode.writeText).not.toHaveBeenCalled();
+      expect(vscode.setStatusBarMessage).not.toHaveBeenCalled();
+      expect(vscode.showWarningMessage).toHaveBeenCalledOnce();
+    },
+  );
 
-  it.each(['argument', 'picker'])('keeps selections for empty output from the %s', async source => {
-    startClock({ insertFormats: ['[]'] });
-    const args = { format: '[]' };
+  it.each([
+    ['argument', '[]'],
+    ['picker', '[]'],
+    ['argument', '[ ] [ ]'],
+  ])('keeps selections for empty output from the %s with %s', async (source, format) => {
+    startClock({ insertFormats: [format] });
+    const args = { format };
     if (source === 'picker') {
       vscode.showQuickPick.mockResolvedValueOnce(args);
     }
@@ -256,6 +263,16 @@ describe('copy and insert commands', () => {
       [{ index: 1 }, '2026-12-12'],
     ]);
     expect(vscode.showWarningMessage).not.toHaveBeenCalled();
+  });
+
+  it('inserts the time of confirmation without waiting for the saved custom format', async () => {
+    startClock({ timeZone: 'UTC' });
+    vscode.showQuickPick.mockResolvedValueOnce({ custom: true });
+    vscode.showInputBox.mockResolvedValueOnce('YYYY-MM-DD');
+    vscode.updateState.mockReturnValueOnce(new Promise(() => {}));
+    await vscode.commands.get('ownClock.insert')?.();
+    expect(vscode.updateState).toHaveBeenCalledWith('ownClock.lastCustomFormat', 'YYYY-MM-DD');
+    expect(vscode.replace).toHaveBeenCalledWith({ index: 0 }, '2026-12-12');
   });
 
   it.each(['picker', 'custom format'])('cancels the %s without editing or warning', async step => {
@@ -1074,7 +1091,7 @@ describe('zone commands', () => {
     const [label, custom, color] = vscode.showInputBox.mock.calls.map(([options]) => options);
     expect(label.placeHolder).toBe('Tokyo');
     expect(custom.validateInput('HH:mm')).toMatchObject({ message: 'Preview: 23:59' });
-    for (const invalid of ['', '   ', '[]']) {
+    for (const invalid of ['', '   ', '[]', '[ ]']) {
       expect(custom.validateInput(invalid).severity).toBe(InputBoxValidationSeverity.Error);
     }
     expect(color.validateInput('')).toBeUndefined();
