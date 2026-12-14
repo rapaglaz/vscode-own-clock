@@ -118,7 +118,8 @@ export function createTooltipRenderer(
     if (zones.size > 1) {
       sections.push(zoneTable(current, zones, context.schedules.size > 0));
     }
-    return sections.join(SECTION_RULE);
+    // The hover's paragraph margin keeps the last section away from the lower edge.
+    return sections.join(SECTION_RULE) + '\n\n<p></p>';
   };
 
   // Tooltip-only zones have no focusable item of their own.

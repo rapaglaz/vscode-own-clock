@@ -143,6 +143,11 @@ describe('createTooltipRenderer', () => {
     expect(tooltip({ tooltipCalendar: false })).not.toContain(':---:');
   });
 
+  it('ends every tooltip with an empty paragraph as bottom margin', () => {
+    expect(tooltip().endsWith('\n\n<p></p>')).toBe(true);
+    expect(tooltip({ tooltipCalendar: false }).endsWith('\n\n<p></p>')).toBe(true);
+  });
+
   it('shows extra time zones in a full-width table with icons', () => {
     const text = tooltip({
       locale: 'en-GB',
