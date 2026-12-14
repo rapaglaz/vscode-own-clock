@@ -96,6 +96,7 @@
   "scripts": {
     "build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON esbuild.mjs --production",
     "build:icon-font": "node scripts/build-icon-font.mjs",
+    "build:readme-image": "swift scripts/build-readme-image.swift images images/readme-hero.png",
     "build:dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON esbuild.mjs",
     "watch": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",

@@ -16,9 +16,7 @@ const assets = [
   'THIRD_PARTY_NOTICES.md',
   'images/clock.ttf',
   'images/icon.png',
-  'images/screenshot-clock.png',
-  'images/screenshot-clock-icon.png',
-  'images/screenshot-time-zones.png',
+  'images/readme-hero.png',
 ];
 
 const extensionFiles = {
