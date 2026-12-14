@@ -8,3 +8,11 @@ commit-msg:
   commands:
     commitlint:
       run: npx commitlint --edit {1}
+
+# A push to main bypasses the required CI check, so it runs the same checks locally first.
+# Git passes "<local ref> <local sha> <remote ref> <remote sha>" per pushed ref on stdin.
+pre-push:
+  commands:
+    check-main:
+      use_stdin: true
+      run: if grep -q '^[^ ]* [^ ]* refs/heads/main '; then mise run check; fi
