@@ -34,15 +34,16 @@ const SETTINGS_FILE_COMMANDS: Record<vscode.ConfigurationTarget, string> = {
 function previews(config: ClockConfig) {
   const now = new Date();
   const locale = resolveLocale(config.locale) ?? '';
-  const items = ['UTC', ...Object.keys(TIME_ZONE_TERRITORIES)].map(label => {
+  const items = ['UTC', ...Object.keys(TIME_ZONE_TERRITORIES)].flatMap(label => {
     try {
       const time = formatZoneTime(now, { timeZone: label, locale, hourCycle: config.hourCycle });
       const offset = offsetMinutesFromParts(now, zonedParts(now, label));
-      return { label, description: time + ' · ' + formatUtcOffset(offset) };
+      return [{ label, description: time + ' · ' + formatUtcOffset(offset) }];
     } catch (error) {
-      // Older ICU versions may lack a zone that is already in the manifest.
+      // Older ICU versions may lack a zone that is already in the manifest. Such a zone would be
+      // saved, but never shown, so it is not offered.
       if (!(error instanceof RangeError)) throw error;
-      return { label, description: 'Time unavailable' };
+      return [];
     }
   });
   // Hundreds of preview formatters would otherwise live until the next settings change.
@@ -128,23 +129,40 @@ async function askZone(config: ClockConfig) {
   };
 }
 
+/** Settings of the zone list, or undefined after a warning when the value is not a list. */
+function editableZoneSetting(resource: vscode.Uri | undefined) {
+  const setting = zoneSetting(resource);
+  if (setting.entries) return { ...setting, entries: setting.entries };
+  void vscode.window.showWarningMessage(
+    'Own Clock: ownClock.timeZones is not a list. Fix it in settings.json.',
+  );
+  return undefined;
+}
+
 export async function addTimeZone(config: ClockConfig, resource?: vscode.Uri) {
-  const { target, entries, update } = zoneSetting(resource);
-  if (!entries) return;
+  if (!editableZoneSetting(resource)) return;
   const entry = await askZone(config);
   if (!entry) return;
+  // Read again, because the setting can change while the questions are open.
+  const setting = editableZoneSetting(resource);
+  if (!setting) return;
   // Every option is written, also with its default value, so that the entry shows what can be
   // edited. Empty strings and "default" keep following the defaults of the extension.
-  await update([...entries, entry]);
+  await setting.update([...setting.entries, entry]);
+  // Without edit, because edit mode inserts a line break into the list and leaves the file dirty.
   // Versions without revealSetting ignore the argument and only open the file.
-  await vscode.commands.executeCommand(SETTINGS_FILE_COMMANDS[target], {
-    revealSetting: { key: CONFIG_SECTION + '.' + ZONE_KEY, edit: true },
+  await vscode.commands.executeCommand(SETTINGS_FILE_COMMANDS[setting.target], {
+    revealSetting: { key: CONFIG_SECTION + '.' + ZONE_KEY, edit: false },
   });
 }
 
 export async function removeTimeZone(resource?: vscode.Uri) {
-  const { entries, update } = zoneSetting(resource);
-  if (!entries?.length) return;
+  const entries = editableZoneSetting(resource)?.entries;
+  if (!entries) return;
+  if (!entries.length) {
+    void vscode.window.showInformationMessage('Own Clock: no time zones to remove.');
+    return;
+  }
   const items = entries.map((entry, index) => {
     const object = typeof entry === 'object' && entry !== null ? entry : undefined;
     const label = object && 'timeZone' in object ? String(object.timeZone) : String(entry);
@@ -162,5 +180,14 @@ export async function removeTimeZone(resource?: vscode.Uri) {
     title: 'Remove Time Zone',
     matchOnDescription: true,
   });
-  if (pick) await update(entries.filter((_, index) => index !== pick.index));
+  if (!pick) return;
+  // The setting can change while the pick is open, so the entry is found again by its content.
+  // The picked position wins for duplicates when it still holds the same entry.
+  const setting = editableZoneSetting(resource);
+  if (!setting) return;
+  const picked = JSON.stringify(entries[pick.index]);
+  const same = (entry: unknown) => JSON.stringify(entry) === picked;
+  const index = same(setting.entries[pick.index]) ? pick.index : setting.entries.findIndex(same);
+  if (index === -1) return;
+  await setting.update(setting.entries.filter((_, other) => other !== index));
 }
