@@ -1,3 +1,5 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { describe, expect, it, vi } from 'vitest';
 import metadata from '../../package.json';
 import { properties } from '../../manifest/settings.json';
@@ -12,6 +14,7 @@ import {
   normalizeConfig,
 } from './normalize';
 import { CONFIG_SECTION, readConfig } from './read';
+import { TIME_ZONE_TERRITORIES } from '../date-time/time-zone-territories';
 
 const get = vi.hoisted(() => vi.fn());
 vi.mock('vscode', () => ({
@@ -158,4 +161,32 @@ it('accepts the same wall clock ranges in the schema and at runtime', () => {
     expect(new RegExp(schema.pattern).test(value), value).toBe(valid);
     expect(normalizeConfig({ workHours: value }).workHours).toBe(valid ? value : '');
   }
+});
+
+const run = promisify(execFile);
+
+describe('generated extension manifest', () => {
+  it(
+    'fills every zone list from the territory table and drops development metadata',
+    { timeout: 20_000 },
+    async () => {
+      // A separate Node process, as in the build: Vite does not transform the cache-busting import.
+      const script =
+        "const { createExtensionManifest } = await import('./scripts/extension-manifest.mjs');" +
+        'process.stdout.write(JSON.stringify(await createExtensionManifest()));';
+      const { stdout } = await run(process.execPath, ['--input-type=module', '-e', script]);
+      const manifest = JSON.parse(stdout);
+      const generated = manifest.contributes.configuration.properties;
+      const zones = ['UTC', ...Object.keys(TIME_ZONE_TERRITORIES)];
+      const [zoneName, zoneObject] = generated['ownClock.timeZones'].items.anyOf;
+      expect(new Set(zones).size).toBe(zones.length);
+      expect(generated['ownClock.timeZone'].enum).toEqual(['', ...zones]);
+      expect(zoneName.enum).toEqual(zones);
+      expect(zoneObject.properties.timeZone.enum).toEqual(zones);
+      expect(manifest).not.toHaveProperty('scripts');
+      expect(manifest).not.toHaveProperty('devDependencies');
+      expect(manifest).not.toHaveProperty('packageManager');
+      expect(manifest.version).toBe(metadata.version);
+    },
+  );
 });
