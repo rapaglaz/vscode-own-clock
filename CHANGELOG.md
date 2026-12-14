@@ -1,3 +1,9 @@
+## [0.7.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.7.1...v0.7.2) (2026-12-14)
+
+### Bug Fixes
+
+* inherit the main clock color for all time zone separators ([20e1af1](https://github.com/rapaglaz/vscode-own-clock/commit/20e1af1e4bf4fe91d21320869c4d5844d7950de4))
+
 ## [0.7.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.7.0...v0.7.1) (2026-12-14)
 
 ### Bug Fixes
