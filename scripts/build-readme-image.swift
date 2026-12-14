@@ -1,7 +1,7 @@
 // Builds images/readme-hero.png: the README image with the three status bar variants and the
 // tooltip, composed from the raw screenshots in images/ (2x, dark theme).
 // The output is committed. Run it again after new screenshots on macOS: pnpm build:readme-image
-// The script then reduces the image to 256 colors with ffmpeg, which keeps it near 130 KB.
+// The background is transparent, so that the cards fit the light and the dark page theme.
 import CoreGraphics
 import CoreText
 import Foundation
@@ -56,10 +56,7 @@ let bars: [(String, String)] = [
   ("screenshot-clock-icon.png", "With icon"),
   ("screenshot-time-zones.png", "With time zones"),
 ]
-let rawTooltip = load("screenshot-clock-calendar.png")
-// The bottom rows hold the arrow of the hover, which points to nothing in the composition.
-let tooltip = rawTooltip.cropping(
-  to: CGRect(x: 0, y: 0, width: rawTooltip.width, height: rawTooltip.height - 8))!
+let tooltip = load("screenshot-clock-calendar.png")
 let barImages = bars.map { load($0.0) }
 
 let margin: CGFloat = 40 * scale
@@ -88,12 +85,8 @@ let ctx = CGContext(
 ctx.translateBy(x: 0, y: height)
 ctx.scaleBy(x: 1, y: -1)
 
-// Background: a vertical gradient. Equal rows keep the PNG small.
-let background = CGGradient(
-  colorsSpace: space, colors: [rgb(23, 26, 33), rgb(34, 40, 54)] as CFArray,
-  locations: [0, 1])!
-ctx.drawLinearGradient(
-  background, start: .zero, end: CGPoint(x: 0, y: height), options: [])
+// A bitmap context without own memory is not guaranteed to start empty.
+ctx.clear(CGRect(x: 0, y: 0, width: width, height: height))
 
 
 func caption(_ text: String, at point: CGPoint) {
@@ -117,7 +110,7 @@ func card(_ rect: CGRect, fill: CGColor, draw: () -> Void) {
   let path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
   ctx.saveGState()
   ctx.setShadow(offset: CGSize(width: 0, height: 10 * scale), blur: 28 * scale,
-    color: rgb(0, 0, 0, 0.55))
+    color: rgb(0, 0, 0, 0.4))
   ctx.addPath(path)
   ctx.setFillColor(fill)
   ctx.fillPath()
@@ -169,24 +162,11 @@ card(tooltipRect, fill: statusBarColor) {
 }
 
 let image = ctx.makeImage()!
-let raw = FileManager.default.temporaryDirectory.appendingPathComponent("readme-hero-raw.png")
+// No palette reduction: a palette has only binary alpha, which makes shadows and corners jagged.
 let destination = CGImageDestinationCreateWithURL(
-  raw as CFURL, UTType.png.identifier as CFString, 1, nil)!
+  output as CFURL, UTType.png.identifier as CFString, 1, nil)!
 CGImageDestinationAddImage(
   destination, image,
   [kCGImagePropertyDPIWidth: 144, kCGImagePropertyDPIHeight: 144] as CFDictionary)
-guard CGImageDestinationFinalize(destination) else { fatalError("Cannot write \(raw.path)") }
-
-// A palette of 256 colors without dithering keeps text and gradient clean at a quarter of the size.
-let ffmpeg = Process()
-ffmpeg.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-ffmpeg.arguments = [
-  "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", raw.path,
-  "-vf", "split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=none",
-  "-pred", "mixed", output.path,
-]
-try ffmpeg.run()
-ffmpeg.waitUntilExit()
-guard ffmpeg.terminationStatus == 0 else { fatalError("ffmpeg failed for \(output.path)") }
-try? FileManager.default.removeItem(at: raw)
+guard CGImageDestinationFinalize(destination) else { fatalError("Cannot write \(output.path)") }
 print("\(Int(width))x\(Int(height)) -> \(output.path)")
