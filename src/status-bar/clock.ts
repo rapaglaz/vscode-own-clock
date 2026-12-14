@@ -38,7 +38,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     // Keep a single zone for the whole render, including second ticks between refreshes.
     if (!tooltipContext || refreshMinute) {
       const timeZone = configuredZone ?? effectiveTimeZone();
-      if (tooltipContext?.config.timeZone !== timeZone) {
+      if (!tooltipContext || tooltipContext.config.timeZone !== timeZone) {
         tooltipContext = resolveTooltipContext(settings, timeZone);
       }
     }

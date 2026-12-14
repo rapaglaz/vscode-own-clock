@@ -703,6 +703,16 @@ describe('status bar updates', () => {
     expect(tokyo?.setTooltip.mock.lastCall?.[0].value).not.toContain('$(globe) New York');
   });
 
+  it('falls back to UTC when the system zone cannot be resolved', () => {
+    vi.stubEnv('TZ', 'UTC+1');
+    const [main, tokyo] = startClock({
+      format: 'HH:mm',
+      timeZones: [{ timeZone: 'Asia/Tokyo', format: 'HH:mm' }],
+    });
+    expect(main?.setText).toHaveBeenLastCalledWith('14:59');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59');
+  });
+
   it('copies and inserts in the new system zone before the next refresh', async () => {
     startClock({ format: 'HH:mm', timeZone: 'Invalid/Zone' });
     vi.stubEnv('TZ', 'America/New_York');

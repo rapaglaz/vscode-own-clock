@@ -9,7 +9,8 @@ export function clearFormatterCache(): void {
 
 /** Read the current zone without reusing a formatter tied to a previous system zone. */
 export function getSystemTimeZone(): string {
-  const systemZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // A TZ value that ICU cannot resolve, for example UTC+1, gives undefined instead of a zone.
+  const systemZone = new Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC';
   if (lastSystemZone !== undefined && lastSystemZone !== systemZone) {
     clearFormatterCache();
   }
