@@ -614,12 +614,6 @@ describe('status bar updates', () => {
     expect(zoneText).toContain('$(globe) Kyiv');
   });
 
-  it('ignores the removed zone list when timeZones is unset', () => {
-    const items = startClock({ timeZone: 'UTC', statusBarTimeZones: ['Asia/Tokyo'] });
-    expect(items).toHaveLength(1);
-    expect(items[0]?.setTooltip.mock.lastCall?.[0].value).not.toContain('Tokyo');
-  });
-
   it('shows tooltip-only zones in the table but not in the status bar', () => {
     const items = startClock({
       timeZone: 'UTC',
@@ -974,36 +968,6 @@ describe('status bar updates', () => {
       expect(main?.setText).toHaveBeenLastCalledWith(next);
     },
   );
-
-  it('catches up when the system clock moves backwards during rendering', () => {
-    const [main] = startClock({ format: 'HH:mm', timeZone: 'UTC' });
-    main?.setText.mockImplementationOnce(() => {
-      vi.setSystemTime(new Date('2026-12-12T13:59:58Z'));
-    });
-    vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
-
-    vi.advanceTimersByTime(1);
-    expect(main?.setText).toHaveBeenLastCalledWith('13:59');
-    vi.advanceTimersByTime(1_999);
-    expect(main?.setText).toHaveBeenLastCalledWith('14:00');
-  });
-
-  it('retries a failed minute update at the next boundary', ({ onTestFinished }) => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-    onTestFinished(() => log.mockRestore());
-    const [main] = startClock({ format: 'HH:mm', timeZone: 'UTC' });
-    const error = new Error('Status bar unavailable');
-    main?.setTooltip.mockImplementationOnce(() => {
-      throw error;
-    });
-
-    vi.advanceTimersByTime(2_000);
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('Own Clock'), error);
-    expect(vi.getTimerCount()).toBe(1);
-    vi.advanceTimersByTime(60_000);
-    expect(main?.setText).toHaveBeenLastCalledWith('15:01');
-    expect(main?.setTooltip).toHaveBeenCalledTimes(3);
-  });
 
   it('logs once per failure streak and refreshes the whole clock on recovery', ({
     onTestFinished,

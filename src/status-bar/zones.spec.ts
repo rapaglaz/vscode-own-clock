@@ -88,13 +88,6 @@ describe('resolveStatusBarZones', () => {
     expect(zones.map(item => item.label)).toEqual(['Tokyo', 'London']);
   });
 
-  it('keeps only the first entry for a zone before choosing visible clocks', () => {
-    const { timeZones } = config({
-      timeZones: [{ timeZone: 'US/Eastern', showInStatusBar: false }, 'America/New_York'],
-    });
-    expect(timeZones.map(zone => zone.timeZone)).toEqual(['US/Eastern']);
-  });
-
   it.each([
     [' US/Eastern ', 7],
     ['Africa/Cairo', 6],

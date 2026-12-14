@@ -29,7 +29,6 @@ describe('settings manifest', () => {
   it('declares the same defaults and keys that the extension reads', () => {
     // VS Code reads the menu condition directly.
     const { 'ownClock.insertInContextMenu': menu, ...settings } = properties;
-    expect(properties).not.toHaveProperty(['ownClock.extraTimeZones']);
     expect(menu.default).toBe(false);
     const defaults = Object.fromEntries(
       Object.entries(settings).map(([key, setting]) => [

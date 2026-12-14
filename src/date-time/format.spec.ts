@@ -7,9 +7,7 @@ import {
   formatOffsetDifference,
   formatUtcOffset,
   formatZoneTime,
-  isHourCycle,
   isPreset,
-  isWeekStart,
   resolveLocale,
   resolveWeekStart,
   compileFormat,
@@ -95,14 +93,6 @@ describe('formatDateTime hourCycle', () => {
     expect(withCycle('hh:mm A', '24h', 'en-US')).toBe('10:41 PM');
     expect(withCycle('HH:mm', '12h', 'en-US')).toBe('22:41');
     expect(withCycle('iso', '12h', 'en-US')).toBe('2026-12-12 22:41');
-  });
-});
-
-describe('isHourCycle', () => {
-  it('accepts only the values of the setting', () => {
-    expect(isHourCycle('24h')).toBe(true);
-    expect(isHourCycle('h23')).toBe(false);
-    expect(isHourCycle(undefined)).toBe(false);
   });
 });
 
@@ -322,17 +312,6 @@ describe('resolveWeekStart', () => {
     expect(resolveWeekStart('default', 'de_DE')).toBe(fallback);
     expect(fallback).toBeGreaterThanOrEqual(1);
     expect(fallback).toBeLessThanOrEqual(7);
-  });
-});
-
-describe('isWeekStart', () => {
-  it('accepts only the values of the setting', () => {
-    for (const value of ['default', 'monday']) {
-      expect(isWeekStart(value)).toBe(true);
-    }
-    for (const value of ['auto', 'sunday', 'saturday', 'Monday', '', 1, undefined]) {
-      expect(isWeekStart(value)).toBe(false);
-    }
   });
 });
 

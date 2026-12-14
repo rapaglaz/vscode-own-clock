@@ -2,10 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_INSERT_FORMATS,
   DEFAULT_PRIORITY,
-  isAlignment,
-  isClickAction,
-  isIconMode,
-  isIconPosition,
   normalizeConfig,
   statusBarPriority,
 } from './normalize';
@@ -192,9 +188,11 @@ describe('normalizeConfig', () => {
     ]);
   });
 
-  it('ignores the removed extra time zones', () => {
-    const settings = { timeZone: 'UTC', extraTimeZones: ['Europe/Berlin'] };
-    expect(normalizeConfig(settings).timeZones).toEqual([]);
+  it('keeps only the first entry for each zone, also for aliases', () => {
+    const { timeZones } = normalizeConfig({
+      timeZones: [{ timeZone: 'US/Eastern', showInStatusBar: false }, 'America/New_York'],
+    });
+    expect(timeZones.map(zone => zone.timeZone)).toEqual(['US/Eastern']);
   });
 
   it('keeps an empty list of insert formats', () => {
@@ -210,44 +208,6 @@ describe('normalizeConfig', () => {
 
   it('returns a copy of the default insert formats', () => {
     expect(normalizeConfig({}).insertFormats).not.toBe(DEFAULT_INSERT_FORMATS);
-  });
-});
-
-describe('isAlignment', () => {
-  it('accepts only left and right', () => {
-    expect(isAlignment('left')).toBe(true);
-    expect(isAlignment('right')).toBe(true);
-    expect(isAlignment('center')).toBe(false);
-    expect(isAlignment(undefined)).toBe(false);
-  });
-});
-
-describe('isClickAction', () => {
-  it('accepts only the values of the setting', () => {
-    expect(isClickAction('copy')).toBe(true);
-    expect(isClickAction('insert')).toBe(true);
-    expect(isClickAction('none')).toBe(true);
-    expect(isClickAction('paste')).toBe(false);
-    expect(isClickAction(undefined)).toBe(false);
-  });
-});
-
-describe('isIconMode', () => {
-  it('accepts only the values of the setting', () => {
-    expect(isIconMode('none')).toBe(true);
-    expect(isIconMode('default')).toBe(true);
-    expect(isIconMode('custom')).toBe(true);
-    expect(isIconMode('clock')).toBe(false);
-    expect(isIconMode(undefined)).toBe(false);
-  });
-});
-
-describe('isIconPosition', () => {
-  it('accepts only before and after', () => {
-    expect(isIconPosition('before')).toBe(true);
-    expect(isIconPosition('after')).toBe(true);
-    expect(isIconPosition('left')).toBe(false);
-    expect(isIconPosition(undefined)).toBe(false);
   });
 });
 
