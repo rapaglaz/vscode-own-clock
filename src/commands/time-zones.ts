@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { asZoneArray } from '../config/normalize';
 import { resolveCopyFormat } from './formats';
 import { CONFIG_SECTION, ZONE_KEY } from '../config/read';
 import { readZoneSetting } from '../config/zone-setting';
@@ -11,7 +12,13 @@ import {
   resolveLocale,
 } from '../date-time/format';
 import { clearFormatterCache } from '../date-time/formatter-cache';
-import { offsetMinutesFromParts, zoneLabel, zonedParts } from '../date-time/time-zone';
+import {
+  effectiveTimeZone,
+  resolveTimeZone,
+  offsetMinutesFromParts,
+  zoneLabel,
+  zonedParts,
+} from '../date-time/time-zone';
 import { TIME_ZONE_TERRITORIES } from '../date-time/time-zone-territories';
 import { parseColor } from '../status-bar/color';
 import { validateFormat } from './validate-format';
@@ -32,14 +39,28 @@ const SETTINGS_FILE_COMMANDS: Record<vscode.ConfigurationTarget, string> = {
   [vscode.ConfigurationTarget.WorkspaceFolder]: 'workbench.action.openFolderSettingsFile',
 };
 
-function previews(config: ClockConfig) {
+// Only an explicit main zone is used. The system zone can change, for example while travelling,
+// and then an entry for it appears again.
+function usedZones(config: ClockConfig, entries: unknown[]) {
+  return new Set([
+    resolveTimeZone(config.timeZone),
+    ...asZoneArray(entries).map(zone => resolveTimeZone(zone.timeZone)),
+  ]);
+}
+
+function previews(config: ClockConfig, entries: unknown[]) {
+  const used = usedZones(config, entries);
+  const systemZone = resolveTimeZone(config.timeZone) ? undefined : effectiveTimeZone();
   const now = new Date();
   const locale = resolveLocale(config.locale) ?? '';
   const items = ['UTC', ...Object.keys(TIME_ZONE_TERRITORIES)].flatMap(label => {
+    const id = resolveTimeZone(label);
+    if (used.has(id)) return [];
     try {
       const time = formatZoneTime(now, { timeZone: label, locale, hourCycle: config.hourCycle });
       const offset = offsetMinutesFromParts(now, zonedParts(now, label));
-      return [{ label, description: time + ' · ' + formatUtcOffset(offset) }];
+      const hint = id === systemZone ? ' · system zone, hidden while the clock uses it' : '';
+      return [{ label, description: time + ' · ' + formatUtcOffset(offset) + hint }];
     } catch (error) {
       // Older ICU versions may lack a zone that is already in the manifest. Such a zone would be
       // saved, but never shown, so it is not offered.
@@ -83,8 +104,8 @@ async function pickFormat(config: ClockConfig, timeZone: string, copy = false) {
 }
 
 /** Asks for every option of a new zone. Escape at any step cancels the whole addition. */
-async function askZone(config: ClockConfig) {
-  const zone = await vscode.window.showQuickPick(previews(config), {
+async function askZone(config: ClockConfig, entries: unknown[]) {
+  const zone = await vscode.window.showQuickPick(previews(config, entries), {
     title: step(1),
     placeHolder: 'Time zone',
     matchOnDescription: true,
@@ -148,13 +169,19 @@ function editableZoneSetting(resource: vscode.Uri | undefined) {
   return undefined;
 }
 
-export async function addTimeZone(config: ClockConfig, resource?: vscode.Uri) {
-  if (!editableZoneSetting(resource)) return;
-  const entry = await askZone(config);
+/** Reads the config through a getter, because settings can change while the questions are open. */
+export async function addTimeZone(currentConfig: () => ClockConfig, resource?: vscode.Uri) {
+  const initial = editableZoneSetting(resource);
+  if (!initial) return;
+  const entry = await askZone(currentConfig(), initial.entries);
   if (!entry) return;
   // Read again, because the setting can change while the questions are open.
   const setting = editableZoneSetting(resource);
   if (!setting) return;
+  if (usedZones(currentConfig(), setting.entries).has(resolveTimeZone(entry.timeZone))) {
+    void vscode.window.showInformationMessage('Own Clock: this time zone is already in use.');
+    return;
+  }
   // Every option is written, also with its default value, so that the entry shows what can be
   // edited. Empty strings and "default" keep following the defaults of the extension.
   await setting.update([...setting.entries, entry]);

@@ -88,8 +88,11 @@ describe('resolveStatusBarZones', () => {
     expect(zones.map(item => item.label)).toEqual(['Tokyo', 'London']);
   });
 
-  it('keeps the time zone of the clock and duplicates, because the user lists them', () => {
-    expect(resolveStatusBarZones([zone('UTC'), zone('UTC', 'Z')])).toHaveLength(2);
+  it('keeps only the first entry for a zone before choosing visible clocks', () => {
+    const { timeZones } = config({
+      timeZones: [{ timeZone: 'US/Eastern', showInStatusBar: false }, 'America/New_York'],
+    });
+    expect(timeZones.map(zone => zone.timeZone)).toEqual(['US/Eastern']);
   });
 
   it.each([

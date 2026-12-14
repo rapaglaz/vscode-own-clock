@@ -1,3 +1,4 @@
+import { resolveTimeZone } from '../date-time/time-zone';
 import { DEFAULT_FORMAT, isHourCycle, isWeekStart } from '../date-time/format';
 import type {
   Alignment,
@@ -101,11 +102,12 @@ function asString(value: unknown, fallback: string): string {
  * Entries of ownClock.timeZones: an IANA name as a string, or an object with `timeZone` and
  * optional `label`, `format`, `copyFormat`, `color`, `weekStart` and `showInStatusBar`.
  */
-function asZoneArray(value: unknown): TimeZoneEntry[] {
+export function asZoneArray(value: unknown): TimeZoneEntry[] {
   if (!Array.isArray(value)) {
     return [];
   }
   const zones: TimeZoneEntry[] = [];
+  const seen = new Set<string>();
   for (const item of value) {
     const entry: unknown = typeof item === 'string' ? { timeZone: item } : item;
     if (
@@ -115,6 +117,9 @@ function asZoneArray(value: unknown): TimeZoneEntry[] {
       typeof entry.timeZone !== 'string'
     )
       continue;
+    const id = resolveTimeZone(entry.timeZone);
+    if (id === undefined || seen.has(id)) continue;
+    seen.add(id);
     zones.push({
       timeZone: entry.timeZone,
       label: 'label' in entry ? asString(entry.label, '') : '',

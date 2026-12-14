@@ -53,7 +53,9 @@ export function activate(context: vscode.ExtensionContext): void {
       clearFormatterCache();
       applyConfig(true);
     }),
-    vscode.commands.registerCommand('ownClock.addTimeZone', () => addTimeZone(config, folder)),
+    vscode.commands.registerCommand('ownClock.addTimeZone', () =>
+      addTimeZone(() => config, folder),
+    ),
     vscode.commands.registerCommand('ownClock.removeTimeZone', () => removeTimeZone(folder)),
     { dispose: clearFormatterCache },
     vscode.workspace.onDidChangeConfiguration(event => {

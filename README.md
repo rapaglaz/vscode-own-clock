@@ -56,7 +56,7 @@ Use `ownClock.timeZones` to list the zones in display order. A zone name adds a 
 
 At 22:41 in Berlin on 12 December 2026, the status bar reads `22:41 | London 21:41 | TYO Sun 06:41`. New York appears only in the [comparison table](#time-zone-comparison).
 
-Own Clock skips unknown names. The known zones come from the time zone data of VS Code or the browser, so an older version can lack a new IANA zone. Add Time Zone lists only the zones that the current version knows. You can list the same zone more than once, including the main clock's zone. Each visible entry gets its own status bar item.
+Own Clock skips unknown names. The known zones come from the time zone data of VS Code or the browser, so an older version can lack a new IANA zone. Add Time Zone lists only the zones that the current version knows. Each zone appears once. The main clock takes precedence. If several additional entries resolve to the same zone, Own Clock uses the first one, even if it is tooltip-only. For example, `US/Eastern` and `America/New_York` count as one zone.
 
 ### Time zone options
 
@@ -76,8 +76,8 @@ Empty strings for the label, display format, copy format, color and week start u
 
 Run either command from the Command Palette.
 
-- **Own Clock: Add Time Zone** lists zones with local times and UTC offsets. Choose a zone and where to show it. Enter a label, choose the display and copy formats, enter a color and select the first day of the week. Press Escape at any step to cancel. The command appends an object with all seven fields and opens the settings file. VS Code reveals the setting when supported.
-- **Own Clock: Remove Time Zone** removes the selected entry. Other entries for the same zone remain in the list.
+- **Own Clock: Add Time Zone** lists unused zones with local times and UTC offsets. Choose a zone and where to show it. Enter a label, choose the display and copy formats, enter a color and select the first day of the week. Press Escape at any step to cancel. The command appends an object with all seven fields and opens the settings file. VS Code reveals the setting when supported. When `ownClock.timeZone` is empty, the list includes the system zone. Its status bar item stays hidden while the clock shows the same zone, for example until you travel.
+- **Own Clock: Remove Time Zone** removes the selected entry. Each zone is shown once and the first entry wins, so removing it makes a later entry for the same zone take effect.
 
 To edit or reorder entries, open `settings.json`. Press Ctrl+Space inside the array to insert **Time zone with all options** or **Tooltip-only time zone**. Press Ctrl+Space inside the quotes of `timeZone` to browse zone names.
 

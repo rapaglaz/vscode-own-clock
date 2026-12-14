@@ -6,7 +6,7 @@ import { compileFormat, formatAccessibleDateTime, formatCompiled } from '../date
 import { effectiveTimeZone, resolveTimeZone } from '../date-time/time-zone';
 import { parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
-import { createClockSchedule } from './schedule';
+import { createClockSchedule, type TickUnit } from './schedule';
 import { createTooltipRenderer, resolveTooltipContext } from './tooltip';
 import {
   resolveStatusBarZones,
@@ -33,6 +33,27 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
   let tooltipContext: ReturnType<typeof resolveTooltipContext> | undefined;
   let clockFormat = compileFormat(initialConfig.format);
   let hidden = initiallyHidden;
+  // Main zone and tick unit for which the zone items were last shown or hidden.
+  let visibleFor: { timeZone: string; unit: TickUnit } | undefined;
+  let pendingRestart: ReturnType<typeof setTimeout> | undefined;
+
+  /** Hides the zone item that duplicates the main clock and returns the tick unit of the rest. */
+  const updateZoneItems = (timeZone: string): TickUnit => {
+    let seconds = clockFormat.showsSeconds;
+    for (const { zone, separator, item } of zoneItems) {
+      if (zone.timeZone === timeZone) {
+        separator?.hide();
+        item.hide();
+      } else {
+        separator?.show();
+        item.show();
+        seconds ||= zone.format.showsSeconds;
+      }
+    }
+    const unit = seconds ? 'second' : 'minute';
+    visibleFor = { timeZone, unit };
+    return unit;
+  };
 
   const schedule = createClockSchedule((now, refreshMinute) => {
     // Keep a single zone for the whole render, including second ticks between refreshes.
@@ -40,6 +61,15 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       const timeZone = configuredZone ?? effectiveTimeZone();
       if (!tooltipContext || tooltipContext.config.timeZone !== timeZone) {
         tooltipContext = resolveTooltipContext(settings, timeZone);
+      }
+      // The system zone can change while the extension is running.
+      if (visibleFor && visibleFor.timeZone !== timeZone) {
+        const previous = visibleFor.unit;
+        if (updateZoneItems(timeZone) !== previous) {
+          // A restart inside the tick would leave the timer of this tick running.
+          clearTimeout(pendingRestart);
+          pendingRestart = setTimeout(restart, 0);
+        }
       }
     }
     const { config } = tooltipContext;
@@ -55,6 +85,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       item.tooltip = buildTooltip(renderTooltip());
     }
     for (const { zone, item } of zoneItems) {
+      if (zone.timeZone === config.timeZone) continue;
       if (refreshMinute || zone.format.showsSeconds) {
         const text = zoneText(now, config, zone);
         item.text = text;
@@ -68,7 +99,11 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
 
   // A hidden clock has no timer, so that it costs nothing while nobody sees it.
   const restart = (): void => {
+    clearTimeout(pendingRestart);
+    pendingRestart = undefined;
     if (hidden) {
+      tooltipContext = undefined;
+      visibleFor = undefined;
       schedule.stop();
       item.hide();
       zoneItems.forEach(({ item, separator }) => {
@@ -77,14 +112,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       });
       return;
     }
-    const showsSeconds =
-      clockFormat.showsSeconds || zoneItems.some(({ zone }) => zone.format.showsSeconds);
-    schedule.restart(showsSeconds ? 'second' : 'minute');
+    // Shown here and not in the tick, so that a failed render does not keep the zones hidden.
+    schedule.restart(updateZoneItems(configuredZone ?? effectiveTimeZone()));
     item.show();
-    zoneItems.forEach(({ item, separator }) => {
-      separator?.show();
-      item.show();
-    });
   };
 
   const applyConfig = (
@@ -153,6 +183,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     },
     // The items can be replaced after a change of the settings.
     dispose(): void {
+      clearTimeout(pendingRestart);
       schedule.stop();
       item.dispose();
       zoneItems.forEach(disposeZoneItem);

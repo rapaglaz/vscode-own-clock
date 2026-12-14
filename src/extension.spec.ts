@@ -209,6 +209,19 @@ describe('copy and insert commands', () => {
     },
   );
 
+  it('keeps the main clock format and hides a duplicate zone and its separator', async () => {
+    const [, separator, zone] = startClock({
+      timeZone: 'America/New_York',
+      copyFormat: 'HH:mm',
+      statusBarTimeZoneSeparator: '|',
+      timeZones: [{ timeZone: 'US/Eastern', copyFormat: 'HH' }],
+    });
+    expect(separator?.show).not.toHaveBeenCalled();
+    expect(zone?.show).not.toHaveBeenCalled();
+    await vscode.commands.get('ownClock.copy')?.({ timeZone: 'America/New_York' });
+    expect(vscode.writeText).toHaveBeenCalledWith('09:59');
+  });
+
   it('accepts independent zone and format arguments without changing the configured zone', async () => {
     startClock({ timeZone: 'Asia/Tokyo', format: 'HH:mm' });
     await vscode.commands.get('ownClock.copy')?.({ timeZone: 'UTC' });
@@ -651,7 +664,7 @@ describe('status bar updates', () => {
     expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) Tokyo');
   });
 
-  it('keeps each alias in its own header and the first alias in comparison rows', () => {
+  it('uses only the first alias in the status bar and comparison rows', () => {
     const [main, eastern, newYork] = startClock({
       timeZone: 'UTC',
       timeZones: ['US/Eastern', 'America/New_York', ...tooltipOnly('America/New_York')],
@@ -660,7 +673,7 @@ describe('status bar updates', () => {
     expect(table).toContain('$(globe) Eastern');
     expect(table).not.toContain('$(globe) New York');
     expect(eastern?.setTooltip.mock.lastCall?.[0].value).toContain('US/Eastern');
-    expect(newYork?.setTooltip.mock.lastCall?.[0].value).toContain('America/New\\_York');
+    expect(newYork).toBeUndefined();
   });
 
   it('reads settings once on activation and once per relevant change', () => {
@@ -763,7 +776,31 @@ describe('status bar updates', () => {
     vi.advanceTimersByTime(2_000);
     expect(main?.setText).toHaveBeenLastCalledWith('2026-12-13T00:00:00+09:00');
     expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('Sunday, 13 December 2026');
-    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).not.toContain('$(globe) New York');
+    expect(tokyo?.hide).toHaveBeenCalledOnce();
+    tokyo?.show.mockClear();
+    expect(main?.setTooltip.mock.lastCall?.[0].value).not.toContain('$(globe) Tokyo');
+    vi.stubEnv('TZ', 'UTC');
+    vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
+    expect(tokyo?.show).toHaveBeenCalledOnce();
+  });
+
+  it('ticks per second only while a zone with seconds is visible', () => {
+    const [main, utc] = startClock({
+      format: 'HH:mm',
+      timeZones: [{ timeZone: 'UTC', format: 'HH:mm:ss' }],
+    });
+    expect(utc?.show).not.toHaveBeenCalled();
+    const timeout = vi.spyOn(globalThis, 'setTimeout');
+    vi.advanceTimersByTime(1_000);
+    expect(timeout).not.toHaveBeenCalled();
+    timeout.mockRestore();
+
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    vi.advanceTimersByTime(1_000);
+    expect(utc?.show).toHaveBeenCalledOnce();
+    expect(main?.setText).toHaveBeenLastCalledWith('00:00');
+    vi.advanceTimersByTime(1_000);
+    expect(utc?.setText).toHaveBeenLastCalledWith(expect.stringContaining('15:00:01'));
   });
 
   it('falls back to UTC when the system zone cannot be resolved', () => {
@@ -873,9 +910,9 @@ describe('status bar updates', () => {
       weekStart: 'monday',
       timeZones: [
         'America/New_York',
-        { timeZone: 'America/New_York', weekStart: '' },
-        { timeZone: 'America/New_York', weekStart: 'default' },
-        { timeZone: 'America/New_York', weekStart: 'mon' },
+        { timeZone: 'America/Chicago', weekStart: '' },
+        { timeZone: 'America/Denver', weekStart: 'default' },
+        { timeZone: 'America/Los_Angeles', weekStart: 'mon' },
       ],
     });
 
@@ -1131,6 +1168,32 @@ describe('zone commands', () => {
       }),
     );
   });
+  it('omits the main zone and aliases of configured zones from the picker', async () => {
+    startClock({ timeZone: 'Asia/Tokyo' });
+    vscode.getConfiguration.mockReturnValue({ inspect: own({ globalValue: ['US/Eastern'] }) });
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    const labels = vscode.showQuickPick.mock.calls[0]?.[0].map(
+      (item: { label: string }) => item.label,
+    );
+    expect(labels).not.toContain('Asia/Tokyo');
+    expect(labels).not.toContain('America/New_York');
+    expect(labels).toContain('Europe/London');
+  });
+  it('offers the system zone with a hint when the main zone follows the system', async () => {
+    startClock({});
+    const update = vi.fn();
+    vscode.getConfiguration.mockReturnValue({ inspect: own({ globalValue: [] }), update });
+    answer('UTC');
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    expect(vscode.showQuickPick.mock.calls[0]?.[0]).toContainEqual(
+      expect.objectContaining({
+        label: 'UTC',
+        description: expect.stringContaining('system zone, hidden while the clock uses it'),
+      }),
+    );
+    expect(update).toHaveBeenCalledWith('timeZones', [added('UTC')], 1);
+  });
+
   it('adds a tooltip-only zone', async () => {
     startClock({});
     const update = vi.fn();
@@ -1249,13 +1312,13 @@ describe('zone commands', () => {
     vscode.onDidChangeActiveTextEditor.mock.lastCall?.[0]();
     expect(items[1]?.dispose).toHaveBeenCalledOnce();
     expect(items[2]?.setText).toHaveBeenCalledWith(expect.stringContaining('Berlin'));
-    answer('UTC');
+    answer('Asia/Seoul');
     await vscode.commands.get('ownClock.addTimeZone')?.();
     vscode.showQuickPick.mockImplementationOnce(pickZone('Europe/Berlin'));
     await vscode.commands.get('ownClock.removeTimeZone')?.();
     expect(second.update.mock.calls).toEqual([
-      ['timeZones', ['Europe/Berlin', added('UTC')], 3],
-      ['timeZones', [added('UTC')], 3],
+      ['timeZones', ['Europe/Berlin', added('Asia/Seoul')], 3],
+      ['timeZones', [added('Asia/Seoul')], 3],
     ]);
     expect(first.update).not.toHaveBeenCalled();
   });
@@ -1302,6 +1365,32 @@ describe('zone commands', () => {
       'timeZones',
       ['UTC', 'Europe/Paris', added('Asia/Tokyo')],
       1,
+    );
+  });
+
+  it('rejects a zone that becomes the main zone while Add Time Zone is open', async () => {
+    const settings: Record<string, unknown> = {};
+    startClock(settings);
+    const update = vi.fn();
+    vscode.getConfiguration.mockReturnValue({
+      get: (name: string) => settings[name],
+      inspect: own({ globalValue: [] }),
+      update,
+    });
+    answer('Asia/Tokyo');
+    vscode.showInputBox.mockReset().mockImplementationOnce(async () => {
+      settings.timeZone = 'Asia/Tokyo';
+      vscode.onDidChangeConfiguration.mock.lastCall?.[0]({
+        affectsConfiguration: (section: string) =>
+          section === 'ownClock' || section === 'ownClock.timeZone',
+      });
+      return '';
+    });
+    vscode.showInputBox.mockResolvedValueOnce('');
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    expect(update).not.toHaveBeenCalled();
+    expect(vscode.showInformationMessage).toHaveBeenCalledWith(
+      'Own Clock: this time zone is already in use.',
     );
   });
 

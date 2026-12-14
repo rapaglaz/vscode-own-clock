@@ -32,8 +32,7 @@ const ZONE_PRIORITY_STEP = 1 / 1000;
 
 /**
  * Time zones for the status bar: unknown names are left out, the label defaults to the city of
- * the IANA name and the format to the `time` preset. The time zone of the clock stays, because
- * the user lists these zones explicitly, for example to show the own zone with a label.
+ * the IANA name and the format to the `time` preset. The clock hides its own zone when rendering.
  */
 export function resolveStatusBarZones(zones: readonly TimeZoneEntry[]): ResolvedZone[] {
   const result: ResolvedZone[] = [];
