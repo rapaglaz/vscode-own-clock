@@ -1,3 +1,23 @@
+## [0.8.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.7.2...v0.8.0) (2026-12-14)
+
+### Features
+
+* copy the time of a zone from the status bar and the tooltip ([97dfa7f](https://github.com/rapaglaz/vscode-own-clock/commit/97dfa7f3626551367f8b608d81156c160d4551e8))
+* remove the click hint from the tooltip ([bace580](https://github.com/rapaglaz/vscode-own-clock/commit/bace580017d6242b8fa7fa214abaa39005f7eafd))
+* **BREAKING** show each time zone only once ([ee765b8](https://github.com/rapaglaz/vscode-own-clock/commit/ee765b8945dda4368cde36909f0cea3fea7da1ef))
+  Duplicate entries in ownClock.timeZones are ignored. Only the first entry for a zone takes effect, and an entry for the main clock's zone is not shown in the status bar.
+
+### Bug Fixes
+
+* add a bottom margin to the tooltip ([27f2c26](https://github.com/rapaglaz/vscode-own-clock/commit/27f2c26624aa9e0160d43e9f48c0e08cce2550d1))
+
+### Documentation
+
+* align the height of the README screenshots ([7d8759a](https://github.com/rapaglaz/vscode-own-clock/commit/7d8759a8bda8ef7d33ff2e624d70c45b28e413a9))
+* rebuild the README image with a transparent background ([fde49ea](https://github.com/rapaglaz/vscode-own-clock/commit/fde49ea22b28ecd93f83d23f292061a91ce0d8ed))
+* remove the migration note for the 0.6.0 zone settings ([7dd5f0f](https://github.com/rapaglaz/vscode-own-clock/commit/7dd5f0f9fcbd6001e4b942060cf6225b2d598876))
+* show the clock variants and the tooltip in one README image ([fbfa9dd](https://github.com/rapaglaz/vscode-own-clock/commit/fbfa9dd9e9744827cd4863bf55054a0ae3eee516))
+
 ## [0.7.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.7.1...v0.7.2) (2026-12-14)
 
 ### Bug Fixes
