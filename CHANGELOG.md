@@ -1,3 +1,9 @@
+## [0.7.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.7.0...v0.7.1) (2026-12-14)
+
+### Bug Fixes
+
+* robust zone commands, UTC fallback and breaking changes in the changelog ([#30](https://github.com/rapaglaz/vscode-own-clock/issues/30)) ([7643fde](https://github.com/rapaglaz/vscode-own-clock/commit/7643fde029c0e748197045348b71b8111a06b231))
+
 ## [0.7.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.6.0...v0.7.0) (2026-12-14)
 
 ### Features
