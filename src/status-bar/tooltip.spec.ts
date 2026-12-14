@@ -174,19 +174,12 @@ describe('createTooltipRenderer', () => {
       expect.stringMatching(/^#### /),
       expect.stringMatching(/^\*\*December 2026\*\*/),
       expect.stringMatching(/^<p><\/p>\n\n<table width="100%">/),
-      '_Click to copy_',
     ]);
   });
 
   it('separates the comparison from the date header with a rule when the calendar is hidden', () => {
     const text = tooltip({ timeZones: tooltipOnly('Asia/Tokyo'), tooltipCalendar: false });
     expect(text).toContain('\n\n---\n\n<p></p>\n\n<table width="100%">');
-  });
-
-  it('shows the hint of the click action', () => {
-    expect(tooltip().endsWith('_Click to copy_')).toBe(true);
-    expect(tooltip({ clickAction: 'insert' }).endsWith('_Click to insert_')).toBe(true);
-    expect(tooltip({ clickAction: 'none' })).not.toContain('Click');
   });
 
   it('uses the status bar zone for the date, calendar and offset comparisons', () => {
@@ -212,7 +205,6 @@ describe('createTooltipRenderer', () => {
       '$(globe) London</a></td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
     );
     expect(text).not.toContain('$(globe) Tokyo');
-    expect(text).toMatch(/_Click to copy in this time zone_$/);
   });
 });
 

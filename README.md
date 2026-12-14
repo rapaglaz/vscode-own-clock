@@ -186,7 +186,7 @@ Set `ownClock.alignment` to `left` or `right`. On either side, a lower `ownClock
 
 ## Tooltip
 
-Hover over a clock to see its full local date, ISO week, time zone and UTC offset. The tooltip also shows a click hint unless `ownClock.clickAction` is `none`.
+Hover over a clock to see its full local date, ISO week, time zone and UTC offset.
 
 ### Calendar
 

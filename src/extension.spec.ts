@@ -467,7 +467,6 @@ describe('clock lifecycle', () => {
       arguments: [{ timeZone: 'Asia/Tokyo' }],
     });
     expect(main?.setText).toHaveBeenLastCalledWith('$(own-clock-clock)  14:59:58');
-    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('Click to insert');
     config.clickAction = 'none';
     change({
       affectsConfiguration: (key: string) => key === 'ownClock' || key === 'ownClock.clickAction',
@@ -477,7 +476,6 @@ describe('clock lifecycle', () => {
       expect(item).toHaveProperty('command', undefined);
     }
     expect(separator?.setText).toHaveBeenLastCalledWith('|');
-    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).not.toContain('Click to');
     expect(vi.getTimerCount()).toBe(1);
   });
 

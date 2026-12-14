@@ -22,20 +22,8 @@ import {
   zoneLabel,
   type ZonedParts,
 } from '../date-time/time-zone';
-import type { ClickAction, ClockConfig } from '../config/types';
+import type { ClockConfig } from '../config/types';
 import type { ResolvedZone } from './zones';
-
-const CLICK_HINTS: Record<ClickAction, string | undefined> = {
-  copy: 'Click to copy',
-  insert: 'Click to insert',
-  none: undefined,
-};
-
-const ZONE_CLICK_HINTS: Record<ClickAction, string | undefined> = {
-  copy: 'Click to copy in this time zone',
-  insert: 'Click to insert in this time zone',
-  none: undefined,
-};
 
 // Red of the theme: the default text color of the status bar can be invisible on the hover
 // background, for example white text on a light theme.
@@ -129,11 +117,6 @@ export function createTooltipRenderer(
     }
     if (zones.size > 1) {
       sections.push(zoneTable(current, zones, context.schedules.size > 0));
-    }
-    const hints = zone === undefined ? CLICK_HINTS : ZONE_CLICK_HINTS;
-    const hint = hints[config.clickAction];
-    if (hint !== undefined) {
-      sections.push(`_${hint}_`);
     }
     return sections.join(SECTION_RULE);
   };
