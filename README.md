@@ -108,16 +108,6 @@ Use 24-hour `HH:mm-HH:mm` with different start and end times. **The start is inc
 
 Weekends follow the zone's territory. The fallback is Saturday and Sunday. Overnight shifts count toward the day they start. For example, a Friday shift from 22:00 to 06:00 can continue into Saturday morning.
 
-### Changes since version 0.6.0
-
-The settings `ownClock.statusBarTimeZones` and `ownClock.extraTimeZones` from version 0.6.0 have been removed. Move their entries to `ownClock.timeZones`. Set `"showInStatusBar": false` for former extra time zones.
-
-```json
-{
-  "ownClock.timeZones": ["Europe/London", { "timeZone": "Asia/Tokyo", "showInStatusBar": false }]
-}
-```
-
 ## Date and time formats
 
 ### Presets
