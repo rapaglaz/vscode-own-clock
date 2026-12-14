@@ -13,7 +13,7 @@ export async function copyDateTime(config: ClockConfig, args: unknown): Promise<
     format,
     timeZone: timeZone ?? config.timeZone,
   });
-  if (text === '') {
+  if (text.trim() === '') {
     void vscode.window.showWarningMessage('Own Clock: the date format produced no text.');
     return;
   }

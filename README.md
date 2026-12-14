@@ -55,7 +55,7 @@ Use `ownClock.timeZones` to list the zones in display order. A zone name adds a 
 
 At 22:41 in Berlin on 12 December 2026, the status bar reads `22:41 | London 21:41 | TYO Sun 06:41`. New York appears only in the [comparison table](#time-zone-comparison).
 
-Own Clock skips unknown names. You can list the same zone more than once, including the main clock's zone. Each visible entry gets its own status bar item.
+Own Clock skips unknown names. The known zones come from the time zone data of VS Code or the browser, so an older version can lack a new IANA zone. Add Time Zone lists only the zones that the current version knows. You can list the same zone more than once, including the main clock's zone. Each visible entry gets its own status bar item.
 
 ### Time zone options
 

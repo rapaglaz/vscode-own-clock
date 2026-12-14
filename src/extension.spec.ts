@@ -16,6 +16,7 @@ const vscode = vi.hoisted(() => ({
   writeText: vi.fn(),
   setStatusBarMessage: vi.fn(),
   showWarningMessage: vi.fn(),
+  showInformationMessage: vi.fn(),
   showQuickPick: vi.fn(),
   showInputBox: vi.fn(),
   edit: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock('vscode', () => ({
   window: {
     setStatusBarMessage: vscode.setStatusBarMessage,
     showWarningMessage: vscode.showWarningMessage,
+    showInformationMessage: vscode.showInformationMessage,
     showQuickPick: vscode.showQuickPick,
     showInputBox: vscode.showInputBox,
     onDidChangeActiveTextEditor: vscode.onDidChangeActiveTextEditor,
@@ -172,17 +174,24 @@ describe('copy and insert commands', () => {
     expect(vscode.writeText).toHaveBeenLastCalledWith('23');
   });
 
-  it('keeps the clipboard when the configured copy format produces no text', async () => {
-    startClock({ copyFormat: '[]' });
-    await vscode.commands.get('ownClock.copy')?.();
-    expect(vscode.writeText).not.toHaveBeenCalled();
-    expect(vscode.setStatusBarMessage).not.toHaveBeenCalled();
-    expect(vscode.showWarningMessage).toHaveBeenCalledOnce();
-  });
+  it.each(['[]', '[ ]'])(
+    'keeps the clipboard when copy format %s produces no text',
+    async copyFormat => {
+      startClock({ copyFormat });
+      await vscode.commands.get('ownClock.copy')?.();
+      expect(vscode.writeText).not.toHaveBeenCalled();
+      expect(vscode.setStatusBarMessage).not.toHaveBeenCalled();
+      expect(vscode.showWarningMessage).toHaveBeenCalledOnce();
+    },
+  );
 
-  it.each(['argument', 'picker'])('keeps selections for empty output from the %s', async source => {
-    startClock({ insertFormats: ['[]'] });
-    const args = { format: '[]' };
+  it.each([
+    ['argument', '[]'],
+    ['picker', '[]'],
+    ['argument', '[ ] [ ]'],
+  ])('keeps selections for empty output from the %s with %s', async (source, format) => {
+    startClock({ insertFormats: [format] });
+    const args = { format };
     if (source === 'picker') {
       vscode.showQuickPick.mockResolvedValueOnce(args);
     }
@@ -254,6 +263,16 @@ describe('copy and insert commands', () => {
       [{ index: 1 }, '2026-12-12'],
     ]);
     expect(vscode.showWarningMessage).not.toHaveBeenCalled();
+  });
+
+  it('inserts the time of confirmation without waiting for the saved custom format', async () => {
+    startClock({ timeZone: 'UTC' });
+    vscode.showQuickPick.mockResolvedValueOnce({ custom: true });
+    vscode.showInputBox.mockResolvedValueOnce('YYYY-MM-DD');
+    vscode.updateState.mockReturnValueOnce(new Promise(() => {}));
+    await vscode.commands.get('ownClock.insert')?.();
+    expect(vscode.updateState).toHaveBeenCalledWith('ownClock.lastCustomFormat', 'YYYY-MM-DD');
+    expect(vscode.replace).toHaveBeenCalledWith({ index: 0 }, '2026-12-12');
   });
 
   it.each(['picker', 'custom format'])('cancels the %s without editing or warning', async step => {
@@ -701,6 +720,16 @@ describe('status bar updates', () => {
     expect(tokyo?.setTooltip.mock.lastCall?.[0].value).not.toContain('$(globe) New York');
   });
 
+  it('falls back to UTC when the system zone cannot be resolved', () => {
+    vi.stubEnv('TZ', 'UTC+1');
+    const [main, tokyo] = startClock({
+      format: 'HH:mm',
+      timeZones: [{ timeZone: 'Asia/Tokyo', format: 'HH:mm' }],
+    });
+    expect(main?.setText).toHaveBeenLastCalledWith('14:59');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59');
+  });
+
   it('copies and inserts in the new system zone before the next refresh', async () => {
     startClock({ format: 'HH:mm', timeZone: 'Invalid/Zone' });
     vi.stubEnv('TZ', 'America/New_York');
@@ -1013,7 +1042,7 @@ describe('zone commands', () => {
       target,
     );
     expect(vscode.executeCommand).toHaveBeenCalledWith(openCommands[target - 1], {
-      revealSetting: { key: 'ownClock.timeZones', edit: true },
+      revealSetting: { key: 'ownClock.timeZones', edit: false },
     });
     expect(vscode.showQuickPick.mock.calls[0]?.[0]).toContainEqual(
       expect.objectContaining({
@@ -1062,7 +1091,7 @@ describe('zone commands', () => {
     const [label, custom, color] = vscode.showInputBox.mock.calls.map(([options]) => options);
     expect(label.placeHolder).toBe('Tokyo');
     expect(custom.validateInput('HH:mm')).toMatchObject({ message: 'Preview: 23:59' });
-    for (const invalid of ['', '   ', '[]']) {
+    for (const invalid of ['', '   ', '[]', '[ ]']) {
       expect(custom.validateInput(invalid).severity).toBe(InputBoxValidationSeverity.Error);
     }
     expect(color.validateInput('')).toBeUndefined();
@@ -1160,6 +1189,94 @@ describe('zone commands', () => {
     expect(update).not.toHaveBeenCalled();
     await vscode.commands.get('ownClock.removeTimeZone')?.();
     expect(update).toHaveBeenCalledWith('timeZones', [clock, 'Europe/Berlin'], 2);
+  });
+
+  /** Configuration whose zone list can change while a command waits for the user. */
+  const changing = (initial: unknown) => {
+    const state = { value: initial };
+    const update = vi.fn();
+    vscode.getConfiguration.mockReturnValue({
+      inspect: (key: string) => (key === 'timeZones' ? { globalValue: state.value } : {}),
+      update,
+    });
+    return { state, update };
+  };
+
+  it('keeps zones that are added while Add Time Zone is open', async () => {
+    startClock({});
+    const { state, update } = changing(['UTC']);
+    for (const name of ['Asia/Tokyo', 'Status bar and tooltip', 'Default', 'Default']) {
+      vscode.showQuickPick.mockImplementationOnce(pickZone(name));
+    }
+    // Label and color: the list changes while the questions are open.
+    const change = async () => {
+      state.value = ['UTC', 'Europe/Paris'];
+      return '';
+    };
+    vscode.showInputBox.mockImplementationOnce(change).mockImplementationOnce(change);
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    expect(update).toHaveBeenCalledWith(
+      'timeZones',
+      ['UTC', 'Europe/Paris', added('Asia/Tokyo')],
+      1,
+    );
+  });
+
+  it('removes the picked zone also when the list changes while the pick is open', async () => {
+    startClock({});
+    const { state, update } = changing(['UTC', 'Asia/Tokyo', 'UTC']);
+    vscode.showQuickPick.mockImplementationOnce(async items => {
+      state.value = ['Europe/Paris', 'UTC', 'Asia/Tokyo', 'UTC'];
+      return items[2];
+    });
+    await vscode.commands.get('ownClock.removeTimeZone')?.();
+    expect(update).toHaveBeenCalledWith('timeZones', ['Europe/Paris', 'Asia/Tokyo', 'UTC'], 1);
+  });
+
+  it('writes nothing when the picked zone was removed while the pick was open', async () => {
+    startClock({});
+    const { state, update } = changing(['UTC', 'Asia/Tokyo']);
+    vscode.showQuickPick.mockImplementationOnce(async items => {
+      state.value = ['UTC'];
+      return items[1];
+    });
+    await vscode.commands.get('ownClock.removeTimeZone')?.();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('explains why a zone command does nothing', async () => {
+    startClock({});
+    const { state, update } = changing({ 'Asia/Tokyo': {} });
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    await vscode.commands.get('ownClock.removeTimeZone')?.();
+    expect(vscode.showWarningMessage).toHaveBeenCalledTimes(2);
+    expect(vscode.showWarningMessage).toHaveBeenCalledWith(
+      expect.stringContaining('ownClock.timeZones is not a list'),
+    );
+    state.value = [];
+    await vscode.commands.get('ownClock.removeTimeZone')?.();
+    expect(vscode.showInformationMessage).toHaveBeenCalledWith(
+      'Own Clock: no time zones to remove.',
+    );
+    expect(vscode.showQuickPick).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('does not offer a zone that the runtime does not know', async () => {
+    startClock({});
+    changing([]);
+    const original = dateTime.formatZoneTime;
+    const format = vi.spyOn(dateTime, 'formatZoneTime').mockImplementation((date, options) => {
+      if (options.timeZone === 'Asia/Tokyo') throw new RangeError('Invalid time zone');
+      return original(date, options);
+    });
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    format.mockRestore();
+    const labels = vscode.showQuickPick.mock.calls[0]?.[0].map(
+      ({ label }: { label: string }) => label,
+    );
+    expect(labels).toContain('Europe/Berlin');
+    expect(labels).not.toContain('Asia/Tokyo');
   });
 });
 

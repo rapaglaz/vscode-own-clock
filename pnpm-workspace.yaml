@@ -1,12 +1,6 @@
 allowBuilds:
   '@vscode/vsce-sign': true
   esbuild: true
-  keytar: true
   lefthook: true
-onlyBuiltDependencies:
-  - '@vscode/vsce-sign'
-  - esbuild
-  - keytar
-  - lefthook
 # Versions are pinned without ^ or ~.
 saveExact: true

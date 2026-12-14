@@ -68,7 +68,6 @@ function measure(seconds, count) {
     workspace: {
       getConfiguration: () => ({
         get: key => settings[key],
-        inspect: key => (key in settings ? { globalValue: settings[key] } : {}),
       }),
       onDidChangeConfiguration: noop,
     },
