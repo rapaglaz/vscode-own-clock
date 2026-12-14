@@ -982,6 +982,30 @@ describe('status bar updates', () => {
     expect(main?.setText).toHaveBeenLastCalledWith('15:59');
   });
 
+  it.each([
+    ['#abc', '', '#abc'],
+    ['#abc', '#12', '#abc'],
+    ['', '', undefined],
+  ])(
+    'uses the main clock color %j when the separator color is %j',
+    (color, separatorColor, expected) => {
+      const [main, first, tokyo, second, london] = startClock({
+        color,
+        timeZones: [
+          { timeZone: 'Asia/Tokyo', color: '#4fc1ff' },
+          { timeZone: 'Europe/London', color: '#ff8000' },
+        ],
+        statusBarTimeZoneSeparator: '|',
+        statusBarTimeZoneSeparatorColor: separatorColor,
+      });
+      for (const item of [main, first, second]) {
+        expect(item).toMatchObject({ color: expected });
+      }
+      expect(tokyo).toMatchObject({ color: '#4fc1ff' });
+      expect(london).toMatchObject({ color: '#ff8000' });
+    },
+  );
+
   it('creates no separator items for an empty separator', () => {
     const items = startClock({
       timeZones: ['Asia/Tokyo'],

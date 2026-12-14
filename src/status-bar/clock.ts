@@ -9,7 +9,6 @@ import { createClockSchedule } from './schedule';
 import { createTooltipRenderer, resolveTooltipContext } from './tooltip';
 import {
   resolveStatusBarZones,
-  separatorColor,
   separatorPriority,
   zoneColor,
   zonePriority,
@@ -107,7 +106,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       item.dispose();
       item = createItem(config);
     }
-    item.color = toStatusBarColor(config.color);
+    const clockColor = toStatusBarColor(config.color);
+    const separatorColor = toStatusBarColor(config.statusBarTimeZoneSeparatorColor) ?? clockColor;
+    item.color = clockColor;
     item.command = command;
 
     const separatorText = config.statusBarTimeZoneSeparator.trim();
@@ -132,9 +133,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       if (separatorText) {
         const separator = (entry.separator ??= createSeparatorItem(config, zone, index));
         separator.text = separatorText;
-        separator.color = toStatusBarColor(
-          separatorColor(config.statusBarTimeZoneSeparatorColor, zone, config.color),
-        );
+        separator.color = separatorColor;
         separator.command = command;
       } else {
         entry.separator?.dispose();

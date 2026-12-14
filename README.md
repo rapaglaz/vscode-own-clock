@@ -85,7 +85,7 @@ The clock and both commands use the most specific explicit `ownClock.timeZones` 
 
 Set `ownClock.statusBarTimeZoneSeparator` to text such as `|` or `·`, or to an icon such as `$(dash)`. Each separator is a separate status bar item. VS Code leaves its standard gap on both sides. An empty value leaves only the gap between clocks.
 
-Set `ownClock.statusBarTimeZoneSeparatorColor` to use one color for all separators. By default, each separator takes the color of the zone that follows it.
+All separators use the main clock’s color (`ownClock.color`) by default. If both color settings are empty, they use the default status bar text color. Set `ownClock.statusBarTimeZoneSeparatorColor` to override the color for all separators.
 
 ### Work hours
 
@@ -294,7 +294,7 @@ Add these entries to `keybindings.json`. Both copy and insert accept optional `f
 | `ownClock.timeZones`                       | `[]`                                                                           | [Additional time zones](#additional-time-zones) in display order.         |
 | `ownClock.workHours`                       | _(empty)_                                                                      | Local [work hours](#work-hours) for all zones. Empty disables the column. |
 | `ownClock.statusBarTimeZoneSeparator`      | _(empty)_                                                                      | [Separator](#status-bar-separators) before each additional clock.         |
-| `ownClock.statusBarTimeZoneSeparatorColor` | _(empty)_                                                                      | Separator color. Empty follows the next zone.                             |
+| `ownClock.statusBarTimeZoneSeparatorColor` | _(empty)_                                                                      | Color of all separators. Defaults to `ownClock.color`.                    |
 | `ownClock.color`                           | _(empty)_                                                                      | Main clock [color](#colors).                                              |
 | `ownClock.icon`                            | `none`                                                                         | Choose `none`, `default` or `custom` for the [icon](#icons).              |
 | `ownClock.customIcon`                      | _(empty)_                                                                      | Registered icon ID for custom mode.                                       |

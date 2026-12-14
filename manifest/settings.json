@@ -168,7 +168,7 @@
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
       "patternErrorMessage": "Use a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
-      "markdownDescription": "Color of every separator of `#ownClock.statusBarTimeZoneSeparator#`: a hex color such as `#808080`, a CSS color name such as `gray`, or a theme color id such as `statusBar.foreground`.\n\nEmpty or an invalid hex value: the color of the zone after the separator."
+      "markdownDescription": "Color of every separator of `#ownClock.statusBarTimeZoneSeparator#`: a hex color such as `#808080`, a CSS color name such as `gray`, or a theme color id such as `statusBar.foreground`.\n\nIf empty or set to an invalid hex value, all separators use the main clock color (`#ownClock.color#`). If both settings are empty, VS Code uses the default status bar text color."
     },
     "ownClock.color": {
       "type": "string",

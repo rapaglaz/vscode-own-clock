@@ -90,14 +90,6 @@ export function separatorPriority(clockPriority: number, index: number): number 
 }
 
 /**
- * Color setting of a separator. The separator is its own item, because an item of VS Code has
- * only one color. An empty or malformed value uses the following zone’s color.
- */
-export function separatorColor(color: string, zone: ResolvedZone, clockColor: string): string {
-  return parseColor(color).kind === 'default' ? zoneColor(zone, clockColor) : color;
-}
-
-/**
  * An empty or malformed zone color falls back to the main clock color, so that a typo keeps the
  * look of the clock and not the theme default.
  */
