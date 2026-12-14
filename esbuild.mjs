@@ -1,4 +1,4 @@
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import * as esbuild from 'esbuild';
 import metadata from './package.json' with { type: 'json' };
@@ -63,6 +63,12 @@ const shared = {
   sourcesContent: false,
   logLevel: 'info',
 };
+
+// A single build starts empty, so that files of removed entry points do not stay in the package
+// folder. Watch keeps the folder, because rebuilds write only the changed files.
+if (!watch) {
+  await rm(extensionRoot, { recursive: true, force: true });
+}
 
 // Only the desktop build writes the shared manifest and assets.
 await Promise.all([

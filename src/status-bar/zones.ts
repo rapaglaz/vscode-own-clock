@@ -26,7 +26,7 @@ export type ResolvedZone = {
   firstDay: number;
 };
 
-// Steps between the priorities of the zones. Small enough that a thousand zones stay between the
+// Steps between the priorities of the zones. Small enough that 999 zones stay between the
 // clock and an item of another extension at the next integer priority.
 const ZONE_PRIORITY_STEP = 1 / 1000;
 
