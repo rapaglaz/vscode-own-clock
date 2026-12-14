@@ -1,3 +1,9 @@
+## [0.7.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.6.0...v0.7.0) (2026-12-14)
+
+### Features
+
+* manage all time zones in one ownClock.timeZones list ([7aab0db](https://github.com/rapaglaz/vscode-own-clock/commit/7aab0db84a7ad574de8c01fcbf60fbbc65cb7236))
+
 ## [0.6.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.5.8...v0.6.0) (2026-12-13)
 
 ### Features
