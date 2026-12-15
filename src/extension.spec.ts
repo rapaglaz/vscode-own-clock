@@ -178,7 +178,7 @@ describe('copy and insert commands', () => {
         supportHtml: true,
       });
       const args = tooltip?.value.match(
-        /href="command:ownClock\.copy\?([^"]+)" title="Copy time">\$\(globe\) Tokyo<\/a>/,
+        /href="command:ownClock\.copy\?([^"]+)" title="Copy time">\$\(globe\)&nbsp;&nbsp; Tokyo<\/a>/,
       )?.[1];
       if (!args) throw new Error('Missing Tokyo copy link');
       const [arg] = JSON.parse(decodeURIComponent(args));
@@ -605,11 +605,11 @@ describe('status bar updates', () => {
     vi.advanceTimersByTime(2_000);
     const mainText = main?.setTooltip.mock.lastCall?.[0].value;
     expect(mainText).toContain('Europe/Kyiv');
-    expect(mainText).toContain('$(globe) Montreal');
-    expect(mainText).toContain('$(globe) Kolkata');
+    expect(mainText).toContain('$(globe)&nbsp;&nbsp; Montreal');
+    expect(mainText).toContain('$(globe)&nbsp;&nbsp; Kolkata');
     const zoneText = montreal?.setTooltip.mock.lastCall?.[0].value;
     expect(zoneText).toContain('America/Montreal');
-    expect(zoneText).toContain('$(globe) Kyiv');
+    expect(zoneText).toContain('$(globe)&nbsp;&nbsp; Kyiv');
   });
 
   it('shows tooltip-only zones in the table but not in the status bar', () => {
@@ -646,14 +646,14 @@ describe('status bar updates', () => {
     expect(items).toHaveLength(3);
     vi.advanceTimersToNextTimer();
     expect(new Date().toISOString()).toBe('2026-12-12T15:00:00.000Z');
-    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) Tokyo');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; Tokyo');
     expect(tokyo?.setText).toHaveBeenCalledOnce();
     changeVisibility(true);
     expect(items).toHaveLength(5);
     expect(items[3]?.setText).toHaveBeenCalledWith('|');
     vi.advanceTimersToNextTimer();
     expect(items[4]?.setText).toHaveBeenLastCalledWith('Tokyo 00:00:01');
-    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) Tokyo');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; Tokyo');
   });
 
   it('uses only the first alias in the status bar and comparison rows', () => {
@@ -662,8 +662,8 @@ describe('status bar updates', () => {
       timeZones: ['US/Eastern', 'America/New_York', ...tooltipOnly('America/New_York')],
     });
     const table = main?.setTooltip.mock.lastCall?.[0].value;
-    expect(table).toContain('$(globe) Eastern');
-    expect(table).not.toContain('$(globe) New York');
+    expect(table).toContain('$(globe)&nbsp;&nbsp; Eastern');
+    expect(table).not.toContain('$(globe)&nbsp;&nbsp; New York');
     expect(eastern?.setTooltip.mock.lastCall?.[0].value).toContain('US/Eastern');
     expect(newYork).toBeUndefined();
   });
@@ -718,7 +718,7 @@ describe('status bar updates', () => {
       });
       vi.advanceTimersByTime(62_000);
       expect(main?.setAccessibility).toHaveBeenCalledTimes(3);
-      expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) New York');
+      expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; New York');
       expect(locales).not.toHaveBeenCalled();
       expect(resolved).not.toHaveBeenCalled();
     },
@@ -761,8 +761,8 @@ describe('status bar updates', () => {
     vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
     expect(main?.setText).toHaveBeenLastCalledWith('2026-12-12T09:59:58-05:00');
     expect(main?.setAccessibility.mock.lastCall?.[0].label).toContain('09:59');
-    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) UTC');
-    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe) New York');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; UTC');
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; New York');
 
     vi.stubEnv('TZ', 'Asia/Tokyo');
     vi.advanceTimersByTime(2_000);
@@ -770,7 +770,7 @@ describe('status bar updates', () => {
     expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('Sunday, 13 December 2026');
     expect(tokyo?.hide).toHaveBeenCalledOnce();
     tokyo?.show.mockClear();
-    expect(main?.setTooltip.mock.lastCall?.[0].value).not.toContain('$(globe) Tokyo');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).not.toContain('$(globe)&nbsp;&nbsp; Tokyo');
     vi.stubEnv('TZ', 'UTC');
     vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
     expect(tokyo?.show).toHaveBeenCalledOnce();
@@ -885,14 +885,14 @@ describe('status bar updates', () => {
     };
     const [main] = startClock(settings);
     const calendar = () => main?.setTooltip.mock.lastCall?.[0].value;
-    expect(calendar()).toMatch(/^\| &nbsp;&nbsp;Sun/m);
+    expect(calendar()).toMatch(/<thead><tr><th align="center">&nbsp;&nbsp;Sun/);
     expect(calendar()).toContain('color:#abc;"><b>12</b>');
     settings.tooltipTodayColor = '#def';
     vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
     expect(calendar()).toContain('color:#def;"><b>12</b>');
     settings.weekStart = 'monday';
     vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
-    expect(calendar()).toMatch(/^\| &nbsp;&nbsp;Mon/m);
+    expect(calendar()).toMatch(/<thead><tr><th align="center">&nbsp;&nbsp;Mon/);
   });
 
   it('uses the territorial default or Monday for each zone calendar', () => {
@@ -909,7 +909,10 @@ describe('status bar updates', () => {
     });
 
     const firstColumns = items.map(
-      item => item.setTooltip.mock.lastCall?.[0].value.match(/^\| &nbsp;&nbsp;(\w+)/m)?.[1],
+      item =>
+        item.setTooltip.mock.lastCall?.[0].value.match(
+          /<thead><tr><th align="center">&nbsp;&nbsp;(\w+)/,
+        )?.[1],
     );
     expect(firstColumns).toEqual(['Mon', 'Sun', 'Sun', 'Sun', 'Mon']);
   });
@@ -1414,13 +1417,10 @@ describe('zone commands', () => {
   });
 });
 
-it('includes the work status of tooltip-only zones in the main accessible label', () => {
-  const [main] = startClock({
-    timeZone: 'UTC',
-    timeZones: tooltipOnly('Europe/Berlin'),
-    workHours: '09:00-17:00',
-  });
-  expect(main?.setAccessibility).toHaveBeenCalledWith({
-    label: expect.stringContaining('Berlin: Outside hours'),
-  });
+it.each([
+  [tooltipOnly('Europe/Berlin'), /, UTC: Outside hours, Berlin: Outside hours$/],
+  [[], /, UTC: Outside hours$/],
+])('includes the work status of every zone in the main accessible label', (timeZones, label) => {
+  const [main] = startClock({ timeZone: 'UTC', timeZones, workHours: '09:00-17:00' });
+  expect(main?.setAccessibility).toHaveBeenCalledWith({ label: expect.stringMatching(label) });
 });

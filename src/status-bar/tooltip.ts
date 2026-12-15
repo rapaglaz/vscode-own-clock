@@ -29,8 +29,15 @@ import type { ResolvedZone } from './zones';
 // background, for example white text on a light theme.
 const DEFAULT_HIGHLIGHT_COLOR = 'var(--vscode-charts-red)';
 
+// Theme colors instead of a fixed pastel green, so that the dots stay visible on light themes.
+const IN_HOURS_COLOR = 'var(--vscode-charts-green)';
+const OUTSIDE_HOURS_COLOR = 'var(--vscode-descriptionForeground)';
+
 // Hover tables have no cell padding. HTML entities survive Markdown table cell trimming.
 const CELL_PADDING = '&nbsp;&nbsp;';
+
+// One space leaves the icon too close to the text.
+const ICON_GAP = '&nbsp;&nbsp; ';
 
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
@@ -61,13 +68,15 @@ export function resolveTooltipContext(
   };
 }
 
+type WorkStatus = NonNullable<ReturnType<typeof workStatus>>;
+
 type ZoneSnapshot = {
   timeZone: string;
   parts: ZonedParts;
   offset: number;
   copyLink: string;
   time: string;
-  status: string | undefined;
+  status: WorkStatus | undefined;
 };
 
 /** Share wall times and offsets across all tooltips for this refresh only. */
@@ -80,12 +89,13 @@ export function createTooltipRenderer(
   const zones = new Map<string, ZoneSnapshot>();
   for (const [timeZone, name] of context.zones) {
     const parts = zonedParts(date, timeZone);
+    const status = workStatus(parts, context.schedules.get(timeZone));
     zones.set(timeZone, {
       timeZone,
       parts,
-      status: workStatus(parts, context.schedules.get(timeZone)),
+      status,
       offset: offsetMinutesFromParts(date, parts),
-      copyLink: zoneCopyLink(timeZone, name),
+      copyLink: zoneCopyLink(timeZone, name, status),
       time:
         context.zones.size > 1
           ? escapeHtml(formatZoneTime(date, { locale, hourCycle, timeZone }))
@@ -116,19 +126,17 @@ export function createTooltipRenderer(
       sections.push(cached.markdown);
     }
     if (zones.size > 1) {
-      sections.push(zoneTable(current, zones, context.schedules.size > 0));
+      sections.push(zoneTable(current, zones));
     }
     // The hover's paragraph margin keeps the last section away from the lower edge.
     return sections.join(SECTION_RULE) + '\n\n<p></p>';
   };
 
-  // Tooltip-only zones have no focusable item of their own.
+  // The tooltip shows the status only as an icon, and tooltip-only zones have no focusable item.
   let accessibleHours = '';
-  if (zones.size > 1 && context.schedules.size) {
-    for (const [id, zone] of zones) {
-      if (id !== config.timeZone && zone.status)
-        accessibleHours += `, ${zoneLabel(context.zones.get(id) ?? id)}: ${zone.status}`;
-    }
+  for (const [id, zone] of zones) {
+    if (zone.status)
+      accessibleHours += `, ${zoneLabel(context.zones.get(id) ?? id)}: ${zone.status}`;
   }
   return Object.assign(render, { accessibleHours });
 }
@@ -144,19 +152,23 @@ function header(date: Date, config: ClockConfig, current: ZoneSnapshot, name: st
   const offset = formatUtcOffset(current.offset);
   const longDate = formatLongDate(date, config.locale, current.timeZone);
   const details = `Week ${isoWeekOf(current.parts)} · ${name} (${offset})`;
+  const hours = current.status
+    ? `<span title="${current.status}">${hoursIcon(current.status)}</span>${ICON_GAP}`
+    : '';
   // Hover HTML has no font size: h4 has the size of the text, so a color makes the date stand out.
   const title = colored(escapeMarkdown(longDate), headerColor(config));
-  return `#### ${title}\n\n${escapeMarkdown(details)}`;
+  return `#### ${title}\n\n${hours}${escapeMarkdown(details)}`;
 }
 
 function calendar(today: ZonedParts, config: ClockConfig, firstDay: number): string {
   const title = formatMonthYear(today.year, today.month, config.locale);
   const head = weekdayNames(config.locale, firstDay).map(
-    name => `${CELL_PADDING}${escapeMarkdown(name)}${CELL_PADDING}`,
+    name => `${CELL_PADDING}${escapeHtml(name)}${CELL_PADDING}`,
   );
   const color = todayColor(config);
   const rows = monthGrid(today.year, today.month, firstDay).map(row =>
-    tableRow(
+    calendarRow(
+      'td',
       row.map(day => {
         if (day === undefined) {
           return '';
@@ -169,10 +181,13 @@ function calendar(today: ZonedParts, config: ClockConfig, firstDay: number): str
   return [
     `**${escapeMarkdown(title)}**`,
     '',
-    tableRow(head),
-    // Centered, so that the days stand in the middle under the padded names.
-    tableRow(head.map(() => ':---:')),
+    // HTML, because a Markdown table has no width and stays narrow next to a wide zone table.
+    '<table width="100%">',
+    `<thead>${calendarRow('th', head)}</thead>`,
+    '<tbody>',
     ...rows,
+    '</tbody>',
+    '</table>',
   ].join('\n');
 }
 
@@ -197,25 +212,29 @@ function settingColor(value: string, config: ClockConfig): string {
   return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
 }
 
-function zoneCopyLink(timeZone: string, name: string): string {
+function zoneCopyLink(timeZone: string, name: string, status: WorkStatus | undefined): string {
+  const icon = status ? hoursIcon(status) : '$(globe)';
+  const title = status ? `Copy time · ${status}` : 'Copy time';
   const args = encodeURIComponent(JSON.stringify([{ timeZone }]));
-  return `<a href="command:${COPY_COMMAND}?${args}" title="Copy time">$(globe) ${escapeHtml(zoneLabel(name))}</a>`;
+  return `<a href="command:${COPY_COMMAND}?${args}" title="${title}">${icon}${ICON_GAP}${escapeHtml(zoneLabel(name))}</a>`;
 }
 
-function zoneTable(
-  current: ZoneSnapshot,
-  zones: ReadonlyMap<string, ZoneSnapshot>,
-  showHours: boolean,
-): string {
+/** Two shapes, so that the status does not depend on the color alone. */
+function hoursIcon(status: WorkStatus): string {
+  return status === 'In hours'
+    ? colored('$(circle-large-filled)', IN_HOURS_COLOR)
+    : colored('$(circle-large-outline)', OUTSIDE_HOURS_COLOR);
+}
+
+function zoneTable(current: ZoneSnapshot, zones: ReadonlyMap<string, ZoneSnapshot>): string {
   const rows: string[] = [];
   for (const zone of zones.values()) {
     if (zone === current) {
       continue;
     }
     const difference = formatOffsetDifference(zone.offset - current.offset);
-    const marker = showHours ? `<td>${CELL_PADDING}${zone.status ?? '—'}</td>` : '';
     rows.push(
-      `<tr><td>${CELL_PADDING}${zone.copyLink}</td><td>${CELL_PADDING}${zone.time}</td><td>${CELL_PADDING}${escapeHtml(difference)}</td>${marker}</tr>`,
+      `<tr><td>${CELL_PADDING}${zone.copyLink}</td><td>${CELL_PADDING}${zone.time}</td><td>${CELL_PADDING}${escapeHtml(difference)}</td></tr>`,
     );
   }
   return [
@@ -224,7 +243,7 @@ function zoneTable(
     '',
     // VS Code preserves the width attribute on tables in Markdown tooltips.
     '<table width="100%">',
-    `<thead><tr><th align="left">${CELL_PADDING}Time zone</th><th align="left">${CELL_PADDING}Time</th><th align="left">${CELL_PADDING}Difference</th>${showHours ? `<th align="left">${CELL_PADDING}Work hours</th>` : ''}</tr></thead>`,
+    `<thead><tr><th align="left">${CELL_PADDING}Time zone</th><th align="left">${CELL_PADDING}Time</th><th align="left">${CELL_PADDING}Difference</th></tr></thead>`,
     '<tbody>',
     ...rows,
     '</tbody>',
@@ -240,6 +259,7 @@ function escapeHtml(text: string): string {
     .replaceAll('$', '&#36;');
 }
 
-function tableRow(cells: readonly string[]): string {
-  return `| ${cells.join(' | ')} |`;
+/** Centered, so that the days stand in the middle under the padded names. */
+function calendarRow(tag: 'th' | 'td', cells: readonly string[]): string {
+  return `<tr>${cells.map(cell => `<${tag} align="center">${cell}</${tag}>`).join('')}</tr>`;
 }

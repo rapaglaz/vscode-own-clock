@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeConfig, type RawConfig } from '../config/normalize';
 import { createTooltipRenderer, escapeMarkdown, resolveTooltipContext } from './tooltip';
+import { zoneLabel } from '../date-time/time-zone';
 
 const tooltipOnly = (...names: string[]) =>
   names.map(timeZone => ({ timeZone, showInStatusBar: false }));
@@ -12,6 +13,15 @@ const tooltip = (raw: RawConfig = {}, date = SATURDAY_EVENING): string => {
   const config = normalizeConfig({ locale: 'en-US', ...raw });
   return createTooltipRenderer(date, resolveTooltipContext(config))();
 };
+
+const calendarRow = (tag: 'th' | 'td', cells: (string | number)[]) =>
+  `<tr>${cells.map(cell => `<${tag} align="center">${cell}</${tag}>`).join('')}</tr>`;
+const weekdays = (...names: string[]) =>
+  calendarRow(
+    'th',
+    names.map(name => `&nbsp;&nbsp;${name}&nbsp;&nbsp;`),
+  );
+const days = (...cells: (string | number)[]) => calendarRow('td', cells);
 
 describe('createTooltipRenderer', () => {
   it('keeps the header and month title aligned with the Gregorian grid', () => {
@@ -47,21 +57,18 @@ describe('createTooltipRenderer', () => {
     );
     expect(render()).toContain('Week 50 · Europe/Kyiv \\(UTC\\+2\\)');
     const tokyo = render({ timeZone: 'Asia/Tokyo', firstDay: 1, configuredName: 'Asia/Tokyo' });
-    expect(tokyo).toContain('$(globe) Kyiv</a></td>');
-    expect(tokyo).not.toContain('$(globe) Kiev');
+    expect(tokyo).toContain('$(globe)&nbsp;&nbsp; Kyiv</a></td>');
+    expect(tokyo).not.toContain('$(globe)&nbsp;&nbsp; Kiev');
   });
 
   it('shows the calendar of the month with today in the red of the theme', () => {
     const text = tooltip({ weekStart: 'monday' });
     expect(text).toContain('**December 2026**');
-    const pad = (name: string): string => `&nbsp;&nbsp;${name}&nbsp;&nbsp;`;
+    expect(text).toContain(weekdays('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'));
+    expect(text).toContain('**December 2026**\n\n<table width="100%">');
+    expect(text).toContain(days('', 1, 2, 3, 4, 5, 6));
     expect(text).toContain(
-      `| ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(pad).join(' | ')} |`,
-    );
-    expect(text).toContain('| :---: | :---: | :---: | :---: | :---: | :---: | :---: |');
-    expect(text).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
-    expect(text).toContain(
-      '| 7 | 8 | 9 | 10 | 11 | <span style="color:var(--vscode-charts-red);"><b>12</b></span> | 13 |',
+      days(7, 8, 9, 10, 11, '<span style="color:var(--vscode-charts-red);"><b>12</b></span>', 13),
     );
     expect(text).not.toContain('`12`');
   });
@@ -112,35 +119,32 @@ describe('createTooltipRenderer', () => {
   });
 
   it('has no column of week numbers', () => {
-    expect(tooltip()).not.toContain('| Wk |');
+    expect(tooltip()).not.toContain('Wk');
   });
 
   it('starts the weeks on the first day of the locale', () => {
-    const pad = (name: string): string => `&nbsp;&nbsp;${name}&nbsp;&nbsp;`;
     const text = tooltip();
-    expect(text).toContain(
-      `| ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(pad).join(' | ')} |`,
-    );
-    expect(text).toContain('|  |  | 1 | 2 | 3 | 4 | 5 |');
-    expect(tooltip({ locale: 'de-DE' })).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
+    expect(text).toContain(weekdays('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'));
+    expect(text).toContain(days('', '', 1, 2, 3, 4, 5));
+    expect(tooltip({ locale: 'de-DE' })).toContain(days('', 1, 2, 3, 4, 5, 6));
   });
 
   it('starts the weeks on Monday with monday, also for a locale with weeks from Sunday', () => {
     const text = tooltip({ weekStart: 'monday' });
-    expect(text).toContain('&nbsp;&nbsp;Mon&nbsp;&nbsp; | &nbsp;&nbsp;Tue');
-    expect(text).toContain('|  | 1 | 2 | 3 | 4 | 5 | 6 |');
+    expect(text).toContain(weekdays('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'));
+    expect(text).toContain(days('', 1, 2, 3, 4, 5, 6));
   });
 
   it('takes today from the time zone of the clock', () => {
     const text = tooltip({ timeZone: 'Asia/Tokyo', weekStart: 'monday' });
     expect(text).toContain(
-      '| 7 | 8 | 9 | 10 | 11 | 12 | <span style="color:var(--vscode-charts-red);"><b>13</b></span> |',
+      days(7, 8, 9, 10, 11, 12, '<span style="color:var(--vscode-charts-red);"><b>13</b></span>'),
     );
   });
 
   it('leaves out the calendar when it is turned off', () => {
-    expect(tooltip()).toContain(':---:');
-    expect(tooltip({ tooltipCalendar: false })).not.toContain(':---:');
+    expect(tooltip()).toContain('December 2026**');
+    expect(tooltip({ tooltipCalendar: false })).not.toContain('December 2026**');
   });
 
   it('ends every tooltip with an empty paragraph as bottom margin', () => {
@@ -159,13 +163,13 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Time</th>');
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Difference</th>');
     expect(text).toContain(
-      '$(globe) New York</a></td><td>&nbsp;&nbsp;Sat 17:41</td><td>&nbsp;&nbsp;-5 h</td>',
+      '$(globe)&nbsp;&nbsp; New York</a></td><td>&nbsp;&nbsp;Sat 17:41</td><td>&nbsp;&nbsp;-5 h</td>',
     );
     expect(text).toContain(
-      '$(globe) Tokyo</a></td><td>&nbsp;&nbsp;Sun 07:41</td><td>&nbsp;&nbsp;+9 h</td>',
+      '$(globe)&nbsp;&nbsp; Tokyo</a></td><td>&nbsp;&nbsp;Sun 07:41</td><td>&nbsp;&nbsp;+9 h</td>',
     );
     expect(text).toContain(
-      '$(globe) Broken Hill</a></td><td>&nbsp;&nbsp;Sun 09:11</td><td>&nbsp;&nbsp;+10 h 30 min</td>',
+      '$(globe)&nbsp;&nbsp; Broken Hill</a></td><td>&nbsp;&nbsp;Sun 09:11</td><td>&nbsp;&nbsp;+10 h 30 min</td>',
     );
   });
 
@@ -207,9 +211,9 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
     expect(text).toContain('<b>13</b>');
     expect(text).toContain(
-      '$(globe) London</a></td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
+      '$(globe)&nbsp;&nbsp; London</a></td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
     );
-    expect(text).not.toContain('$(globe) Tokyo');
+    expect(text).not.toContain('$(globe)&nbsp;&nbsp; Tokyo');
   });
 });
 
@@ -223,6 +227,13 @@ describe('escapeMarkdown', () => {
     expect(escapeMarkdown('grudzień 2026')).toBe('grudzień 2026');
   });
 });
+
+const IN_HOURS = '<span style="color:var(--vscode-charts-green);">$(circle-large-filled)</span>';
+const OUTSIDE_HOURS =
+  '<span style="color:var(--vscode-descriptionForeground);">$(circle-large-outline)</span>';
+const hoursIcon = (status: string) => (status === 'In hours' ? IN_HOURS : OUTSIDE_HOURS);
+const hoursLink = (status: string, label: string) =>
+  `title="Copy time · ${status}">${hoursIcon(status)}&nbsp;&nbsp; ${label}</a>`;
 
 describe('work hours', () => {
   it.each([
@@ -239,8 +250,7 @@ describe('work hours', () => {
       { workHours: '09:00-17:00', timeZones: tooltipOnly(zone) },
       new Date(instant),
     );
-    expect(html).toContain('Work hours');
-    expect(html).toContain(status);
+    expect(html).toContain(hoursLink(status, zoneLabel(zone)));
   });
   it.each([
     ['2026-03-06T22:00Z', 'In hours'],
@@ -253,15 +263,53 @@ describe('work hours', () => {
         { timeZone: 'Europe/London', workHours: '22:00-06:00', timeZones: tooltipOnly('UTC') },
         new Date(instant),
       ),
-    ).toMatch(new RegExp('UTC.*' + status));
+    ).toContain(hoursLink(status, 'UTC'));
   });
-  it('keeps the original table by default and applies one range to every zone', () => {
-    const zones = {
-      timeZones: [{ timeZone: 'Europe/Berlin' }, ...tooltipOnly('Asia/Tokyo')],
-    };
-    expect(tooltip(zones)).not.toContain('Work hours');
-    const html = tooltip({ ...zones, workHours: '09:00-17:00' }, new Date('2026-03-09T10:00Z'));
-    expect(html).toMatch(/Berlin.*In hours/);
-    expect(html).toMatch(/Tokyo.*Outside hours/);
+  it.each([
+    ['2026-03-09T07:10Z', 'In hours'],
+    ['2026-03-09T06:59Z', 'Outside hours'],
+  ])('shows the status of the main zone in the header at %s', (instant, status) => {
+    const raw = { timeZone: 'Europe/Berlin', workHours: '08:00-17:00' };
+    const line = `\n\n<span title="${status}">${hoursIcon(status)}</span>&nbsp;&nbsp; Week 11 · Europe/Berlin`;
+    const text = tooltip({ ...raw, timeZones: tooltipOnly('UTC') }, new Date(instant));
+    expect(text).toContain(line);
+    expect(text).toContain(hoursLink('Outside hours', 'UTC'));
+    // The header does not depend on additional zones.
+    expect(tooltip(raw, new Date(instant))).toContain(line);
+  });
+  it('shows the status of the hovered zone in its own header', () => {
+    const config = normalizeConfig({
+      locale: 'en-US',
+      timeZone: 'Europe/Berlin',
+      workHours: '08:00-17:00',
+      timeZones: ['UTC'],
+    });
+    const render = createTooltipRenderer(
+      new Date('2026-03-09T07:10Z'),
+      resolveTooltipContext(config),
+    );
+    const [header] = render({ timeZone: 'UTC', configuredName: 'UTC', firstDay: 1 }).split('---');
+    expect(header).toContain(
+      `<span title="Outside hours">${OUTSIDE_HOURS}</span>&nbsp;&nbsp; Week 11 · UTC`,
+    );
+  });
+  it('keeps the globe and the plain header without work hours', () => {
+    const text = tooltip({ timeZones: tooltipOnly('Asia/Tokyo') });
+    expect(text).toContain('title="Copy time">$(globe)&nbsp;&nbsp; Tokyo</a>');
+    expect(text).toContain('\n\nWeek 50 · ');
+    expect(text).not.toMatch(/In hours|Outside hours|circle-/);
+  });
+  it('applies one range to every zone and adds no column', () => {
+    const html = tooltip(
+      {
+        timeZones: [{ timeZone: 'Europe/Berlin' }, ...tooltipOnly('Asia/Tokyo')],
+        workHours: '09:00-17:00',
+      },
+      new Date('2026-03-09T10:00Z'),
+    );
+    expect(html).toContain(hoursLink('In hours', 'Berlin'));
+    expect(html).toContain(hoursLink('Outside hours', 'Tokyo'));
+    expect(html).not.toContain('$(globe)');
+    expect(html.match(/<th align="left">/g)).toHaveLength(3);
   });
 });

@@ -89,7 +89,7 @@ All separators use the main clock’s color (`ownClock.color`) by default. If bo
 
 ### Work hours
 
-Set `ownClock.workHours` to add **In hours** or **Outside hours** to each comparison row. One range applies to all zones in their own local time. An empty string hides the column.
+Set `ownClock.workHours` to see in the tooltip who is at work. A dot replaces the globe in each comparison row and appears in the header for the hovered clock. A filled green dot means **In hours**, an empty gray dot means **Outside hours**. Hover over the dot to read the status. One range applies to all zones in their own local time. An empty string hides the status.
 
 ```json
 {
@@ -211,7 +211,7 @@ For the [Berlin example](#additional-time-zones), the main clock's tooltip shows
 | Tokyo     | Sun 06:41 | +8 h       |
 | New York  | Sat 16:41 | -6 h       |
 
-Differences account for daylight saving time in both zones. The table uses the first configured name for each zone, even when several aliases resolve to it. Each clock keeps its own IANA name in the header. Custom labels apply to the status bar. Enable [work hours](#work-hours) to add a fourth column.
+Differences account for daylight saving time in both zones. The table uses the first configured name for each zone, even when several aliases resolve to it. Each clock keeps its own IANA name in the header. Custom labels apply to the status bar. Enable [work hours](#work-hours) to show a dot with the status instead of the globe.
 
 ## Commands
 
@@ -291,7 +291,7 @@ Add these entries to `keybindings.json`. Both copy and insert accept optional `f
 | `ownClock.hourCycle`                       | `auto`                                                                         | Use `auto`, `12h` or `24h` for localized times.                                                                 |
 | `ownClock.timeZone`                        | _(empty)_                                                                      | Main clock's IANA zone. Empty follows the system.                                                               |
 | `ownClock.timeZones`                       | `[]`                                                                           | [Additional time zones](#additional-time-zones) in display order.                                               |
-| `ownClock.workHours`                       | _(empty)_                                                                      | Local [work hours](#work-hours) for all zones. Empty disables the column.                                       |
+| `ownClock.workHours`                       | _(empty)_                                                                      | Local [work hours](#work-hours) for all zones. Empty hides the status.                                          |
 | `ownClock.statusBarTimeZoneSeparator`      | _(empty)_                                                                      | [Separator](#status-bar-separators) before each additional clock.                                               |
 | `ownClock.statusBarTimeZoneSeparatorColor` | _(empty)_                                                                      | Color of all separators. Defaults to `ownClock.color`.                                                          |
 | `ownClock.color`                           | _(empty)_                                                                      | Main clock [color](#colors).                                                                                    |
@@ -311,7 +311,7 @@ Add these entries to `keybindings.json`. Both copy and insert accept optional `f
 
 ## Accessibility and limitations
 
-Screen readers announce the main clock's full date and time to the minute using the selected locale, zone and hour cycle. With work hours enabled, the label includes the status of each other zone, including tooltip-only zones.
+Screen readers announce the main clock's full date and time to the minute using the selected locale, zone and hour cycle. With work hours enabled, the label includes the status of every zone, including the main clock and tooltip-only zones.
 
 For each additional status bar clock, screen readers announce the label and time in its configured format. They skip separators.
 
