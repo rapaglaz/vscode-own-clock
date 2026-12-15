@@ -242,7 +242,9 @@ export async function removeTimeZone(resource?: vscode.Uri) {
   }
   const items = entries.map((entry, index) => {
     const object = typeof entry === 'object' && entry !== null ? entry : undefined;
-    const label = object && 'timeZone' in object ? String(object.timeZone) : String(entry);
+    const name = object && 'timeZone' in object ? object.timeZone : entry;
+    // An invalid entry has no zone name, so its content shows which one it is.
+    const label = typeof name === 'string' ? name : JSON.stringify(entry);
     const description = [
       object && 'label' in object ? String(object.label) : '',
       object && 'showInStatusBar' in object && object.showInStatusBar === false

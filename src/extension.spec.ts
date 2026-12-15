@@ -1503,6 +1503,24 @@ describe('zone commands', () => {
     expect(update).toHaveBeenCalledWith('timeZones', [clock, 'Europe/Berlin'], 2);
   });
 
+  it('shows the content of an invalid entry in Remove Time Zone', async () => {
+    startClock({});
+    const update = vi.fn();
+    const entries = [{ zone: 'Asia/Tokyo' }, { timeZone: { id: 'UTC' } }, null, 'UTC', clock];
+    vscode.getConfiguration.mockReturnValue({ inspect: own({ globalValue: entries }), update });
+    vscode.showQuickPick.mockImplementationOnce(items => items[0]);
+    await vscode.commands.get('ownClock.removeTimeZone')?.();
+    const items: { label: string }[] = vscode.showQuickPick.mock.lastCall?.[0];
+    expect(items.map(item => item.label)).toEqual([
+      '{"zone":"Asia/Tokyo"}',
+      '{"timeZone":{"id":"UTC"}}',
+      'null',
+      'UTC',
+      'UTC',
+    ]);
+    expect(update).toHaveBeenCalledWith('timeZones', entries.slice(1), 1);
+  });
+
   /** Configuration whose zone list can change while a command waits for the user. */
   const changing = (initial: unknown) => {
     const state = { value: initial };
