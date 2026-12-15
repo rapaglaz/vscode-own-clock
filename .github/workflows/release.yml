@@ -1,14 +1,16 @@
-# Runs after the merge of a release pull request from scripts/release.sh: packages the extension,
-# creates the tag and the GitHub Release with the notes from git-cliff and publishes the extension
-# to the Marketplace. Immutable releases are enabled in the repository settings, so GitHub locks
-# the tag and the VSIX and signs an attestation for them.
+# Runs after the merge of a release pull request from scripts/release.sh, or for a version tag that
+# `mise run release:tag` pushes by hand. Packages the extension, creates the GitHub Release with the
+# notes from git-cliff, and the tag if it is missing, and publishes to the Marketplace.
+# Immutable releases are enabled in the repository settings, so GitHub locks the tag and the VSIX
+# and signs an attestation for them.
 # The Trusted Publishing policy of the Marketplace contains the name of this file.
 name: Release
 
 on:
   push:
     branches: [main]
-    # Every release commit changes the version.
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    # Every release commit changes the version. GitHub ignores this filter for tags.
     paths: [package.json]
   # Repeats the release of an existing tag with the current workflow, for example after a failed publish.
   workflow_dispatch:
@@ -30,6 +32,7 @@ jobs:
     # A block scalar, because the colon in the commit subject is not valid in a plain YAML value.
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      github.ref_type == 'tag' ||
       startsWith(github.event.head_commit.message, 'chore(release): v')
     runs-on: ubuntu-latest
     permissions:
@@ -53,7 +56,7 @@ jobs:
       - name: Determine version tag
         shell: bash
         env:
-          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
         run: |
           if [[ -n "$INPUT_TAG" ]]; then
             tag="$INPUT_TAG"
@@ -116,4 +119,5 @@ jobs:
             --title "${TAG#v}" --notes-file release-notes.md
 
       - name: Publish to Marketplace
-        run: pnpm exec vsce publish --oidc --packagePath "$VSIX"
+        # The merge and a manual tag can both start a run for the same version.
+        run: pnpm exec vsce publish --oidc --skip-duplicate --packagePath "$VSIX"

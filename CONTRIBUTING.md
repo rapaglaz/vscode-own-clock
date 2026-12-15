@@ -83,7 +83,7 @@ The merge of a release pull request publishes the extension. `mise run release:p
 
 Requirements:
 
-- A GPG key for signed commits (`git commit -S`).
+- A GPG key for signed commits and tags (`git commit -S`, `git tag -s`).
 - The GitHub CLI with a login (`gh auth login`).
 
 ```sh
@@ -98,9 +98,22 @@ mise run release:prepare v0.1.0
 
 After the merge, the Release workflow runs the checks, creates the tag and the GitHub Release and publishes to the Marketplace. The release commit `chore(release): vX.Y.Z` must be the last commit of the push to `main`, and its version must match `package.json`.
 
-If the workflow fails, re-run its failed job. If the tag exists already, you can also start the workflow by hand with this tag, for example after a fix of the workflow itself.
+### Manual release
 
-Releases are immutable: GitHub locks the tag and the `.vsix` file, and a version tag cannot be used again. Fix a broken release with a new version. The tag has no GPG signature. Instead, GitHub signs an attestation for the tag, the commit and the `.vsix` file:
+If the merge did not create the tag, for example because the workflow did not start, push a signed tag by hand. It starts the same workflow. The release commit must still be the last commit on `main`:
+
+```sh
+git switch main && git pull --ff-only
+mise run release:tag
+```
+
+The task stops if the tag exists already.
+
+### Failed and broken releases
+
+If the workflow fails, re-run its failed job. You can also start the workflow by hand with the existing tag, for example after a fix of the workflow itself.
+
+Releases are immutable: GitHub locks the tag and the `.vsix` file, and a version tag cannot be used again. Fix a broken release with a new version. Only a manual tag has a GPG signature. For every release, GitHub signs an attestation for the tag, the commit and the `.vsix` file:
 
 ```sh
 gh release verify v1.2.3
