@@ -1,7 +1,7 @@
 import type { IconMode, IconPosition } from '../config/types';
 
 /**
- * Built-in icon: Lucide clock-3 from images/clock.ttf, see contributes.icons in package.json.
+ * Built-in icon: Lucide clock-3 from images/clock.ttf, see icons in manifest/contributes.json.
  * The codicon `clock` looks like a stopwatch. The icon is monochrome and has the color of the clock.
  */
 export const DEFAULT_ICON = '$(own-clock-clock)';

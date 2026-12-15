@@ -35,5 +35,5 @@ ${glyph}
 const ttf = Buffer.from(svg2ttf(singleGlyphFont, { version: 'Version 1.0', ts: 0 }).buffer);
 await writeFile(OUTPUT, ttf);
 
-// package.json references the glyph by this code point in contributes.icons.
+// manifest/contributes.json references the glyph by this code point in icons.
 console.log(`${ICON}: U+${codepoint.toUpperCase()}, ${ttf.length} bytes`);

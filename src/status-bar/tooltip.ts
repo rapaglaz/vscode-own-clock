@@ -27,7 +27,7 @@ import type { ResolvedZone } from './zones';
 
 // Today needs a color, because nothing else makes it visible in the calendar.
 const DEFAULT_TODAY_COLOR = 'var(--vscode-ownClock-red)';
-// Cyan in dark themes and red in light ones, see contributes.colors in package.json.
+// Cyan in dark themes and red in light ones, see colors in manifest/contributes.json.
 const DEFAULT_HEADER_COLOR = 'var(--vscode-ownClock-tooltipHeader)';
 
 // Theme colors instead of a fixed pastel green, so that the dots stay visible on light themes.

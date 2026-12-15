@@ -69,7 +69,8 @@ Compare several runs on the same machine with the same Node and ICU versions. Th
 - `src/commands/` handles copy, insert, Add Time Zone and Remove Time Zone.
 - `*.spec.ts` files are next to the source.
 
-Edit the settings schema in `manifest/settings.json`. The build adds the time zone choices from
+Edit the settings schema in `manifest/settings.json` and the commands, menus, colors and icons in
+`manifest/contributes.json`, not in `package.json`. The build adds the time zone choices from
 `src/date-time/time-zone-territories.ts` and assembles the extension in `dist/extension/`, including
 the generated manifest, bundle and assets. Both F5 and `mise run pack` use this directory.
 

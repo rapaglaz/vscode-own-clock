@@ -6,7 +6,7 @@ type ParsedColor =
 
 /**
  * Theme colors of the extension, so that VS Code picks the dark or the light variant. The values
- * are in contributes.colors of package.json; keep the ids in sync with it and with the examples
+ * are in colors of manifest/contributes.json; keep the ids in sync with it and with the examples
  * in manifest/settings.json.
  */
 export const PALETTE: readonly string[] = [

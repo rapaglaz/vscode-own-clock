@@ -8,8 +8,9 @@ async function loadTerritories() {
 }
 
 export async function createExtensionManifest() {
-  const [packageJson, settingsJson, territories] = await Promise.all([
+  const [packageJson, contributesJson, settingsJson, territories] = await Promise.all([
     readFile(new URL('../package.json', import.meta.url), 'utf8'),
+    readFile(new URL('../manifest/contributes.json', import.meta.url), 'utf8'),
     readFile(new URL('../manifest/settings.json', import.meta.url), 'utf8'),
     loadTerritories(),
   ]);
@@ -23,6 +24,6 @@ export async function createExtensionManifest() {
   zoneName.enum = timeZones;
   zoneObject.properties.timeZone.enum = timeZones;
 
-  manifest.contributes.configuration = configuration;
+  manifest.contributes = { ...JSON.parse(contributesJson), configuration };
   return manifest;
 }

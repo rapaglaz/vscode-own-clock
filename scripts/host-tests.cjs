@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const vscode = require('vscode');
 const metadata = require('../package.json');
+const contributes = require('../manifest/contributes.json');
 
 exports.run = async function run() {
   assert.equal('^' + vscode.version, metadata.engines.vscode);
@@ -11,7 +12,7 @@ exports.run = async function run() {
   assert.equal(vscode.workspace.getConfiguration('ownClock').get('format'), 'time');
 
   const commands = await vscode.commands.getCommands(true);
-  for (const { command } of metadata.contributes.commands) {
+  for (const { command } of contributes.commands) {
     assert.ok(commands.includes(command), `Missing command: ${command}`);
   }
   await vscode.commands.executeCommand('ownClock.toggle');

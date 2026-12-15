@@ -26,6 +26,7 @@ const extensionFiles = {
   setup(build) {
     const watchFiles = [
       'package.json',
+      'manifest/contributes.json',
       'manifest/settings.json',
       'src/date-time/time-zone-territories.ts',
       ...assets,

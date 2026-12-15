@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { describe, expect, it, vi } from 'vitest';
 import metadata from '../../package.json';
+import contributes from '../../manifest/contributes.json';
 import { properties } from '../../manifest/settings.json';
 import { isHourCycle, isWeekStart } from '../date-time/format';
 import { DIMMED_COLOR, PALETTE, parseColor } from '../status-bar/color';
@@ -102,7 +103,7 @@ describe('settings manifest', () => {
   });
 
   it('declares and suggests every palette color with a variant for each theme type', () => {
-    const { colors } = metadata.contributes;
+    const { colors } = contributes;
     const palette = colors.slice(0, PALETTE.length);
     expect(palette.map(color => color.id)).toEqual(PALETTE);
     const hex = expect.stringMatching(/^#[0-9A-F]{6}$/);
@@ -131,7 +132,7 @@ describe('settings manifest', () => {
   });
 
   it('declares cyan and red of the palette as the default of the tooltip header', () => {
-    const header = metadata.contributes.colors.find(({ id }) => id === 'ownClock.tooltipHeader');
+    const header = contributes.colors.find(({ id }) => id === 'ownClock.tooltipHeader');
     expect(header?.defaults).toEqual({
       dark: 'ownClock.cyan',
       light: 'ownClock.red',
@@ -141,7 +142,7 @@ describe('settings manifest', () => {
   });
 
   it('declares a neutral dimmed color, without dimming in high contrast themes', () => {
-    const dimmed = metadata.contributes.colors.find(({ id }) => id === DIMMED_COLOR);
+    const dimmed = contributes.colors.find(({ id }) => id === DIMMED_COLOR);
     const translucent = expect.stringMatching(/^#[0-9A-F]{6}B3$/);
     expect(dimmed?.defaults).toEqual({
       dark: translucent,
@@ -249,6 +250,7 @@ describe('generated extension manifest', () => {
       expect(generated['ownClock.timeZone'].enum).toEqual(['', ...zones]);
       expect(zoneName.enum).toEqual(zones);
       expect(zoneObject.properties.timeZone.enum).toEqual(zones);
+      expect(manifest.contributes).toMatchObject(contributes);
       expect(manifest).not.toHaveProperty('scripts');
       expect(manifest).not.toHaveProperty('devDependencies');
       expect(manifest).not.toHaveProperty('packageManager');
