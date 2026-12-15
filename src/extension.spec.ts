@@ -479,19 +479,16 @@ describe('clock lifecycle', () => {
         statusBarTimeZoneSeparatorColorLight: '#404040',
         tooltipTodayColorLight: '#b91c1c',
         tooltipHeaderColorLight: '#1d4ed8',
-        timeZones: [
-          'Asia/Tokyo',
-          { timeZone: 'Europe/London', color: '#ff8000', colorLight: '#9a3412' },
-        ],
+        timeZones: [{ timeZone: 'Europe/London', color: '#ff8000', colorLight: '#9a3412' }],
       });
       const expectDark = () => {
-        expect(colors(items)).toEqual(['#c6fff5', '#808080', '#c6fff5', '#808080', '#ff8000']);
+        expect(colors(items)).toEqual(['#c6fff5', '#808080', '#ff8000']);
         expect(tooltip(items)).toContain('color:#f14c4c;');
         expect(tooltip(items)).toContain('color:#4fc1ff;');
       };
       expectDark();
       switchTheme(kind);
-      expect(colors(items)).toEqual(['#115e59', '#404040', '#115e59', '#404040', '#9a3412']);
+      expect(colors(items)).toEqual(['#115e59', '#404040', '#9a3412']);
       expect(tooltip(items)).toContain('color:#b91c1c;');
       expect(tooltip(items)).toContain('color:#1d4ed8;');
       // High contrast without "light" is a dark theme.
@@ -499,14 +496,14 @@ describe('clock lifecycle', () => {
       expectDark();
     });
 
-    it('uses the system colors in a light theme without light colors', () => {
+    it('uses the defaults in a light theme when only fixed dark colors are set', () => {
       vscode.activeColorTheme.kind = 1;
       const items = startClock({
         ...dark,
         timeZones: [{ timeZone: 'Asia/Tokyo', color: '#ff8000' }],
       });
       expect(colors(items)).toEqual([undefined, undefined, undefined]);
-      expect(tooltip(items)).toContain('color:var(--vscode-charts-red);');
+      expect(tooltip(items)).toContain('color:var(--vscode-ownClock-red);');
       expect(tooltip(items)).not.toMatch(/color:#/);
     });
   });
@@ -524,9 +521,11 @@ describe('clock lifecycle', () => {
         ['ownClock', 'ownClock.color', 'ownClock.icon', 'ownClock.clickAction'].includes(key),
     });
     expect(items).toHaveLength(3);
-    for (const item of items) {
-      expect(item).toMatchObject({ color: '#abc' });
-    }
+    expect(items.map(item => (item as { color?: unknown }).color)).toEqual([
+      '#abc',
+      undefined,
+      undefined,
+    ]);
     expect(main?.command).toBe('ownClock.insert');
     expect(separator?.command).toBe('ownClock.insert');
     expect(tokyo?.command).toMatchObject({
@@ -1098,29 +1097,17 @@ describe('status bar updates', () => {
     expect(main?.setText).toHaveBeenLastCalledWith('15:59');
   });
 
-  it.each([
-    ['#abc', '', '#abc'],
-    ['#abc', '#12', '#abc'],
-    ['', '', undefined],
-  ])(
-    'uses the main clock color %j when the separator color is %j',
-    (color, separatorColor, expected) => {
-      const [main, first, tokyo, second, london] = startClock({
-        color,
-        timeZones: [
-          { timeZone: 'Asia/Tokyo', color: '#4fc1ff' },
-          { timeZone: 'Europe/London', color: '#ff8000' },
-        ],
-        statusBarTimeZoneSeparator: '|',
-        statusBarTimeZoneSeparatorColor: separatorColor,
-      });
-      for (const item of [main, first, second]) {
-        expect(item).toMatchObject({ color: expected });
-      }
-      expect(tokyo).toMatchObject({ color: '#4fc1ff' });
-      expect(london).toMatchObject({ color: '#ff8000' });
-    },
-  );
+  it.each(['', '#12'])('keeps the theme default for zones and separators with color %j', color => {
+    const [main, separator, tokyo] = startClock({
+      color: '#abc',
+      timeZones: [{ timeZone: 'Asia/Tokyo', color }],
+      statusBarTimeZoneSeparator: '|',
+      statusBarTimeZoneSeparatorColor: color,
+    });
+    expect(main).toMatchObject({ color: '#abc' });
+    expect(separator).toMatchObject({ color: undefined });
+    expect(tokyo).toMatchObject({ color: undefined });
+  });
 
   it('creates no separator items for an empty separator', () => {
     const items = startClock({
@@ -1147,7 +1134,7 @@ describe('zone commands', () => {
     weekStart: 'default',
     showInStatusBar,
   });
-  /** Answers every step of Add Time Zone: quick picks for zone, place, format and week start. */
+  /** Answers every step of Add Time Zone: quick picks and the input boxes between them. */
   const answer = (
     zone: string,
     place = 'Status bar and tooltip',
@@ -1156,8 +1143,9 @@ describe('zone commands', () => {
       format = 'Default',
       copyFormat = 'Default',
       custom = '',
-      color = '',
-      colorLight = '',
+      color = 'Default',
+      customColor = '',
+      customLight = undefined as string | undefined,
       week = 'Default',
     } = {},
   ) => {
@@ -1166,10 +1154,12 @@ describe('zone commands', () => {
       .mockImplementationOnce(pickZone(place))
       .mockImplementationOnce(pickZone(format))
       .mockImplementationOnce(pickZone(copyFormat))
+      .mockImplementationOnce(pickZone(color))
       .mockImplementationOnce(pickZone(week));
     vscode.showInputBox.mockResolvedValueOnce(label);
     if (custom) vscode.showInputBox.mockResolvedValueOnce(custom);
-    vscode.showInputBox.mockResolvedValueOnce(color).mockResolvedValueOnce(colorLight);
+    if (customColor) vscode.showInputBox.mockResolvedValueOnce(customColor);
+    if (customLight !== undefined) vscode.showInputBox.mockResolvedValueOnce(customLight);
   };
   const openCommands = [
     'workbench.action.openSettingsJson',
@@ -1245,8 +1235,9 @@ describe('zone commands', () => {
       format: '$(edit) Custom format…',
       custom: 'HH:mm',
       copyFormat: 'rfc3339',
-      color: '#4fc1ff',
-      colorLight: ' teal ',
+      color: '$(edit) Custom color…',
+      customColor: ' #4fc1ff ',
+      customLight: ' teal ',
       week: 'Monday',
     });
     await vscode.commands.get('ownClock.addTimeZone')?.();
@@ -1269,7 +1260,7 @@ describe('zone commands', () => {
     expect(vscode.showQuickPick.mock.calls[2]?.[0]).toContainEqual(
       expect.objectContaining({ label: 'Default', description: '23:59', format: '' }),
     );
-    const [label, custom, color, colorLight] = vscode.showInputBox.mock.calls.map(
+    const [label, custom, color, light] = vscode.showInputBox.mock.calls.map(
       ([options]) => options,
     );
     expect(label.placeHolder).toBe('Tokyo');
@@ -1277,11 +1268,40 @@ describe('zone commands', () => {
     for (const invalid of ['', '   ', '[]', '[ ]']) {
       expect(custom.validateInput(invalid).severity).toBe(InputBoxValidationSeverity.Error);
     }
-    expect(color.validateInput('')).toBeUndefined();
+    expect(color.validateInput('')).toContain('hex color');
     expect(color.validateInput('charts.blue')).toBeUndefined();
     expect(color.validateInput('not a color')).toContain('hex color');
-    expect(color.prompt).toContain('dark themes');
-    expect(colorLight.prompt).toContain('light themes');
+    expect(light.prompt).toContain('light themes');
+    expect(light.validateInput('')).toBeUndefined();
+    expect(light.validateInput('not a color')).toContain('hex color');
+  });
+  it('saves the selected palette color by id', async () => {
+    startClock({});
+    const update = vi.fn();
+    vscode.getConfiguration.mockReturnValue({ inspect: own({}), update });
+    answer('Asia/Tokyo', 'Status bar and tooltip', { color: 'ownClock.cyan' });
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    expect(update).toHaveBeenCalledWith(
+      'timeZones',
+      [{ ...added('Asia/Tokyo'), color: 'ownClock.cyan' }],
+      1,
+    );
+  });
+  it('asks for no light color after a custom theme color', async () => {
+    startClock({});
+    const update = vi.fn();
+    vscode.getConfiguration.mockReturnValue({ inspect: own({}), update });
+    answer('Asia/Tokyo', 'Status bar and tooltip', {
+      color: '$(edit) Custom color…',
+      customColor: 'charts.blue',
+    });
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    expect(vscode.showInputBox).toHaveBeenCalledTimes(2);
+    expect(update).toHaveBeenCalledWith(
+      'timeZones',
+      [{ ...added('Asia/Tokyo'), color: 'charts.blue' }],
+      1,
+    );
   });
   it('saves the selected preset by name', async () => {
     startClock({});
@@ -1303,8 +1323,9 @@ describe('zone commands', () => {
     ['format', 'pick', '$(edit) Custom format…'],
     ['custom pattern', 'input', 'HH:mm'],
     ['copy format', 'pick', 'Default'],
-    ['color', 'input', 'red'],
-    ['light color', 'input', 'teal'],
+    ['color', 'pick', '$(edit) Custom color…'],
+    ['custom color', 'input', 'orange'],
+    ['custom light color', 'input', 'teal'],
     ['week start', 'pick', 'Monday'],
   ] as const;
   it.each(steps.map(([name], index) => ({ name, index })))(
@@ -1392,18 +1413,16 @@ describe('zone commands', () => {
   it('keeps zones that are added while Add Time Zone is open', async () => {
     startClock({});
     const { state, update } = changing(['UTC']);
-    for (const name of ['Asia/Tokyo', 'Status bar and tooltip', 'Default', 'Default', 'Default']) {
+    const defaults = ['Default', 'Default', 'Default', 'Default'];
+    for (const name of ['Asia/Tokyo', 'Status bar and tooltip', ...defaults]) {
       vscode.showQuickPick.mockImplementationOnce(pickZone(name));
     }
-    // Label and both colors: the list changes while the questions are open.
+    // The list changes while the question for the label is open.
     const change = async () => {
       state.value = ['UTC', 'Europe/Paris'];
       return '';
     };
-    vscode.showInputBox
-      .mockImplementationOnce(change)
-      .mockImplementationOnce(change)
-      .mockImplementationOnce(change);
+    vscode.showInputBox.mockImplementationOnce(change);
     await vscode.commands.get('ownClock.addTimeZone')?.();
     expect(update).toHaveBeenCalledWith(
       'timeZones',

@@ -23,6 +23,10 @@ const weekdays = (...names: string[]) =>
   );
 const days = (...cells: (string | number)[]) => calendarRow('td', cells);
 
+const HEADER =
+  /^#### <span style="color:var\(--vscode-ownClock-tooltipHeader\);">Saturday, December 12, 2026<\/span>\n\n/;
+const TODAY = '<span style="color:var(--vscode-ownClock-red);"><b>12</b></span>';
+
 describe('createTooltipRenderer', () => {
   it('keeps the header and month title aligned with the Gregorian grid', () => {
     const text = tooltip({ locale: 'en-US-u-ca-islamic' });
@@ -33,9 +37,7 @@ describe('createTooltipRenderer', () => {
 
   it('starts with the long date, the week and the time zone with its offset', () => {
     const text = tooltip({ timeZone: 'Europe/Berlin' });
-    expect(text).toMatch(
-      /^#### <span style="color:var\(--vscode-charts-red\);">Saturday, December 12, 2026<\/span>\n\n/,
-    );
+    expect(text).toMatch(HEADER);
     expect(text).toContain('Week 50 · Europe/Berlin \\(UTC\\+1\\)');
   });
 
@@ -61,15 +63,13 @@ describe('createTooltipRenderer', () => {
     expect(tokyo).not.toContain('">Kiev');
   });
 
-  it('shows the calendar of the month with today in the red of the theme', () => {
+  it('shows the calendar of the month with today in the red of the palette', () => {
     const text = tooltip({ weekStart: 'monday' });
     expect(text).toContain('**December 2026**');
     expect(text).toContain(weekdays('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'));
     expect(text).toContain('**December 2026**\n\n<table width="100%">');
     expect(text).toContain(days('', 1, 2, 3, 4, 5, 6));
-    expect(text).toContain(
-      days(7, 8, 9, 10, 11, '<span style="color:var(--vscode-charts-red);"><b>12</b></span>', 13),
-    );
+    expect(text).toContain(days(7, 8, 9, 10, 11, TODAY, 13));
     expect(text).not.toContain('`12`');
   });
 
@@ -79,43 +79,28 @@ describe('createTooltipRenderer', () => {
     );
   });
 
-  it('uses the color of the clock for today', () => {
-    expect(tooltip({ color: '#9cdcfe' })).toContain(
-      '<span style="color:#9cdcfe;"><b>12</b></span>',
-    );
-  });
-
-  it('prefers the today color setting, also as a theme color id', () => {
-    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: 'editorWarning.foreground' })).toContain(
+  it('accepts a theme color id for today', () => {
+    expect(tooltip({ tooltipTodayColor: 'editorWarning.foreground' })).toContain(
       '<span style="color:var(--vscode-editorWarning-foreground);"><b>12</b></span>',
     );
   });
 
-  it('uses the header color setting only for the header', () => {
-    const text = tooltip({ tooltipHeaderColor: 'editorHoverWidget.foreground' });
-    expect(text).toMatch(
-      /^#### <span style="color:var\(--vscode-editorHoverWidget-foreground\);">Saturday/,
-    );
-    expect(text).toContain('<span style="color:var(--vscode-charts-red);"><b>12</b></span>');
+  it('never uses the color of the clock', () => {
+    expect(tooltip({ color: '#9cdcfe' })).toBe(tooltip());
   });
 
-  it('falls back to the clock color, then red, for the header, independent of today', () => {
-    expect(tooltip({ tooltipTodayColor: '#00ff00', tooltipHeaderColor: '#12' })).toMatch(
-      /^#### <span style="color:var\(--vscode-charts-red\);">/,
-    );
-    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: '#00ff00' })).toMatch(
-      /^#### <span style="color:#9cdcfe;">/,
-    );
-  });
-
-  it('falls back to the clock color for an invalid today color', () => {
-    expect(tooltip({ color: '#9cdcfe', tooltipTodayColor: '#12' })).toContain('color:#9cdcfe;');
+  it('keeps the header and today independent of each other', () => {
+    const header = tooltip({ tooltipHeaderColor: 'ownClock.cyan' });
+    expect(header).toMatch(/^#### <span style="color:var\(--vscode-ownClock-cyan\);">Saturday/);
+    expect(header).toContain(TODAY);
+    const today = tooltip({ tooltipTodayColor: '#00ff00' });
+    expect(today).toMatch(HEADER);
+    expect(today).toContain('<span style="color:#00ff00;"><b>12</b></span>');
   });
 
   it('keeps malformed theme ids out of the header and calendar HTML', () => {
     const invalid = { tooltipHeaderColor: 'bad"id', tooltipTodayColor: 'bad);' };
-    expect(tooltip({ ...invalid, color: '#abc' })).toBe(tooltip({ color: '#abc' }));
-    expect(tooltip({ ...invalid, color: '<invalid>' })).toBe(tooltip());
+    expect(tooltip(invalid)).toBe(tooltip());
   });
 
   it('has no column of week numbers', () => {
@@ -138,7 +123,7 @@ describe('createTooltipRenderer', () => {
   it('takes today from the time zone of the clock', () => {
     const text = tooltip({ timeZone: 'Asia/Tokyo', weekStart: 'monday' });
     expect(text).toContain(
-      days(7, 8, 9, 10, 11, 12, '<span style="color:var(--vscode-charts-red);"><b>13</b></span>'),
+      days(7, 8, 9, 10, 11, 12, '<span style="color:var(--vscode-ownClock-red);"><b>13</b></span>'),
     );
   });
 

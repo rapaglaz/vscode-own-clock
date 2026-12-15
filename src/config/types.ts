@@ -24,9 +24,9 @@ export type TimeZoneEntry = {
   format: string;
   /** Empty inherits the global copy format. */
   copyFormat: string;
-  /** Dark themes: hex color, CSS color name or theme color ID. Empty uses the main clock color. */
+  /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
   color: string;
-  /** The same for light themes. */
+  /** The same for light themes. Empty keeps only a theme color ID, a fixed color is not used. */
   colorLight: string;
   /** First day of the tooltip calendar; `default` follows the territory of the time zone. */
   weekStart: 'default' | 'mon';
@@ -39,9 +39,9 @@ export type ClockConfig = {
   workHours: string;
   /** A preset or a custom pattern. */
   format: string;
-  /** Dark themes: hex color, CSS color name or theme color ID. Empty uses the theme default. */
+  /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
   color: string;
-  /** The same for light themes. An empty value never uses the color for dark themes. */
+  /** The same for light themes. Empty keeps only a theme color ID, a fixed color is not used. */
   colorLight: string;
   /** BCP 47 locale tag; empty means the default locale of Intl. */
   locale: string;
@@ -51,7 +51,7 @@ export type ClockConfig = {
   timeZones: TimeZoneEntry[];
   /** Text before every zone in the status bar, for example `|`; empty means none. */
   statusBarTimeZoneSeparator: string;
-  /** Dark themes: hex color, CSS color name or theme color ID. Empty uses the clock color. */
+  /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
   statusBarTimeZoneSeparatorColor: string;
   /** The same for light themes. */
   statusBarTimeZoneSeparatorColorLight: string;
@@ -59,11 +59,11 @@ export type ClockConfig = {
   tooltipCalendar: boolean;
   /** First day of the week in the calendar; `default` follows the locale. */
   weekStart: WeekStart;
-  /** Dark themes: color of today in the calendar; empty means the clock color, then red. */
+  /** Color of today in the calendar; empty means red of the palette. */
   tooltipTodayColor: string;
   /** The same for light themes. */
   tooltipTodayColorLight: string;
-  /** Dark themes: color of the date in the header; empty means the clock color, then red. */
+  /** Color of the date in the header; empty means cyan, or red in light themes. */
   tooltipHeaderColor: string;
   /** The same for light themes. */
   tooltipHeaderColorLight: string;

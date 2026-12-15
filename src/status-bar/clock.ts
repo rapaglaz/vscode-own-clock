@@ -11,7 +11,6 @@ import { createTooltipRenderer, resolveTooltipContext } from './tooltip';
 import {
   resolveStatusBarZones,
   separatorPriority,
-  zoneColor,
   zonePriority,
   zoneText,
   type ResolvedZone,
@@ -137,9 +136,8 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       item.dispose();
       item = createItem(config);
     }
-    const clockColor = toStatusBarColor(config.color);
-    const separatorColor = toStatusBarColor(config.statusBarTimeZoneSeparatorColor) ?? clockColor;
-    item.color = clockColor;
+    const separatorColor = toStatusBarColor(config.statusBarTimeZoneSeparatorColor);
+    item.color = toStatusBarColor(config.color);
     item.command = command;
 
     const separatorText = config.statusBarTimeZoneSeparator.trim();
@@ -155,7 +153,7 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     }
     zoneItems.forEach((entry, index) => {
       const { zone, item } = entry;
-      item.color = toStatusBarColor(zoneColor(zone, config.color));
+      item.color = toStatusBarColor(zone.color);
       item.command = command && {
         command,
         title: config.clickAction === 'copy' ? 'Copy Date and Time' : 'Insert Date and Time',

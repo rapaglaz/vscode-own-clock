@@ -1,4 +1,3 @@
-import { parseColor } from './color';
 import {
   compileFormat,
   formatCompiled,
@@ -20,7 +19,7 @@ export type ResolvedZone = {
   configuredName: string;
   label: string;
   format: CompiledFormat;
-  /** Hex color, CSS color name or theme color ID. Empty uses the main clock color. */
+  /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
   color: string;
   /** First day of the tooltip calendar as an ISO weekday number. */
   firstDay: number;
@@ -86,12 +85,4 @@ export function zonePriority(clockPriority: number, index: number): number {
 /** Priority of the separator before the zone at `index`: between the zone and the item before it. */
 export function separatorPriority(clockPriority: number, index: number): number {
   return zonePriority(clockPriority, index) + ZONE_PRIORITY_STEP / 2;
-}
-
-/**
- * An empty or malformed zone color falls back to the main clock color, so that a typo keeps the
- * look of the clock and not the theme default.
- */
-export function zoneColor(zone: ResolvedZone, clockColor: string): string {
-  return parseColor(zone.color).kind === 'default' ? clockColor : zone.color;
 }

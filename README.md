@@ -14,7 +14,7 @@ Open **Preferences: Open User Settings (JSON)** from the Command Palette. Add th
 {
   "ownClock.format": "ddd DD.MM. HH:mm",
   "ownClock.locale": "de-DE",
-  "ownClock.color": "#9cdcfe"
+  "ownClock.color": "ownClock.cyan"
 }
 ```
 
@@ -42,8 +42,7 @@ Use `ownClock.timeZones` to list the zones in display order. A zone name adds a 
       "label": "TYO",
       "format": "ddd HH:mm",
       "copyFormat": "rfc3339",
-      "color": "#4fc1ff",
-      "colorLight": "#115e59",
+      "color": "ownClock.cyan",
       "weekStart": "mon",
       "showInStatusBar": true
     },
@@ -65,8 +64,8 @@ Own Clock skips unknown names. The known zones come from the time zone data of V
 | `label`           | Last part of the zone name | Text before the time in the status bar. Underscores in the default label become spaces. |
 | `format`          | `time`                     | [Preset or pattern](#date-and-time-formats) for this status bar clock.                  |
 | `copyFormat`      | `ownClock.copyFormat`      | [Preset or pattern](#copy-date-and-time) for copying from the status bar or tooltip.    |
-| `color`           | Main clock color           | [Color](#colors) of the label and time in dark themes.                                  |
-| `colorLight`      | Main clock color           | Color of the label and time in light themes.                                            |
+| `color`           | Status bar text color      | [Color](#colors) of the label and time.                                                 |
+| `colorLight`      | _(empty)_                  | [Color](#colors) that replaces `color` in light themes.                                 |
 | `weekStart`       | `default`                  | Use the zone's territory for the calendar or set `mon` for Monday.                      |
 | `showInStatusBar` | `true`                     | Set to `false` to keep the zone in comparisons only.                                    |
 
@@ -76,7 +75,7 @@ Empty strings for the label, display format, copy format, colors and week start 
 
 Run either command from the Command Palette.
 
-- **Own Clock: Add Time Zone** lists unused zones with local times and UTC offsets. Choose a zone and where to show it. Enter a label, choose the display and copy formats, enter the colors for dark and light themes and select the first day of the week. Press Escape at any step to cancel. The command appends an object with all eight fields and opens the settings file. VS Code reveals the setting when supported. When `ownClock.timeZone` is empty, the list includes the system zone. Its status bar item stays hidden while the clock shows the same zone, for example until you travel.
+- **Own Clock: Add Time Zone** lists unused zones with local times and UTC offsets. Choose a zone and where to show it. Enter a label, choose the display and copy formats, choose the color and select the first day of the week. Press Escape at any step to cancel. The command appends an object with all eight fields and opens the settings file. VS Code reveals the setting when supported. When `ownClock.timeZone` is empty, the list includes the system zone. Its status bar item stays hidden while the clock shows the same zone, for example until you travel.
 - **Own Clock: Remove Time Zone** removes the selected entry. Each zone is shown once and the first entry wins, so removing it makes a later entry for the same zone take effect.
 
 To edit or reorder entries, open `settings.json`. Press Ctrl+Space inside the array to insert **Time zone with all options** or **Tooltip-only time zone**. Press Ctrl+Space inside the quotes of `timeZone` to browse zone names.
@@ -87,7 +86,7 @@ The clock and both commands use the most specific explicit `ownClock.timeZones` 
 
 Set `ownClock.statusBarTimeZoneSeparator` to text such as `|` or `·`, or to an icon such as `$(dash)`. Each separator is a separate status bar item. VS Code leaves its standard gap on both sides. An empty value leaves only the gap between clocks.
 
-All separators use the main clock’s color by default. If the clock has no color, they use the default status bar text color. Set `ownClock.statusBarTimeZoneSeparatorColor` for dark themes and `ownClock.statusBarTimeZoneSeparatorColorLight` for light themes to override the [color](#colors) of all separators.
+All separators use the status bar text color of the theme by default. Set `ownClock.statusBarTimeZoneSeparatorColor` to change the [color](#colors) of all separators.
 
 ### Work hours
 
@@ -164,34 +163,68 @@ Clocks using `ss`, `s`, `X`, `x` or `rfc3339` update every second. Other clocks 
 
 ### Colors
 
-Every color has one setting for dark themes and one for light themes. The setting for light themes ends with `Light`:
+Own Clock has a palette with a dark and a light variant of every color. VS Code selects the variant for the current theme:
 
 ```json
 {
-  "ownClock.color": "#c6fff5",
-  "ownClock.colorLight": "#115e59",
-  "ownClock.tooltipTodayColor": "#f14c4c",
-  "ownClock.tooltipTodayColorLight": "#b91c1c"
+  "ownClock.color": "ownClock.cyan",
+  "ownClock.tooltipHeaderColor": "ownClock.cyan",
+  "ownClock.tooltipTodayColor": "ownClock.red"
 }
 ```
 
-The time zones in these screenshots have their own `color` and `colorLight`. The light example also uses the custom [icon](#icons) `watch`.
+| Color             | Dark themes | Light themes |
+| ----------------- | ----------- | ------------ |
+| `ownClock.red`    | `#D36C6C`   | `#BB3E3E`    |
+| `ownClock.orange` | `#D08770`   | `#A75238`    |
+| `ownClock.yellow` | `#C4A05A`   | `#896B31`    |
+| `ownClock.green`  | `#67AE94`   | `#3E7461`    |
+| `ownClock.cyan`   | `#7EC8CA`   | `#2A6466`    |
+| `ownClock.blue`   | `#86ACD4`   | `#386A9F`    |
+| `ownClock.purple` | `#ADA1D6`   | `#6D58B6`    |
+| `ownClock.pink`   | `#D29FC8`   | `#9C498C`    |
+
+The palette is made for status bars with a dark or light neutral background. On a strongly colored status bar, for example a blue one, the contrast is low. Leave the color empty there or use your own color.
+
+Every color setting also accepts a hex color (`#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`), a CSS color name such as `orange`, or a theme color ID such as `statusBar.foreground`.
+
+A hex color or a CSS color name has no light variant, so light themes do not use it. Set a separate color for light themes in the setting with the suffix `Light`, or in `colorLight` of a time zone:
+
+| `ownClock.color` | `ownClock.colorLight` | Dark themes  | Light themes  |
+| ---------------- | --------------------- | ------------ | ------------- |
+| `#c6fff5`        | _(empty)_             | `#c6fff5`    | Default       |
+| `#c6fff5`        | `#115e59`             | `#c6fff5`    | `#115e59`     |
+| `ownClock.cyan`  | _(empty)_             | Dark variant | Light variant |
+| _(empty)_        | `#115e59`             | Default      | `#115e59`     |
+
+The same rule applies to every color. High contrast themes belong to their dark or light type.
+
+Each setting works on its own. For example, time zones and the tooltip do not take the color of the clock. A missing, empty or invalid value uses the default:
+
+| Setting                                    | Default                                         |
+| ------------------------------------------ | ----------------------------------------------- |
+| `ownClock.color`                           | Status bar text color of the theme              |
+| `color` of a time zone                     | Status bar text color of the theme              |
+| `ownClock.statusBarTimeZoneSeparatorColor` | Status bar text color of the theme              |
+| `ownClock.tooltipHeaderColor`              | `ownClock.cyan`, in light themes `ownClock.red` |
+| `ownClock.tooltipTodayColor`               | `ownClock.red`                                  |
+
+To change a palette color, use `workbench.colorCustomizations`. A theme name in brackets limits the change to this theme:
+
+```json
+{
+  "workbench.colorCustomizations": {
+    "ownClock.cyan": "#4fc1ff",
+    "[Light Modern]": { "ownClock.cyan": "#115e59" }
+  }
+}
+```
+
+These screenshots show clocks with different colors. The light example also uses the custom [icon](#icons) `watch`.
 
 | Dark theme                                                                              | Light theme                                                                              |
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | ![Clocks with light colors on a dark status bar](images/screenshot-status-bar-dark.png) | ![Clocks with dark colors on a light status bar](images/screenshot-status-bar-light.png) |
-
-Use a hex color (`#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`), a CSS color name such as `orange`, or a theme color ID such as `statusBar.foreground`. The colors change together with the theme. High contrast themes use the colors of their dark or light type.
-
-| Dark themes                                | Light themes                                    | If empty                                    |
-| ------------------------------------------ | ----------------------------------------------- | ------------------------------------------- |
-| `ownClock.color`                           | `ownClock.colorLight`                           | Status bar text color of the theme          |
-| `ownClock.statusBarTimeZoneSeparatorColor` | `ownClock.statusBarTimeZoneSeparatorColorLight` | Clock color, then the status bar text color |
-| `ownClock.tooltipHeaderColor`              | `ownClock.tooltipHeaderColorLight`              | Clock color, then `charts.red`              |
-| `ownClock.tooltipTodayColor`               | `ownClock.tooltipTodayColorLight`               | Clock color, then `charts.red`              |
-| `color` of a time zone                     | `colorLight` of a time zone                     | Clock color, then the status bar text color |
-
-The clock color is always the one for the current theme type. A color for dark themes never applies to a light theme. Before version 0.10.0, `ownClock.color` and the other colors applied to all themes. To keep a color in light themes, set it in the `Light` setting too.
 
 ### Icons
 
@@ -224,7 +257,7 @@ The calendar shows the month and highlights the current day in the hovered clock
 - The main clock uses the locale's first day of the week. Set `ownClock.weekStart` to `monday` to start every week on Monday.
 - Additional clocks use the zone's territory by default. For example, New York starts the week on Sunday. Set the entry's `weekStart` to `mon` for Monday. The fallback for missing week data is Monday.
 
-Use `ownClock.tooltipHeaderColor` for the date and `ownClock.tooltipTodayColor` for today. For light themes, use `ownClock.tooltipHeaderColorLight` and `ownClock.tooltipTodayColorLight`. Each defaults to the main clock's configured color, then to `charts.red`. Use `editorHoverWidget.foreground` for the normal hover text color.
+Use `ownClock.tooltipHeaderColor` for the date and `ownClock.tooltipTodayColor` for today. The two [colors](#colors) are independent. By default, today is red, and the date is cyan in dark themes and red in light themes. For the normal text color, use `editorHoverWidget.foreground`.
 
 ### Time zone comparison
 
@@ -322,10 +355,10 @@ Add these entries to `keybindings.json`. Both copy and insert accept optional `f
 | `ownClock.timeZones`                            | `[]`                                                                           | [Additional time zones](#additional-time-zones) in display order.                                               |
 | `ownClock.workHours`                            | _(empty)_                                                                      | Local [work hours](#work-hours) for all zones. Empty hides the status.                                          |
 | `ownClock.statusBarTimeZoneSeparator`           | _(empty)_                                                                      | [Separator](#status-bar-separators) before each additional clock.                                               |
-| `ownClock.statusBarTimeZoneSeparatorColor`      | _(empty)_                                                                      | [Color](#colors) of all separators in dark themes.                                                              |
-| `ownClock.statusBarTimeZoneSeparatorColorLight` | _(empty)_                                                                      | Color of all separators in light themes.                                                                        |
-| `ownClock.color`                                | _(empty)_                                                                      | Main clock [color](#colors) in dark themes.                                                                     |
-| `ownClock.colorLight`                           | _(empty)_                                                                      | Main clock color in light themes.                                                                               |
+| `ownClock.statusBarTimeZoneSeparatorColor`      | _(empty)_                                                                      | [Color](#colors) of all separators.                                                                             |
+| `ownClock.statusBarTimeZoneSeparatorColorLight` | _(empty)_                                                                      | [Color](#colors) that replaces `ownClock.statusBarTimeZoneSeparatorColor` in light themes.                      |
+| `ownClock.color`                                | _(empty)_                                                                      | Main clock [color](#colors).                                                                                    |
+| `ownClock.colorLight`                           | _(empty)_                                                                      | [Color](#colors) that replaces `ownClock.color` in light themes.                                                |
 | `ownClock.icon`                                 | `none`                                                                         | Choose `none`, `default` or `custom` for the [icon](#icons).                                                    |
 | `ownClock.customIcon`                           | _(empty)_                                                                      | Registered icon ID for custom mode.                                                                             |
 | `ownClock.iconPosition`                         | `before`                                                                       | Place the icon `before` or `after` the time.                                                                    |
@@ -333,10 +366,10 @@ Add these entries to `keybindings.json`. Both copy and insert accept optional `f
 | `ownClock.priority`                             | `-10000`                                                                       | Lower values move the clock toward the outer edge.                                                              |
 | `ownClock.tooltipCalendar`                      | `true`                                                                         | Show the [calendar](#calendar).                                                                                 |
 | `ownClock.weekStart`                            | `default`                                                                      | First day of the main calendar. Choose `default` or `monday`.                                                   |
-| `ownClock.tooltipTodayColor`                    | _(empty)_                                                                      | Highlight [color](#colors) for today in dark themes.                                                            |
-| `ownClock.tooltipTodayColorLight`               | _(empty)_                                                                      | Highlight color for today in light themes.                                                                      |
-| `ownClock.tooltipHeaderColor`                   | _(empty)_                                                                      | Date [color](#colors) in the tooltip header in dark themes.                                                     |
-| `ownClock.tooltipHeaderColorLight`              | _(empty)_                                                                      | Date color in the tooltip header in light themes.                                                               |
+| `ownClock.tooltipTodayColor`                    | _(empty)_                                                                      | Highlight [color](#colors) for today. Empty uses `ownClock.red`.                                                |
+| `ownClock.tooltipTodayColorLight`               | _(empty)_                                                                      | [Color](#colors) that replaces `ownClock.tooltipTodayColor` in light themes.                                    |
+| `ownClock.tooltipHeaderColor`                   | _(empty)_                                                                      | Date [color](#colors) in the tooltip header.                                                                    |
+| `ownClock.tooltipHeaderColorLight`              | _(empty)_                                                                      | [Color](#colors) that replaces `ownClock.tooltipHeaderColor` in light themes.                                   |
 | `ownClock.clickAction`                          | `copy`                                                                         | Choose `copy`, `insert` or `none`.                                                                              |
 | `ownClock.copyFormat`                           | _(empty)_                                                                      | [Copy format](#copy-date-and-time). A zone's `copyFormat` takes precedence. Empty uses the main clock's format. |
 | `ownClock.insertFormats`                        | `["iso", "rfc3339", "datetime", "YYYY-MM-DD", "YYYY-MM-DD HH:mm:ss", "HH:mm"]` | Additional [insert formats](#insert-date-and-time).                                                             |

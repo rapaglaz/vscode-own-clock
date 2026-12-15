@@ -4,6 +4,22 @@ import { CSS_NAMED_COLORS } from './css-named-colors';
 type ParsedColor =
   { kind: 'default' } | { kind: 'hex'; value: string } | { kind: 'theme'; id: string };
 
+/**
+ * Theme colors of the extension, so that VS Code picks the dark or the light variant. The values
+ * are in contributes.colors of package.json; keep the ids in sync with it and with the examples
+ * in manifest/settings.json.
+ */
+export const PALETTE: readonly string[] = [
+  'ownClock.red',
+  'ownClock.orange',
+  'ownClock.yellow',
+  'ownClock.green',
+  'ownClock.cyan',
+  'ownClock.blue',
+  'ownClock.purple',
+  'ownClock.pink',
+];
+
 // Same forms as CSS: #rgb, #rgba, #rrggbb and #rrggbbaa.
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // Match manifest/settings.json before interpolating an id into a tooltip's style attribute.
@@ -32,8 +48,7 @@ export function parseColor(value: string): ParsedColor {
 
 /**
  * Puts the colors for light themes in place of the colors for dark themes, so that the clock and
- * the tooltip need to know only one set. An empty light color stays empty on purpose: a color
- * chosen for a dark theme can be unreadable in a light one, so the system colors apply instead.
+ * the tooltip need to know only one set.
  */
 export function themedConfig(config: ClockConfig, isLightTheme: boolean): ClockConfig {
   if (!isLightTheme) {
@@ -41,12 +56,29 @@ export function themedConfig(config: ClockConfig, isLightTheme: boolean): ClockC
   }
   return {
     ...config,
-    color: config.colorLight,
-    statusBarTimeZoneSeparatorColor: config.statusBarTimeZoneSeparatorColorLight,
-    tooltipTodayColor: config.tooltipTodayColorLight,
-    tooltipHeaderColor: config.tooltipHeaderColorLight,
-    timeZones: config.timeZones.map(zone => ({ ...zone, color: zone.colorLight })),
+    color: lightColor(config.color, config.colorLight),
+    statusBarTimeZoneSeparatorColor: lightColor(
+      config.statusBarTimeZoneSeparatorColor,
+      config.statusBarTimeZoneSeparatorColorLight,
+    ),
+    tooltipTodayColor: lightColor(config.tooltipTodayColor, config.tooltipTodayColorLight),
+    tooltipHeaderColor: lightColor(config.tooltipHeaderColor, config.tooltipHeaderColorLight),
+    timeZones: config.timeZones.map(zone => ({
+      ...zone,
+      color: lightColor(zone.color, zone.colorLight),
+    })),
   };
+}
+
+/**
+ * Without a light color, only a theme color id stays, because it has its own light variant. A
+ * fixed color chosen for a dark theme can be unreadable in a light one, so the default applies.
+ */
+function lightColor(color: string, light: string): string {
+  if (light.trim() !== '') {
+    return light;
+  }
+  return parseColor(color).kind === 'theme' ? color : '';
 }
 
 /**

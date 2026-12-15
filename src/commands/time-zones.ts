@@ -20,7 +20,7 @@ import {
   zonedParts,
 } from '../date-time/time-zone';
 import { TIME_ZONE_TERRITORIES } from '../date-time/time-zone-territories';
-import { parseColor } from '../status-bar/color';
+import { PALETTE, parseColor } from '../status-bar/color';
 import { validateFormat } from './validate-format';
 
 function zoneSetting(resource: vscode.Uri | undefined) {
@@ -73,7 +73,7 @@ function previews(config: ClockConfig, entries: unknown[]) {
   return items;
 }
 
-const STEPS = 8;
+const STEPS = 7;
 
 function step(index: number, zone?: string) {
   return `Add Time Zone${zone ? ' · ' + zone : ''} (${index}/${STEPS})`;
@@ -103,16 +103,51 @@ async function pickFormat(config: ClockConfig, timeZone: string, copy = false) {
   });
 }
 
-function askColor(timeZone: string, light = false) {
+function askColor(title: string, prompt: string, placeHolder: string, optional = false) {
   return vscode.window.showInputBox({
-    title: step(light ? 7 : 6, timeZone),
-    prompt: `Color in ${light ? 'light' : 'dark'} themes: hex color, CSS color name or theme color ID. Leave empty for the color of the clock.`,
-    placeHolder: light ? '#115e59, teal or charts.blue' : '#4fc1ff, orange or charts.blue',
+    title,
+    prompt,
+    placeHolder,
     validateInput: input =>
-      input.trim() === '' || parseColor(input).kind !== 'default'
+      (optional && input.trim() === '') || parseColor(input).kind !== 'default'
         ? undefined
         : 'Use a hex color, a CSS color name or a theme color ID.',
   });
+}
+
+async function pickColors(timeZone: string) {
+  const title = step(6, timeZone);
+  const picked = await vscode.window.showQuickPick(
+    [
+      { label: 'Default', description: 'Status bar text color of the theme', color: '' },
+      ...PALETTE.map(color => ({ label: color, color })),
+      {
+        label: '$(edit) Custom color…',
+        description: 'Type a hex color, a CSS color name or a theme color ID',
+        color: undefined,
+      },
+    ],
+    { title, placeHolder: 'Color of the zone in the status bar' },
+  );
+  if (!picked) return undefined;
+  if (picked.color !== undefined) return { color: picked.color, colorLight: '' };
+  const color = await askColor(
+    title,
+    'Hex color, CSS color name or theme color ID',
+    '#4fc1ff, orange or charts.blue',
+  );
+  if (color === undefined) return undefined;
+  // A theme color has its own light variant. Only a fixed color needs a second one.
+  if (parseColor(color).kind === 'theme') return { color: color.trim(), colorLight: '' };
+  const colorLight = await askColor(
+    title,
+    'Color in light themes. Leave empty for the status bar text color of the theme.',
+    '#115e59, teal or charts.blue',
+    true,
+  );
+  return colorLight === undefined
+    ? undefined
+    : { color: color.trim(), colorLight: colorLight.trim() };
 }
 
 /** Asks for every option of a new zone. Escape at any step cancels the whole addition. */
@@ -142,16 +177,14 @@ async function askZone(config: ClockConfig, entries: unknown[]) {
   if (format === undefined) return;
   const copyFormat = await pickFormat(config, timeZone, true);
   if (copyFormat === undefined) return;
-  const color = await askColor(timeZone);
-  if (color === undefined) return;
-  const colorLight = await askColor(timeZone, true);
-  if (colorLight === undefined) return;
+  const colors = await pickColors(timeZone);
+  if (!colors) return;
   const week = await vscode.window.showQuickPick(
     [
       { label: 'Default', description: 'First day of the zone territory', weekStart: 'default' },
       { label: 'Monday', weekStart: 'mon' },
     ],
-    { title: step(8, timeZone), placeHolder: 'First day of the week in the tooltip calendar' },
+    { title: step(7, timeZone), placeHolder: 'First day of the week in the tooltip calendar' },
   );
   if (!week) return;
   return {
@@ -159,8 +192,7 @@ async function askZone(config: ClockConfig, entries: unknown[]) {
     label: label.trim(),
     format: format.trim(),
     copyFormat: copyFormat.trim(),
-    color: color.trim(),
-    colorLight: colorLight.trim(),
+    ...colors,
     weekStart: week.weekStart,
     showInStatusBar: place.showInStatusBar,
   };

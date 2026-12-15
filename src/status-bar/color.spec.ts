@@ -56,47 +56,43 @@ describe('parseColor', () => {
 });
 
 describe('themedConfig', () => {
-  const dark = {
-    color: '#111111',
-    statusBarTimeZoneSeparatorColor: '#222222',
-    tooltipTodayColor: '#333333',
-    tooltipHeaderColor: '#444444',
-  };
-  const light = {
-    color: '#aaaaaa',
-    statusBarTimeZoneSeparatorColor: '#bbbbbb',
-    tooltipTodayColor: '#cccccc',
-    tooltipHeaderColor: '#dddddd',
-  };
-  const lightSettings = Object.fromEntries(
-    Object.entries(light).map(([key, value]) => [`${key}Light`, value]),
-  );
+  const FIELDS = [
+    'color',
+    'statusBarTimeZoneSeparatorColor',
+    'tooltipTodayColor',
+    'tooltipHeaderColor',
+  ] as const;
 
-  it('uses the matching set of colors and keeps the original config', () => {
+  it.each([
+    ['a fixed color', '#c6fff5', '', ''],
+    ['a CSS color name', 'orange', ' ', ''],
+    ['a fixed color with a light color', '#c6fff5', '#115e59', '#115e59'],
+    ['a palette color', 'ownClock.cyan', '', 'ownClock.cyan'],
+    ['a palette color with a light color', 'ownClock.cyan', 'teal', 'teal'],
+    ['only a light color', '', '#115e59', '#115e59'],
+    ['no color', '', '', ''],
+  ])('selects the color of a light theme for %s', (_, color, light, expected) => {
+    const settings = Object.fromEntries(
+      FIELDS.flatMap(field => [
+        [field, color],
+        [`${field}Light`, light],
+      ]),
+    );
     const config = normalizeConfig({
-      ...dark,
-      ...lightSettings,
-      timeZones: [{ timeZone: 'UTC', color: '#555555', colorLight: '#eeeeee' }],
+      ...settings,
+      timeZones: [{ timeZone: 'UTC', color, colorLight: light }],
     });
     const original = structuredClone(config);
     const themed = themedConfig(config, true);
-    expect(themed).toMatchObject({ ...light, timeZones: [{ color: '#eeeeee' }] });
-    expect(themedConfig(config, false)).toMatchObject({
-      ...dark,
-      timeZones: [{ color: '#555555' }],
-    });
+    for (const field of FIELDS) expect(themed[field], field).toBe(expected);
+    expect(themed.timeZones[0]?.color).toBe(expected);
+    expect(themedConfig(config, false)).toEqual(original);
     expect(config).toEqual(original);
   });
 
-  it('never uses a color for dark themes in a light theme', () => {
-    const config = normalizeConfig({ ...dark, timeZones: [{ timeZone: 'UTC', color: '#555555' }] });
-    expect(themedConfig(config, true)).toMatchObject({
-      color: '',
-      statusBarTimeZoneSeparatorColor: '',
-      tooltipTodayColor: '',
-      tooltipHeaderColor: '',
-      timeZones: [{ color: '' }],
-    });
+  it('uses the default for an invalid light color', () => {
+    const config = normalizeConfig({ color: 'ownClock.cyan', colorLight: '#12' });
+    expect(parseColor(themedConfig(config, true).color)).toEqual({ kind: 'default' });
   });
 });
 

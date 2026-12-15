@@ -25,9 +25,10 @@ import {
 import type { ClockConfig } from '../config/types';
 import type { ResolvedZone } from './zones';
 
-// Red of the theme: the default text color of the status bar can be invisible on the hover
-// background, for example white text on a light theme.
-const DEFAULT_HIGHLIGHT_COLOR = 'var(--vscode-charts-red)';
+// Today needs a color, because nothing else makes it visible in the calendar.
+const DEFAULT_TODAY_COLOR = 'var(--vscode-ownClock-red)';
+// Cyan in dark themes and red in light ones, see contributes.colors in package.json.
+const DEFAULT_HEADER_COLOR = 'var(--vscode-ownClock-tooltipHeader)';
 
 // Theme colors instead of a fixed pastel green, so that the dots stay visible on light themes.
 const IN_HOURS_COLOR = 'var(--vscode-charts-green)';
@@ -155,8 +156,9 @@ function header(date: Date, config: ClockConfig, current: ZoneSnapshot, name: st
   const hours = current.status
     ? `<span title="${current.status}">${hoursIcon(current.status)}</span>${ICON_GAP}`
     : '';
-  // Hover HTML has no font size: h4 has the size of the text, so a color makes the date stand out.
-  const title = colored(escapeMarkdown(longDate), headerColor(config));
+  // Hover HTML has no font size and h4 has the size of the text, so only a color changes the look.
+  const color = toCssColor(config.tooltipHeaderColor) ?? DEFAULT_HEADER_COLOR;
+  const title = colored(escapeMarkdown(longDate), color);
   return `#### ${title}\n\n${hours}${escapeMarkdown(details)}`;
 }
 
@@ -165,7 +167,7 @@ function calendar(today: ZonedParts, config: ClockConfig, firstDay: number): str
   const head = weekdayNames(config.locale, firstDay).map(
     name => `${CELL_PADDING}${escapeHtml(name)}${CELL_PADDING}`,
   );
-  const color = todayColor(config);
+  const color = toCssColor(config.tooltipTodayColor) ?? DEFAULT_TODAY_COLOR;
   const rows = monthGrid(today.year, today.month, firstDay).map(row =>
     calendarRow(
       'td',
@@ -197,19 +199,6 @@ function calendar(today: ZonedParts, config: ClockConfig, firstDay: number): str
  */
 function colored(text: string, color: string): string {
   return `<span style="color:${color};">${text}</span>`;
-}
-
-function headerColor(config: ClockConfig): string {
-  return settingColor(config.tooltipHeaderColor, config);
-}
-
-function todayColor(config: ClockConfig): string {
-  return settingColor(config.tooltipTodayColor, config);
-}
-
-/** The color setting, then the color of the clock, then the red of the theme. */
-function settingColor(value: string, config: ClockConfig): string {
-  return toCssColor(value) ?? toCssColor(config.color) ?? DEFAULT_HIGHLIGHT_COLOR;
 }
 
 function zoneCopyLink(timeZone: string, name: string, status: WorkStatus | undefined): string {

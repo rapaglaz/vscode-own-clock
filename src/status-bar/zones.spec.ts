@@ -4,7 +4,6 @@ import { normalizeConfig, type RawConfig } from '../config/normalize';
 import {
   resolveStatusBarZones,
   separatorPriority,
-  zoneColor,
   zonePriority,
   zoneText,
   type ResolvedZone,
@@ -143,21 +142,5 @@ describe('separatorPriority', () => {
       expect(separator).toBeLessThan(index === 0 ? -10_000 : zonePriority(-10_000, index - 1));
       expect(separator).toBeGreaterThan(zonePriority(-10_000, index));
     }
-  });
-});
-
-describe('zoneColor', () => {
-  it('prefers the color of the zone, also as a theme color id', () => {
-    expect(zoneColor(resolved(zone('UTC', '', '', '#4fc1ff')), '#fff')).toBe('#4fc1ff');
-    expect(zoneColor(resolved(zone('UTC', '', '', 'charts.blue')), '#fff')).toBe('charts.blue');
-  });
-
-  it('uses the color of the clock for an empty or invalid color', () => {
-    expect(zoneColor(resolved(zone('UTC')), '#9cdcfe')).toBe('#9cdcfe');
-    expect(zoneColor(resolved(zone('UTC', '', '', '#12')), '#9cdcfe')).toBe('#9cdcfe');
-  });
-
-  it('returns the empty color of the clock, so that the zone has the theme default', () => {
-    expect(zoneColor(resolved(zone('UTC')), '')).toBe('');
   });
 });

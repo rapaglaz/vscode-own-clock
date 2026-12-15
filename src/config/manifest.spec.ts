@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import metadata from '../../package.json';
 import { properties } from '../../manifest/settings.json';
 import { isHourCycle, isWeekStart } from '../date-time/format';
-import { parseColor } from '../status-bar/color';
+import { PALETTE, parseColor } from '../status-bar/color';
 import { DEFAULT_ICON, resolveIcon } from '../status-bar/icon';
 import {
   isAlignment,
@@ -89,6 +89,45 @@ describe('settings manifest', () => {
       const config = normalizeConfig({ timeZones: [{ timeZone: 'UTC', weekStart }] });
       expect(config.timeZones[0]?.weekStart).toBe(weekStart || 'default');
     }
+  });
+
+  it('declares and suggests every palette color with a variant for each theme type', () => {
+    const { colors } = metadata.contributes;
+    const palette = colors.filter(color => color.id !== 'ownClock.tooltipHeader');
+    expect(palette.map(color => color.id)).toEqual(PALETTE);
+    const hex = expect.stringMatching(/^#[0-9A-F]{6}$/);
+    for (const { id, defaults } of palette) {
+      expect(defaults, id).toEqual({
+        dark: hex,
+        light: hex,
+        highContrast: defaults.dark,
+        highContrastLight: defaults.light,
+      });
+    }
+    for (const setting of [
+      zone?.color,
+      zone?.colorLight,
+      properties['ownClock.color'],
+      properties['ownClock.colorLight'],
+      properties['ownClock.statusBarTimeZoneSeparatorColor'],
+      properties['ownClock.statusBarTimeZoneSeparatorColorLight'],
+      properties['ownClock.tooltipHeaderColor'],
+      properties['ownClock.tooltipHeaderColorLight'],
+      properties['ownClock.tooltipTodayColor'],
+      properties['ownClock.tooltipTodayColorLight'],
+    ]) {
+      expect(setting?.examples).toEqual(PALETTE);
+    }
+  });
+
+  it('declares cyan and red of the palette as the default of the tooltip header', () => {
+    const header = metadata.contributes.colors.find(({ id }) => id === 'ownClock.tooltipHeader');
+    expect(header?.defaults).toEqual({
+      dark: 'ownClock.cyan',
+      light: 'ownClock.red',
+      highContrast: 'ownClock.cyan',
+      highContrastLight: 'ownClock.red',
+    });
   });
 
   it('uses the same color syntax for the main clock, additional clocks and tooltips', () => {
