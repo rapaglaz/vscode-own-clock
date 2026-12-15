@@ -2,7 +2,7 @@
 
 Date and time in the VS Code status bar on desktop, vscode.dev and github.dev.
 
-![The clock in the status bar, with the built-in icon and with Tokyo and New York, next to the tooltip with the calendar of the month, the time zone comparison and dots for work hours](images/readme-hero.png)
+![Own Clock in a dark and a light theme: the status bar with Berlin, Tokyo and New York, and the tooltip with the calendar of the month, the time zone comparison and dots for work hours](images/readme-hero.png)
 
 ## Getting started
 
