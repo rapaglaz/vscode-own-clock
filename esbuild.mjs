@@ -17,6 +17,8 @@ const assets = [
   'images/clock.ttf',
   'images/icon.png',
   'images/readme-hero.png',
+  'images/screenshot-status-bar-dark.png',
+  'images/screenshot-status-bar-light.png',
 ];
 
 const extensionFiles = {

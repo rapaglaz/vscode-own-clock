@@ -175,6 +175,12 @@ Every color has one setting for dark themes and one for light themes. The settin
 }
 ```
 
+The time zones in these screenshots have their own `color` and `colorLight`. The light example also uses the custom [icon](#icons) `watch`.
+
+| Dark theme                                                                              | Light theme                                                                              |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![Clocks with light colors on a dark status bar](images/screenshot-status-bar-dark.png) | ![Clocks with dark colors on a light status bar](images/screenshot-status-bar-light.png) |
+
 Use a hex color (`#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`), a CSS color name such as `orange`, or a theme color ID such as `statusBar.foreground`. The colors change together with the theme. High contrast themes use the colors of their dark or light type.
 
 | Dark themes                                | Light themes                                    | If empty                                    |
