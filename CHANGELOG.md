@@ -1,3 +1,9 @@
+## [0.9.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.9.0...v0.9.1) (2026-12-15)
+
+### Bug Fixes
+
+* remove the globe icon from the time zone table ([1f0f0d5](https://github.com/rapaglaz/vscode-own-clock/commit/1f0f0d5f273c19175aaa076c0a80b658552bd088))
+
 ## [0.9.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.8.0...v0.9.0) (2026-12-15)
 
 ### Features
