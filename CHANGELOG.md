@@ -1,3 +1,9 @@
+## [0.11.3](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.2...v0.11.3) (2026-12-15)
+
+### Bug Fixes
+
+* keep the time zones when the active editor changes ([ac3e334](https://github.com/rapaglaz/vscode-own-clock/commit/ac3e3341c6254c3153eda26601c6b5e375517a55))
+
 ## [0.11.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.1...v0.11.2) (2026-12-15)
 
 ### Features
