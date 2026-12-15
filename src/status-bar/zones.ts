@@ -29,6 +29,10 @@ export type ResolvedZone = {
 // clock and an item of another extension at the next integer priority.
 const ZONE_PRIORITY_STEP = 1 / 1000;
 
+// An en space is about twice as wide as a normal space. Label and time have the same color, because
+// a status bar item has only one, so the gap must show where the time starts.
+const LABEL_GAP = '\u2002';
+
 /**
  * Time zones for the status bar: unknown names are left out, the label defaults to the city of
  * the IANA name and the format to the `time` preset. The clock hides its own zone when rendering.
@@ -70,7 +74,7 @@ export function zoneText(date: Date, config: ClockConfig, zone: ResolvedZone): s
     },
     zone.format,
   );
-  return `${zone.label} ${time}`;
+  return zone.label + LABEL_GAP + time;
 }
 
 /**

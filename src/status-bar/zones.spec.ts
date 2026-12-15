@@ -100,25 +100,27 @@ describe('resolveStatusBarZones', () => {
 });
 
 describe('zoneText', () => {
-  it('returns label and time of the zone', () => {
+  it('returns label and time of the zone with a wide gap', () => {
     expect(zoneText(SATURDAY_EVENING, config(), resolved(zone('Europe/London')))).toBe(
-      'London 22:41',
+      'London\u200222:41',
     );
     expect(zoneText(SATURDAY_EVENING, config(), resolved(zone('Asia/Tokyo', 'TYO')))).toBe(
-      'TYO 07:41',
+      'TYO\u200207:41',
     );
   });
 
   it('uses the format of the zone, with names of the locale of the clock', () => {
     const tokyo = resolved(zone('Asia/Tokyo', '', 'ddd HH:mm'));
-    expect(zoneText(SATURDAY_EVENING, config({ locale: 'de-DE' }), tokyo)).toBe('Tokyo So 07:41');
+    expect(zoneText(SATURDAY_EVENING, config({ locale: 'de-DE' }), tokyo)).toBe(
+      'Tokyo\u2002So 07:41',
+    );
   });
 
   it('applies the hour cycle of the clock', () => {
     const newYork = resolved(zone('America/New_York', 'NY'));
     expect(
       zoneText(SATURDAY_EVENING, config({ locale: 'en-US', hourCycle: '12h' }), newYork),
-    ).toMatch(/^NY 05:41\sPM$/);
+    ).toMatch(/^NY\u200205:41\sPM$/);
   });
 });
 

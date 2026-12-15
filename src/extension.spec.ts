@@ -710,7 +710,7 @@ describe('status bar updates', () => {
         affectsConfiguration: (key: string) => key === 'ownClock' || key === 'ownClock.timeZones',
       });
     };
-    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59:58');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo\u200223:59:58');
     changeVisibility(false);
     expect(separator?.dispose).toHaveBeenCalledOnce();
     expect(tokyo?.dispose).toHaveBeenCalledOnce();
@@ -723,7 +723,7 @@ describe('status bar updates', () => {
     expect(items).toHaveLength(5);
     expect(items[3]?.setText).toHaveBeenCalledWith('|');
     vi.advanceTimersToNextTimer();
-    expect(items[4]?.setText).toHaveBeenLastCalledWith('Tokyo 00:00:01');
+    expect(items[4]?.setText).toHaveBeenLastCalledWith('Tokyo\u200200:00:01');
     expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('">Tokyo');
   });
 
@@ -768,7 +768,7 @@ describe('status bar updates', () => {
     });
     vi.advanceTimersByTime(1_000);
     expect(main?.setText).toHaveBeenLastCalledWith('14:59:59');
-    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59:59');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo\u200223:59:59');
     expect(locales).not.toHaveBeenCalled();
     expect(resolved).not.toHaveBeenCalled();
   });
@@ -809,13 +809,13 @@ describe('status bar updates', () => {
     vi.advanceTimersByTime(2_000);
     expect(compile).toHaveBeenCalledTimes(2);
     expect(items[0]?.setText).toHaveBeenLastCalledWith('15:00:00');
-    expect(items[1]?.setText).toHaveBeenLastCalledWith('Tokyo 2026-12-13T00:00:00+09:00');
+    expect(items[1]?.setText).toHaveBeenLastCalledWith('Tokyo\u20022026-12-13T00:00:00+09:00');
 
     settings.format = '[ss] HH:mm';
     settings.timeZones = [{ timeZone: 'Asia/Tokyo', format: 'HH:mm' }];
     vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
     expect(items[0]?.setText).toHaveBeenLastCalledWith('ss 15:00');
-    expect(items[2]?.setText).toHaveBeenLastCalledWith('Tokyo 00:00');
+    expect(items[2]?.setText).toHaveBeenLastCalledWith('Tokyo\u200200:00');
     vi.advanceTimersByTime(59_000);
     expect(items[0]?.setText).toHaveBeenCalledTimes(4);
     expect(items[2]?.setText).toHaveBeenCalledTimes(1);
@@ -873,7 +873,7 @@ describe('status bar updates', () => {
       timeZones: [{ timeZone: 'Asia/Tokyo', format: 'HH:mm' }],
     });
     expect(main?.setText).toHaveBeenLastCalledWith('14:59');
-    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo\u200223:59');
   });
 
   it('copies and inserts in the new system zone before the next refresh', async () => {
@@ -1003,14 +1003,14 @@ describe('status bar updates', () => {
     vi.advanceTimersByTime(1_000);
     expect(main?.setText).toHaveBeenCalledTimes(1);
     expect(london?.setText).toHaveBeenCalledTimes(1);
-    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59:59');
-    expect(tokyo?.setAccessibility).toHaveBeenLastCalledWith({ label: 'Tokyo 23:59:59' });
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo\u200223:59:59');
+    expect(tokyo?.setAccessibility).toHaveBeenLastCalledWith({ label: 'Tokyo\u200223:59:59' });
     expect(tokyo?.setTooltip).toHaveBeenCalledTimes(1);
 
     vi.advanceTimersByTime(1_000);
     expect(main?.setText).toHaveBeenCalledTimes(2);
     expect(london?.setText).toHaveBeenCalledTimes(2);
-    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 00:00:00');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo\u200200:00:00');
     expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('Saturday, 12 December 2026');
     expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('Sunday, 13 December 2026');
 
@@ -1097,8 +1097,8 @@ describe('status bar updates', () => {
       expect(separator?.show).toHaveBeenCalled();
     }
     expect(tokyo).toMatchObject({ color: '#4fc1ff' });
-    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59');
-    expect(newYork?.setText).toHaveBeenLastCalledWith('New York 09:59');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo\u200223:59');
+    expect(newYork?.setText).toHaveBeenLastCalledWith('New York\u200209:59');
     expect(main?.setText).toHaveBeenLastCalledWith('15:59');
   });
 
@@ -1121,7 +1121,7 @@ describe('status bar updates', () => {
       statusBarTimeZoneSeparator: undefined,
     });
     expect(separator?.setText).toHaveBeenLastCalledWith('|');
-    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo\u200223:59');
   });
 
   it('creates no separator items for an empty separator', () => {
