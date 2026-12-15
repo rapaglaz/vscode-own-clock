@@ -1,6 +1,6 @@
 {
   "name": "own-clock",
-  "displayName": "Own Clock",
+  "displayName": "Own Clock: Status Bar Clock & Time Zones",
   "description": "Date and time in the status bar with Intl formats, extra time zones, a calendar in the tooltip and commands to copy or insert the date.",
   "keywords": [
     "clock",
