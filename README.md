@@ -2,7 +2,7 @@
 
 Date and time in the VS Code status bar on desktop, vscode.dev and github.dev.
 
-![Own Clock in a dark and a light theme: the status bar with Berlin, Tokyo and New York, and the tooltip with the calendar of the month, the time zone comparison and dots for work hours](images/readme-hero.png)
+![Own Clock in a dark and a light theme: the status bar with Berlin, Tokyo and London, and the tooltip with the calendar of the month, the time zone comparison and dots for work hours](images/readme-hero.png)
 
 ## Getting started
 
@@ -220,7 +220,7 @@ To change a palette color, use `workbench.colorCustomizations`. A theme name in 
 }
 ```
 
-These screenshots show clocks with different colors. The light example also uses the custom [icon](#icons) `watch`.
+Both screenshots use the same palette colors: `ownClock.cyan` for the clock, `ownClock.pink` for Tokyo and `ownClock.purple` for London. The light example also uses the custom [icon](#icons) `watch`.
 
 | Dark theme                                                                              | Light theme                                                                              |
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
