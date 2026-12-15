@@ -61,6 +61,7 @@ Own Clock skips unknown names. The known zones come from the time zone data of V
 | ----------------- | -------------------------- | --------------------------------------------------------------------------------------- |
 | `timeZone`        | Required                   | IANA name, for example `Asia/Tokyo`.                                                    |
 | `label`           | Last part of the zone name | Text before the time in the status bar. Underscores in the default label become spaces. |
+| `showLabel`       | `true`                     | Set to `false` to show only the time in the status bar.                                 |
 | `format`          | `time`                     | [Preset or pattern](#date-and-time-formats) for this status bar clock.                  |
 | `copyFormat`      | `ownClock.copyFormat`      | [Preset or pattern](#copy-date-and-time) for copying from the status bar or tooltip.    |
 | `color`           | Status bar text color      | [Color](#colors) of the label and time.                                                 |
@@ -74,7 +75,7 @@ Empty strings for the label, display format, copy format, colors and week start 
 
 Run either command from the Command Palette.
 
-- **Own Clock: Add Time Zone** lists unused zones with local times and UTC offsets. Choose a zone and where to show it. Enter a label, choose the display and copy formats, choose the color and select the first day of the week. Press Escape at any step to cancel. The command appends an object with all eight fields and opens the settings file. VS Code reveals the setting when supported. When `ownClock.timeZone` is empty, the list includes the system zone. Its status bar item stays hidden while the clock shows the same zone, for example until you travel.
+- **Own Clock: Add Time Zone** lists unused zones with local times and UTC offsets. Choose a zone and where to show it. Enter a label, choose the display and copy formats, choose the color and select the first day of the week. Press Escape at any step to cancel. The command appends an object with all nine fields and opens the settings file. VS Code reveals the setting when supported. When `ownClock.timeZone` is empty, the list includes the system zone. Its status bar item stays hidden while the clock shows the same zone, for example until you travel.
 - **Own Clock: Remove Time Zone** removes the selected entry. Each zone is shown once and the first entry wins, so removing it makes a later entry for the same zone take effect.
 
 To edit or reorder entries, open `settings.json`. Press Ctrl+Space inside the array to insert **Time zone with all options** or **Tooltip-only time zone**. Press Ctrl+Space inside the quotes of `timeZone` to browse zone names.
@@ -378,7 +379,7 @@ Add these entries to `keybindings.json`. Both copy and insert accept optional `f
 
 Screen readers announce the main clock's full date and time to the minute using the selected locale, zone and hour cycle. With work hours enabled, the label includes the status of every zone, including the main clock and tooltip-only zones.
 
-For each additional status bar clock, screen readers announce the label and time in its configured format. They skip separators.
+For each additional status bar clock, screen readers announce the label and time in its configured format, also when `showLabel` is `false`. They skip separators.
 
 The clock uses the status bar font. Own Clock cannot change its family, weight or size. The custom icon setting accepts icon IDs only.
 

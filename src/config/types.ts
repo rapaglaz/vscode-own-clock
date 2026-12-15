@@ -20,6 +20,8 @@ export type TimeZoneEntry = {
   timeZone: string;
   /** Text before the time; empty means the city of the IANA name. */
   label: string;
+  /** Shows the label in the status bar. Screen readers always get it. */
+  showLabel: boolean;
   /** Preset or pattern; empty means the `time` preset. */
   format: string;
   /** Empty inherits the global copy format. */

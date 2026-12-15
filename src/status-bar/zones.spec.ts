@@ -18,6 +18,7 @@ const config = (raw: RawConfig = {}) =>
 const zone = (timeZone: string, label = '', format = '', color = '') => ({
   timeZone,
   label,
+  showLabel: true,
   format,
   copyFormat: '',
   color,
@@ -67,6 +68,7 @@ describe('resolveStatusBarZones', () => {
         timeZone: 'Asia/Tokyo',
         configuredName: 'Asia/Tokyo',
         label: 'TYO',
+        showLabel: true,
         format: compileFormat('HH:mm'),
         color: '#4fc1ff',
         firstDay: 7,
@@ -101,17 +103,28 @@ describe('resolveStatusBarZones', () => {
 
 describe('zoneText', () => {
   it('returns label and time of the zone with a wide gap', () => {
-    expect(zoneText(SATURDAY_EVENING, config(), resolved(zone('Europe/London')))).toBe(
+    expect(zoneText(SATURDAY_EVENING, config(), resolved(zone('Europe/London'))).text).toBe(
       'London\u200222:41',
     );
-    expect(zoneText(SATURDAY_EVENING, config(), resolved(zone('Asia/Tokyo', 'TYO')))).toBe(
+    expect(zoneText(SATURDAY_EVENING, config(), resolved(zone('Asia/Tokyo', 'TYO'))).text).toBe(
       'TYO\u200207:41',
     );
   });
 
+  it.each([
+    ['', 'Tokyo'],
+    ['TYO', 'TYO'],
+  ])('keeps the hidden label %o only for screen readers', (label, name) => {
+    const tokyo = resolved({ ...zone('Asia/Tokyo', label), showLabel: false });
+    expect(zoneText(SATURDAY_EVENING, config(), tokyo)).toEqual({
+      text: '07:41',
+      accessibleLabel: `${name}\u200207:41`,
+    });
+  });
+
   it('uses the format of the zone, with names of the locale of the clock', () => {
     const tokyo = resolved(zone('Asia/Tokyo', '', 'ddd HH:mm'));
-    expect(zoneText(SATURDAY_EVENING, config({ locale: 'de-DE' }), tokyo)).toBe(
+    expect(zoneText(SATURDAY_EVENING, config({ locale: 'de-DE' }), tokyo).text).toBe(
       'Tokyo\u2002So 07:41',
     );
   });
@@ -119,7 +132,7 @@ describe('zoneText', () => {
   it('applies the hour cycle of the clock', () => {
     const newYork = resolved(zone('America/New_York', 'NY'));
     expect(
-      zoneText(SATURDAY_EVENING, config({ locale: 'en-US', hourCycle: '12h' }), newYork),
+      zoneText(SATURDAY_EVENING, config({ locale: 'en-US', hourCycle: '12h' }), newYork).text,
     ).toMatch(/^NY\u200205:41\sPM$/);
   });
 });

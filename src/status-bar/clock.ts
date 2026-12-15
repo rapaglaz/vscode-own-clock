@@ -86,9 +86,9 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
     for (const { zone, item } of zoneItems) {
       if (zone.timeZone === config.timeZone) continue;
       if (refreshMinute || zone.format.showsSeconds) {
-        const text = zoneText(now, config, zone);
+        const { text, accessibleLabel } = zoneText(now, config, zone);
         item.text = text;
-        item.accessibilityInformation = { label: text };
+        item.accessibilityInformation = { label: accessibleLabel };
       }
       if (renderTooltip) {
         item.tooltip = buildTooltip(renderTooltip(zone));

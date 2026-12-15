@@ -66,6 +66,7 @@ describe('settings manifest', () => {
     expect(full).toEqual({
       timeZone: expect.stringMatching(/^\$\{\d+:[^}]+\}$/),
       label: expect.any(String),
+      showLabel: expect.stringMatching(/^\^\$\{\d+\|true,false\|\}$/),
       format: expect.any(String),
       copyFormat: expect.any(String),
       color: expect.any(String),
@@ -81,6 +82,13 @@ describe('settings manifest', () => {
       const choices = /^\$\{\d+\|(.*)\|\}$/.exec(String(body.weekStart ?? ''))?.[1]?.split(',');
       for (const choice of choices ?? []) expect(zone?.weekStart.enum).toContain(choice);
     }
+  });
+
+  it('declares the label of additional clocks as visible by default', () => {
+    expect(zone?.showLabel).toMatchObject({ type: 'boolean', default: true });
+    expect(normalizeConfig({ timeZones: ['UTC'] }).timeZones[0]?.showLabel).toBe(
+      zone?.showLabel.default,
+    );
   });
 
   it('accepts the week start choices of additional clocks', () => {

@@ -190,6 +190,7 @@ async function askZone(config: ClockConfig, entries: unknown[]) {
   return {
     timeZone,
     label: label.trim(),
+    showLabel: true,
     format: format.trim(),
     copyFormat: copyFormat.trim(),
     ...colors,

@@ -18,6 +18,8 @@ export type ResolvedZone = {
   timeZone: string;
   configuredName: string;
   label: string;
+  /** False leaves only the time in the status bar. */
+  showLabel: boolean;
   format: CompiledFormat;
   /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
   color: string;
@@ -48,6 +50,7 @@ export function resolveStatusBarZones(zones: readonly TimeZoneEntry[]): Resolved
         timeZone,
         configuredName: name,
         label: zone.label.trim() || zoneLabel(name),
+        showLabel: zone.showLabel,
         format: compileFormat(zone.format),
         color: zone.color.trim(),
         firstDay: resolveWeekStart(
@@ -61,10 +64,15 @@ export function resolveStatusBarZones(zones: readonly TimeZoneEntry[]): Resolved
 }
 
 /**
- * Label and time of one zone, for example "London 21:41", for the status bar and for screen
- * readers. Locale and hour cycle of the clock apply.
+ * Label and time of one zone, for example "London 21:41". Locale and hour cycle of the clock apply.
+ * The accessible label always names the zone, because a time alone does not tell a screen reader
+ * user which zone it belongs to.
  */
-export function zoneText(date: Date, config: ClockConfig, zone: ResolvedZone): string {
+export function zoneText(
+  date: Date,
+  config: ClockConfig,
+  zone: ResolvedZone,
+): { text: string; accessibleLabel: string } {
   const time = formatCompiled(
     date,
     {
@@ -74,7 +82,8 @@ export function zoneText(date: Date, config: ClockConfig, zone: ResolvedZone): s
     },
     zone.format,
   );
-  return zone.label + LABEL_GAP + time;
+  const accessibleLabel = zone.label + LABEL_GAP + time;
+  return { text: zone.showLabel ? accessibleLabel : time, accessibleLabel };
 }
 
 /**

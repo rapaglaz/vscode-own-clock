@@ -86,6 +86,7 @@ describe('normalizeConfig', () => {
         {
           timeZone: 'Europe/London',
           label: '',
+          showLabel: true,
           format: '',
           copyFormat: '',
           color: '',
@@ -96,6 +97,7 @@ describe('normalizeConfig', () => {
         {
           timeZone: 'Asia/Tokyo',
           label: 'TYO',
+          showLabel: true,
           format: '',
           copyFormat: '',
           color: '#4fc1ff',
@@ -106,6 +108,7 @@ describe('normalizeConfig', () => {
         {
           timeZone: 'America/New_York',
           label: '',
+          showLabel: true,
           format: '',
           copyFormat: '',
           color: '',
@@ -183,6 +186,7 @@ describe('normalizeConfig', () => {
           {
             timeZone: 'Europe/London',
             label: 3,
+            showLabel: 'no',
             format: 'HH:mm',
             copyFormat: false,
             color: false,
@@ -196,6 +200,7 @@ describe('normalizeConfig', () => {
       {
         timeZone: 'Asia/Tokyo',
         label: '',
+        showLabel: true,
         format: '',
         copyFormat: '',
         color: '',
@@ -206,6 +211,7 @@ describe('normalizeConfig', () => {
       {
         timeZone: 'Europe/London',
         label: '',
+        showLabel: true,
         format: 'HH:mm',
         copyFormat: '',
         color: '',
@@ -214,6 +220,18 @@ describe('normalizeConfig', () => {
         showInStatusBar: true,
       },
     ]);
+  });
+
+  it.each([
+    [undefined, true],
+    [true, true],
+    [false, false],
+    ['false', true],
+    [0, true],
+    [null, true],
+  ])('reads showLabel %o as %s', (showLabel, expected) => {
+    const { timeZones } = normalizeConfig({ timeZones: [{ timeZone: 'Asia/Tokyo', showLabel }] });
+    expect(timeZones[0]?.showLabel).toBe(expected);
   });
 
   it('keeps only the first entry for each zone, also for aliases', () => {

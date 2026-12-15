@@ -104,7 +104,8 @@ function asString(value: unknown, fallback: string): string {
 
 /**
  * Entries of ownClock.timeZones: an IANA name as a string, or an object with `timeZone` and
- * optional `label`, `format`, `copyFormat`, `color`, `colorLight`, `weekStart` and `showInStatusBar`.
+ * optional `label`, `showLabel`, `format`, `copyFormat`, `color`, `colorLight`, `weekStart` and
+ * `showInStatusBar`.
  */
 export function asZoneArray(value: unknown): TimeZoneEntry[] {
   if (!Array.isArray(value)) {
@@ -127,6 +128,7 @@ export function asZoneArray(value: unknown): TimeZoneEntry[] {
     zones.push({
       timeZone: entry.timeZone,
       label: 'label' in entry ? asString(entry.label, '') : '',
+      showLabel: !('showLabel' in entry) || entry.showLabel !== false,
       format: 'format' in entry ? asString(entry.format, '') : '',
       copyFormat: 'copyFormat' in entry ? asString(entry.copyFormat, '') : '',
       color: 'color' in entry ? asString(entry.color, '') : '',

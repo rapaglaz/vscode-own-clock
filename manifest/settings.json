@@ -65,6 +65,11 @@
                 "type": "string",
                 "description": "Text before the time. Empty: the city of the IANA name."
               },
+              "showLabel": {
+                "type": "boolean",
+                "default": true,
+                "description": "Shows the label in the status bar. false shows only the time. Screen readers still announce the label."
+              },
               "format": {
                 "type": "string",
                 "description": "Preset or pattern, the same as in ownClock.format. Empty: time."
@@ -125,12 +130,13 @@
                 "body": {
                   "timeZone": "${1:Europe/London}",
                   "label": "$2",
-                  "format": "$3",
-                  "copyFormat": "$4",
-                  "color": "$5",
-                  "colorLight": "$6",
-                  "weekStart": "${7|default,mon|}",
-                  "showInStatusBar": "^${8|true,false|}"
+                  "showLabel": "^${3|true,false|}",
+                  "format": "$4",
+                  "copyFormat": "$5",
+                  "color": "$6",
+                  "colorLight": "$7",
+                  "weekStart": "${8|default,mon|}",
+                  "showInStatusBar": "^${9|true,false|}"
                 }
               },
               {
@@ -163,7 +169,7 @@
           }
         ]
       ],
-      "markdownDescription": "[Add Time Zone](command:ownClock.addTimeZone) or [Remove Time Zone](command:ownClock.removeTimeZone), or edit the list in settings.json.\n\nEach zone can appear only once. The main clock takes precedence, then the first entry for each zone, including aliases. Every additional zone appears in the comparison tables of the tooltips, in this order. A zone also appears in the status bar, right after the clock, unless `showInStatusBar` is `false`. Each status bar zone has its own tooltip.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `format`, `copyFormat`, `color`, `colorLight`, `weekStart` and `showInStatusBar`. The label defaults to the city of the IANA name, the format to the preset `time`, the color to the status bar text color of the theme. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Copy and insert use the clicked time zone. Copy uses the first non-empty format from the zone’s `copyFormat`, `#ownClock.copyFormat#` and `#ownClock.format#`. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`.\n\nIn settings.json, press Ctrl+Space inside the list for a ready entry, and inside the quotes of `timeZone` for the names of the time zones.\n\nExample:\n\n```json\n\"ownClock.timeZones\": [\n  \"Europe/London\",\n  {\n    \"timeZone\": \"Asia/Tokyo\",\n    \"label\": \"TYO\",\n    \"format\": \"HH:mm\",\n    \"copyFormat\": \"rfc3339\",\n    \"color\": \"ownClock.cyan\",\n    \"weekStart\": \"mon\",\n    \"showInStatusBar\": true\n  },\n  { \"timeZone\": \"America/New_York\", \"showInStatusBar\": false }\n]\n```",
+      "markdownDescription": "[Add Time Zone](command:ownClock.addTimeZone) or [Remove Time Zone](command:ownClock.removeTimeZone), or edit the list in settings.json.\n\nEach zone can appear only once. The main clock takes precedence, then the first entry for each zone, including aliases. Every additional zone appears in the comparison tables of the tooltips, in this order. A zone also appears in the status bar, right after the clock, unless `showInStatusBar` is `false`. Each status bar zone has its own tooltip.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `showLabel`, `format`, `copyFormat`, `color`, `colorLight`, `weekStart` and `showInStatusBar`. Set `showLabel` to `false` to show only the time in the status bar. The label defaults to the city of the IANA name, the format to the preset `time`, the color to the status bar text color of the theme. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Copy and insert use the clicked time zone. Copy uses the first non-empty format from the zone’s `copyFormat`, `#ownClock.copyFormat#` and `#ownClock.format#`. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`.\n\nIn settings.json, press Ctrl+Space inside the list for a ready entry, and inside the quotes of `timeZone` for the names of the time zones.\n\nExample:\n\n```json\n\"ownClock.timeZones\": [\n  \"Europe/London\",\n  {\n    \"timeZone\": \"Asia/Tokyo\",\n    \"label\": \"TYO\",\n    \"format\": \"HH:mm\",\n    \"copyFormat\": \"rfc3339\",\n    \"color\": \"ownClock.cyan\",\n    \"weekStart\": \"mon\",\n    \"showInStatusBar\": true\n  },\n  { \"timeZone\": \"America/New_York\", \"showInStatusBar\": false }\n]\n```",
       "defaultSnippets": [
         {
           "label": "Time zones with one entry",
@@ -171,12 +177,13 @@
             {
               "timeZone": "${1:Europe/London}",
               "label": "$2",
-              "format": "$3",
-              "copyFormat": "$4",
-              "color": "$5",
-              "colorLight": "$6",
-              "weekStart": "${7|default,mon|}",
-              "showInStatusBar": "^${8|true,false|}"
+              "showLabel": "^${3|true,false|}",
+              "format": "$4",
+              "copyFormat": "$5",
+              "color": "$6",
+              "colorLight": "$7",
+              "weekStart": "${8|default,mon|}",
+              "showInStatusBar": "^${9|true,false|}"
             }
           ]
         }

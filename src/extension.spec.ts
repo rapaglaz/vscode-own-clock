@@ -84,6 +84,7 @@ function statusBarItem(alignment: number, priority: number) {
   const setTooltip = vi.fn<(tooltip: { value: string }) => void>();
   const setAccessibility = vi.fn<(information: { label: string }) => void>();
   return {
+    name: undefined as string | undefined,
     command: undefined as string | Command | undefined,
     alignment,
     priority,
@@ -727,6 +728,31 @@ describe('status bar updates', () => {
     expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('">Tokyo');
   });
 
+  it('hides and shows the label of a zone when showLabel changes', () => {
+    const zone = { timeZone: 'Asia/Tokyo', format: 'HH:mm', showLabel: true };
+    const items = startClock({ timeZone: 'UTC', timeZones: [zone] });
+    const changeLabel = (showLabel: boolean) => {
+      zone.showLabel = showLabel;
+      vscode.onDidChangeConfiguration.mock.lastCall?.[0]({
+        affectsConfiguration: (key: string) => key === 'ownClock' || key === 'ownClock.timeZones',
+      });
+    };
+    const expectZone = (index: number, text: string) => {
+      const item = items[index];
+      expect(items).toHaveLength(index + 1);
+      expect(item?.setText).toHaveBeenLastCalledWith(text);
+      expect(item?.setAccessibility).toHaveBeenLastCalledWith({ label: 'Tokyo\u200223:59' });
+      expect(item?.name).toBe('Own Clock: Tokyo');
+      expect(item?.setTooltip.mock.lastCall?.[0].value).toContain('Asia/Tokyo');
+    };
+    expectZone(1, 'Tokyo\u200223:59');
+    changeLabel(false);
+    expect(items[1]?.dispose).toHaveBeenCalledOnce();
+    expectZone(2, '23:59');
+    changeLabel(true);
+    expectZone(3, 'Tokyo\u200223:59');
+  });
+
   it('uses only the first alias in the status bar and comparison rows', () => {
     const [main, eastern, newYork] = startClock({
       timeZone: 'UTC',
@@ -1142,6 +1168,7 @@ describe('zone commands', () => {
   const added = (timeZone: string, showInStatusBar = true) => ({
     timeZone,
     label: '',
+    showLabel: true,
     format: '',
     copyFormat: '',
     color: '',
@@ -1262,6 +1289,7 @@ describe('zone commands', () => {
         {
           timeZone: 'Asia/Tokyo',
           label: 'TYO',
+          showLabel: true,
           format: 'HH:mm',
           copyFormat: 'rfc3339',
           color: '#4fc1ff',
