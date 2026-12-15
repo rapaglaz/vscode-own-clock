@@ -1,3 +1,9 @@
+## [0.11.4](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.3...v0.11.4) (2026-12-15)
+
+### Documentation
+
+* simplify the description of the separator color ([530acbf](https://github.com/rapaglaz/vscode-own-clock/commit/530acbfb7ab027aa1f49616ec5896da3b66294c8))
+
 ## [0.11.3](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.2...v0.11.3) (2026-12-15)
 
 ### Bug Fixes
