@@ -213,10 +213,10 @@ function settingColor(value: string, config: ClockConfig): string {
 }
 
 function zoneCopyLink(timeZone: string, name: string, status: WorkStatus | undefined): string {
-  const icon = status ? hoursIcon(status) : '$(globe)';
+  const icon = status ? hoursIcon(status) + ICON_GAP : '';
   const title = status ? `Copy time · ${status}` : 'Copy time';
   const args = encodeURIComponent(JSON.stringify([{ timeZone }]));
-  return `<a href="command:${COPY_COMMAND}?${args}" title="${title}">${icon}${ICON_GAP}${escapeHtml(zoneLabel(name))}</a>`;
+  return `<a href="command:${COPY_COMMAND}?${args}" title="${title}">${icon}${escapeHtml(zoneLabel(name))}</a>`;
 }
 
 /** Two shapes, so that the status does not depend on the color alone. */

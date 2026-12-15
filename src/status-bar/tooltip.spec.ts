@@ -57,8 +57,8 @@ describe('createTooltipRenderer', () => {
     );
     expect(render()).toContain('Week 50 · Europe/Kyiv \\(UTC\\+2\\)');
     const tokyo = render({ timeZone: 'Asia/Tokyo', firstDay: 1, configuredName: 'Asia/Tokyo' });
-    expect(tokyo).toContain('$(globe)&nbsp;&nbsp; Kyiv</a></td>');
-    expect(tokyo).not.toContain('$(globe)&nbsp;&nbsp; Kiev');
+    expect(tokyo).toContain('">Kyiv</a></td>');
+    expect(tokyo).not.toContain('">Kiev');
   });
 
   it('shows the calendar of the month with today in the red of the theme', () => {
@@ -163,13 +163,13 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Time</th>');
     expect(text).toContain('<th align="left">&nbsp;&nbsp;Difference</th>');
     expect(text).toContain(
-      '$(globe)&nbsp;&nbsp; New York</a></td><td>&nbsp;&nbsp;Sat 17:41</td><td>&nbsp;&nbsp;-5 h</td>',
+      '">New York</a></td><td>&nbsp;&nbsp;Sat 17:41</td><td>&nbsp;&nbsp;-5 h</td>',
     );
     expect(text).toContain(
-      '$(globe)&nbsp;&nbsp; Tokyo</a></td><td>&nbsp;&nbsp;Sun 07:41</td><td>&nbsp;&nbsp;+9 h</td>',
+      '">Tokyo</a></td><td>&nbsp;&nbsp;Sun 07:41</td><td>&nbsp;&nbsp;+9 h</td>',
     );
     expect(text).toContain(
-      '$(globe)&nbsp;&nbsp; Broken Hill</a></td><td>&nbsp;&nbsp;Sun 09:11</td><td>&nbsp;&nbsp;+10 h 30 min</td>',
+      '">Broken Hill</a></td><td>&nbsp;&nbsp;Sun 09:11</td><td>&nbsp;&nbsp;+10 h 30 min</td>',
     );
   });
 
@@ -211,9 +211,9 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
     expect(text).toContain('<b>13</b>');
     expect(text).toContain(
-      '$(globe)&nbsp;&nbsp; London</a></td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
+      '">London</a></td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
     );
-    expect(text).not.toContain('$(globe)&nbsp;&nbsp; Tokyo');
+    expect(text).not.toContain('">Tokyo');
   });
 });
 
@@ -293,9 +293,9 @@ describe('work hours', () => {
       `<span title="Outside hours">${OUTSIDE_HOURS}</span>&nbsp;&nbsp; Week 11 · UTC`,
     );
   });
-  it('keeps the globe and the plain header without work hours', () => {
+  it('shows no icons in the table and the header without work hours', () => {
     const text = tooltip({ timeZones: tooltipOnly('Asia/Tokyo') });
-    expect(text).toContain('title="Copy time">$(globe)&nbsp;&nbsp; Tokyo</a>');
+    expect(text).toContain('title="Copy time">Tokyo</a>');
     expect(text).toContain('\n\nWeek 50 · ');
     expect(text).not.toMatch(/In hours|Outside hours|circle-/);
   });
@@ -309,7 +309,6 @@ describe('work hours', () => {
     );
     expect(html).toContain(hoursLink('In hours', 'Berlin'));
     expect(html).toContain(hoursLink('Outside hours', 'Tokyo'));
-    expect(html).not.toContain('$(globe)');
     expect(html.match(/<th align="left">/g)).toHaveLength(3);
   });
 });

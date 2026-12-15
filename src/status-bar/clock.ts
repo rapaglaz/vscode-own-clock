@@ -255,7 +255,7 @@ function toStatusBarColor(value: string): string | vscode.ThemeColor | undefined
 }
 
 function buildTooltip(markdown: string): vscode.MarkdownString {
-  // The second argument enables theme icons like $(globe) in the table of time zones.
+  // The second argument enables theme icons like the work hours dots.
   const tooltip = new vscode.MarkdownString(markdown, true);
   // Needed for the colored span of today. The Markdown comes from our own code, and names from
   // Intl are escaped, so no foreign HTML gets in.

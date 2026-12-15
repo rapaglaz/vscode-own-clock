@@ -89,7 +89,7 @@ All separators use the main clock’s color (`ownClock.color`) by default. If bo
 
 ### Work hours
 
-Set `ownClock.workHours` to see in the tooltip who is at work. A dot replaces the globe in each comparison row and appears in the header for the hovered clock. A filled green dot means **In hours**, an empty gray dot means **Outside hours**. Hover over the dot to read the status. One range applies to all zones in their own local time. An empty string hides the status.
+Set `ownClock.workHours` to see in the tooltip who is at work. A dot appears before the zone name in each comparison row and in the header for the hovered clock. A filled green dot means **In hours**, an empty gray dot means **Outside hours**. Hover over the dot to read the status. One range applies to all zones in their own local time. An empty string hides the status.
 
 ```json
 {
@@ -211,7 +211,7 @@ For the [Berlin example](#additional-time-zones), the main clock's tooltip shows
 | Tokyo     | Sun 06:41 | +8 h       |
 | New York  | Sat 16:41 | -6 h       |
 
-Differences account for daylight saving time in both zones. The table uses the first configured name for each zone, even when several aliases resolve to it. Each clock keeps its own IANA name in the header. Custom labels apply to the status bar. Enable [work hours](#work-hours) to show a dot with the status instead of the globe.
+Differences account for daylight saving time in both zones. The table uses the first configured name for each zone, even when several aliases resolve to it. Each clock keeps its own IANA name in the header. Custom labels apply to the status bar. Enable [work hours](#work-hours) to show a dot with the status before each name.
 
 ## Commands
 

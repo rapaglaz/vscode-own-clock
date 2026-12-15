@@ -178,7 +178,7 @@ describe('copy and insert commands', () => {
         supportHtml: true,
       });
       const args = tooltip?.value.match(
-        /href="command:ownClock\.copy\?([^"]+)" title="Copy time">\$\(globe\)&nbsp;&nbsp; Tokyo<\/a>/,
+        /href="command:ownClock\.copy\?([^"]+)" title="Copy time">Tokyo<\/a>/,
       )?.[1];
       if (!args) throw new Error('Missing Tokyo copy link');
       const [arg] = JSON.parse(decodeURIComponent(args));
@@ -605,11 +605,11 @@ describe('status bar updates', () => {
     vi.advanceTimersByTime(2_000);
     const mainText = main?.setTooltip.mock.lastCall?.[0].value;
     expect(mainText).toContain('Europe/Kyiv');
-    expect(mainText).toContain('$(globe)&nbsp;&nbsp; Montreal');
-    expect(mainText).toContain('$(globe)&nbsp;&nbsp; Kolkata');
+    expect(mainText).toContain('">Montreal');
+    expect(mainText).toContain('">Kolkata');
     const zoneText = montreal?.setTooltip.mock.lastCall?.[0].value;
     expect(zoneText).toContain('America/Montreal');
-    expect(zoneText).toContain('$(globe)&nbsp;&nbsp; Kyiv');
+    expect(zoneText).toContain('">Kyiv');
   });
 
   it('shows tooltip-only zones in the table but not in the status bar', () => {
@@ -646,14 +646,14 @@ describe('status bar updates', () => {
     expect(items).toHaveLength(3);
     vi.advanceTimersToNextTimer();
     expect(new Date().toISOString()).toBe('2026-12-12T15:00:00.000Z');
-    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; Tokyo');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('">Tokyo');
     expect(tokyo?.setText).toHaveBeenCalledOnce();
     changeVisibility(true);
     expect(items).toHaveLength(5);
     expect(items[3]?.setText).toHaveBeenCalledWith('|');
     vi.advanceTimersToNextTimer();
     expect(items[4]?.setText).toHaveBeenLastCalledWith('Tokyo 00:00:01');
-    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; Tokyo');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('">Tokyo');
   });
 
   it('uses only the first alias in the status bar and comparison rows', () => {
@@ -662,8 +662,8 @@ describe('status bar updates', () => {
       timeZones: ['US/Eastern', 'America/New_York', ...tooltipOnly('America/New_York')],
     });
     const table = main?.setTooltip.mock.lastCall?.[0].value;
-    expect(table).toContain('$(globe)&nbsp;&nbsp; Eastern');
-    expect(table).not.toContain('$(globe)&nbsp;&nbsp; New York');
+    expect(table).toContain('">Eastern');
+    expect(table).not.toContain('">New York');
     expect(eastern?.setTooltip.mock.lastCall?.[0].value).toContain('US/Eastern');
     expect(newYork).toBeUndefined();
   });
@@ -718,7 +718,7 @@ describe('status bar updates', () => {
       });
       vi.advanceTimersByTime(62_000);
       expect(main?.setAccessibility).toHaveBeenCalledTimes(3);
-      expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; New York');
+      expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('">New York');
       expect(locales).not.toHaveBeenCalled();
       expect(resolved).not.toHaveBeenCalled();
     },
@@ -761,8 +761,8 @@ describe('status bar updates', () => {
     vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
     expect(main?.setText).toHaveBeenLastCalledWith('2026-12-12T09:59:58-05:00');
     expect(main?.setAccessibility.mock.lastCall?.[0].label).toContain('09:59');
-    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; UTC');
-    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('$(globe)&nbsp;&nbsp; New York');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('">UTC');
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('">New York');
 
     vi.stubEnv('TZ', 'Asia/Tokyo');
     vi.advanceTimersByTime(2_000);
@@ -770,7 +770,7 @@ describe('status bar updates', () => {
     expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('Sunday, 13 December 2026');
     expect(tokyo?.hide).toHaveBeenCalledOnce();
     tokyo?.show.mockClear();
-    expect(main?.setTooltip.mock.lastCall?.[0].value).not.toContain('$(globe)&nbsp;&nbsp; Tokyo');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).not.toContain('">Tokyo');
     vi.stubEnv('TZ', 'UTC');
     vscode.onDidChangeWindowState.mock.lastCall?.[0]({ focused: true });
     expect(tokyo?.show).toHaveBeenCalledOnce();
@@ -838,23 +838,23 @@ describe('status bar updates', () => {
         .replaceAll('&nbsp;', '')
         .replaceAll(/<a [^>]+>|<\/a>/g, '')
         .split('\n')
-        .filter(line => line.startsWith('<tr><td>$(globe)')),
+        .filter(line => line.startsWith('<tr><td>')),
     );
     expect(rows).toEqual([
       [
-        '<tr><td>$(globe) New York</td><td>Sat 09:59</td><td>-6 h</td></tr>',
-        '<tr><td>$(globe) London</td><td>Sat 14:59</td><td>-1 h</td></tr>',
-        '<tr><td>$(globe) Tokyo</td><td>Sat 23:59</td><td>+8 h</td></tr>',
+        '<tr><td>New York</td><td>Sat 09:59</td><td>-6 h</td></tr>',
+        '<tr><td>London</td><td>Sat 14:59</td><td>-1 h</td></tr>',
+        '<tr><td>Tokyo</td><td>Sat 23:59</td><td>+8 h</td></tr>',
       ],
       [
-        '<tr><td>$(globe) Berlin</td><td>Sat 15:59</td><td>+6 h</td></tr>',
-        '<tr><td>$(globe) London</td><td>Sat 14:59</td><td>+5 h</td></tr>',
-        '<tr><td>$(globe) Tokyo</td><td>Sat 23:59</td><td>+14 h</td></tr>',
+        '<tr><td>Berlin</td><td>Sat 15:59</td><td>+6 h</td></tr>',
+        '<tr><td>London</td><td>Sat 14:59</td><td>+5 h</td></tr>',
+        '<tr><td>Tokyo</td><td>Sat 23:59</td><td>+14 h</td></tr>',
       ],
       [
-        '<tr><td>$(globe) Berlin</td><td>Sat 15:59</td><td>+1 h</td></tr>',
-        '<tr><td>$(globe) New York</td><td>Sat 09:59</td><td>-5 h</td></tr>',
-        '<tr><td>$(globe) Tokyo</td><td>Sat 23:59</td><td>+9 h</td></tr>',
+        '<tr><td>Berlin</td><td>Sat 15:59</td><td>+1 h</td></tr>',
+        '<tr><td>New York</td><td>Sat 09:59</td><td>-5 h</td></tr>',
+        '<tr><td>Tokyo</td><td>Sat 23:59</td><td>+9 h</td></tr>',
       ],
     ]);
   });
