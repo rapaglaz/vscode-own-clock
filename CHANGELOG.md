@@ -1,3 +1,9 @@
+## [0.11.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.1...v0.11.2) (2026-12-15)
+
+### Features
+
+* use the zone color in the tooltip header ([24eca96](https://github.com/rapaglaz/vscode-own-clock/commit/24eca963db28c0de37261de7a9a911bc6839a00d))
+
 ## [0.11.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.0...v0.11.1) (2026-12-15)
 
 ### Features
