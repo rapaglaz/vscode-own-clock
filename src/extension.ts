@@ -54,7 +54,11 @@ export function activate(context: vscode.ExtensionContext): void {
       const next = activeFolder();
       if (next?.toString() === folder?.toString()) return;
       folder = next;
+      const previous = JSON.stringify(config);
       config = readConfig(folder);
+      // A tab switch first reports no editor and then the new one. New items for the same settings
+      // would make the time zones flicker.
+      if (JSON.stringify(config) === previous) return;
       clearFormatterCache();
       applyConfig(true);
     }),

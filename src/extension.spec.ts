@@ -1462,6 +1462,33 @@ describe('zone commands', () => {
     expect(first.update).not.toHaveBeenCalled();
   });
 
+  it('keeps the status bar items when the new active editor has the same settings', async () => {
+    const uris = ['/first/a.ts', undefined, '/first/b.ts', undefined, '/second/c.ts'];
+    uris.forEach(uri => vscode.documentUri.mockReturnValueOnce(uri));
+    vscode.getWorkspaceFolder.mockImplementation((file: string) => ({ uri: file.split('/')[1] }));
+    const items = startClock({ timeZone: 'UTC', timeZones: ['Asia/Tokyo'] });
+    const renders = items[1]?.setText.mock.calls.length;
+    // VS Code reports undefined between two editors, also inside one folder.
+    for (let i = 1; i < uris.length; i++) {
+      vscode.onDidChangeActiveTextEditor.mock.lastCall?.[0]();
+    }
+    expect(items).toHaveLength(2);
+    expect(items[1]?.dispose).not.toHaveBeenCalled();
+    expect(items[1]?.setText).toHaveBeenCalledTimes(renders ?? 0);
+
+    // The commands still write to the folder of the active editor.
+    const update = vi.fn();
+    vscode.getConfiguration.mockClear();
+    vscode.getConfiguration.mockReturnValue({
+      inspect: own({ workspaceFolderValue: ['Asia/Tokyo'] }),
+      update,
+    });
+    vscode.showQuickPick.mockImplementationOnce(pickZone('Asia/Tokyo'));
+    await vscode.commands.get('ownClock.removeTimeZone')?.();
+    expect(vscode.getConfiguration).toHaveBeenCalledWith('ownClock', 'second');
+    expect(update).toHaveBeenCalledWith('timeZones', [], 3);
+  });
+
   it('removes only the selected duplicate and leaves objects intact on removal and cancellation', async () => {
     startClock({});
     const update = vi.fn();
