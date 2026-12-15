@@ -133,7 +133,11 @@ export function asZoneArray(value: unknown): TimeZoneEntry[] {
       copyFormat: 'copyFormat' in entry ? asString(entry.copyFormat, '') : '',
       color: 'color' in entry ? asString(entry.color, '') : '',
       colorLight: 'colorLight' in entry ? asString(entry.colorLight, '') : '',
-      weekStart: 'weekStart' in entry && entry.weekStart === 'mon' ? 'mon' : 'default',
+      // Also `monday`, because the global setting ownClock.weekStart has this value.
+      weekStart:
+        'weekStart' in entry && (entry.weekStart === 'mon' || entry.weekStart === 'monday')
+          ? 'mon'
+          : 'default',
       showInStatusBar: !('showInStatusBar' in entry) || entry.showInStatusBar !== false,
     });
   }

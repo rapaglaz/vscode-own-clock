@@ -66,7 +66,7 @@ Own Clock skips unknown names. The known zones come from the time zone data of V
 | `copyFormat`      | `ownClock.copyFormat`      | [Preset or pattern](#copy-date-and-time) for copying from the status bar or tooltip.    |
 | `color`           | Status bar text color      | [Color](#colors) of the label and time, and of the date in the zone's tooltip.          |
 | `colorLight`      | _(empty)_                  | [Color](#colors) that replaces `color` in light themes.                                 |
-| `weekStart`       | `default`                  | Use the zone's territory for the calendar or set `mon` for Monday.                      |
+| `weekStart`       | `default`                  | Use the zone's territory for the calendar or set `mon` or `monday` for Monday.          |
 | `showInStatusBar` | `true`                     | Set to `false` to keep the zone in comparisons only.                                    |
 
 Empty strings for the label, display format, copy format, colors and week start use their defaults. All clocks share the locale, hour cycle and click action. Clicking a zone uses its local time for copying, insert previews and inserted text. Its display format does not override the copy or insert settings.
@@ -254,7 +254,7 @@ Hover over a clock to see its full local date, ISO week, time zone and UTC offse
 The calendar shows the month and highlights the current day in the hovered clock's time zone. Month and weekday names follow `ownClock.locale`. Set `ownClock.tooltipCalendar` to `false` to hide the calendar.
 
 - The main clock uses the locale's first day of the week. Set `ownClock.weekStart` to `monday` to start every week on Monday.
-- Additional clocks use the zone's territory by default. For example, New York starts the week on Sunday. Set the entry's `weekStart` to `mon` for Monday. The fallback for missing week data is Monday.
+- Additional clocks use the zone's territory by default. For example, New York starts the week on Sunday. Set the entry's `weekStart` to `mon` or `monday` for Monday. The fallback for missing week data is Monday.
 
 Use `ownClock.tooltipHeaderColor` for the date and `ownClock.tooltipTodayColor` for today. The two [colors](#colors) are independent. By default, today is red. The color of the date is the first valid one in this order:
 

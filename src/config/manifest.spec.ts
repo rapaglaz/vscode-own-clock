@@ -93,10 +93,12 @@ describe('settings manifest', () => {
 
   it('accepts the week start choices of additional clocks', () => {
     if (!zone) throw new Error('Missing time zone settings');
-    for (const weekStart of zone.weekStart.enum) {
-      const config = normalizeConfig({ timeZones: [{ timeZone: 'UTC', weekStart }] });
-      expect(config.timeZones[0]?.weekStart).toBe(weekStart || 'default');
-    }
+    const read = (weekStart: string) =>
+      normalizeConfig({ timeZones: [{ timeZone: 'UTC', weekStart }] }).timeZones[0]?.weekStart;
+    const expected = { '': 'default', default: 'default', mon: 'mon', monday: 'mon' };
+    expect(Object.fromEntries(zone.weekStart.enum.map(value => [value, read(value)]))).toEqual(
+      expected,
+    );
   });
 
   it('declares and suggests every palette color with a variant for each theme type', () => {

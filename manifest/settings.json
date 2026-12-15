@@ -112,8 +112,8 @@
               },
               "weekStart": {
                 "type": "string",
-                "enum": ["", "default", "mon"],
-                "description": "First day in the tooltip calendar. Use mon for Monday. Empty, default, or omitted follows the territory of the time zone, with Monday for zones without a territory."
+                "enum": ["", "default", "mon", "monday"],
+                "description": "First day in the tooltip calendar. Use mon or monday for Monday. Empty, default, or omitted follows the territory of the time zone, with Monday for zones without a territory."
               },
               "showInStatusBar": {
                 "type": "boolean",
