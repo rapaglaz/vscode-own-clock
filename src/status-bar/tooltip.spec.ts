@@ -24,7 +24,7 @@ const weekdays = (...names: string[]) =>
 const days = (...cells: (string | number)[]) => calendarRow('td', cells);
 
 const HEADER =
-  /^#### <span style="color:var\(--vscode-ownClock-tooltipHeader\);">Saturday, December 12, 2026<\/span>\n\n/;
+  /^### <span style="color:var\(--vscode-ownClock-tooltipHeader\);">Saturday, December 12, 2026<\/span>\n\n/;
 const TODAY = '<span style="color:var(--vscode-ownClock-red);"><b>12</b></span>';
 
 describe('createTooltipRenderer', () => {
@@ -91,7 +91,7 @@ describe('createTooltipRenderer', () => {
 
   it('keeps the header and today independent of each other', () => {
     const header = tooltip({ tooltipHeaderColor: 'ownClock.cyan' });
-    expect(header).toMatch(/^#### <span style="color:var\(--vscode-ownClock-cyan\);">Saturday/);
+    expect(header).toMatch(/^### <span style="color:var\(--vscode-ownClock-cyan\);">Saturday/);
     expect(header).toContain(TODAY);
     const today = tooltip({ tooltipTodayColor: '#00ff00' });
     expect(today).toMatch(HEADER);
@@ -165,7 +165,7 @@ describe('createTooltipRenderer', () => {
   it('uses the same separator between the header, calendar and comparison', () => {
     const sections = tooltip({ timeZones: tooltipOnly('Asia/Tokyo') }).split('\n\n---\n\n');
     expect(sections).toEqual([
-      expect.stringMatching(/^#### /),
+      expect.stringMatching(/^### /),
       expect.stringMatching(/^\*\*December 2026\*\*/),
       expect.stringMatching(/^<p><\/p>\n\n<table width="100%">/),
     ]);

@@ -156,10 +156,11 @@ function header(date: Date, config: ClockConfig, current: ZoneSnapshot, name: st
   const hours = current.status
     ? `<span title="${current.status}">${hoursIcon(current.status)}</span>${ICON_GAP}`
     : '';
-  // Hover HTML has no font size and h4 has the size of the text, so only a color changes the look.
+  // VS Code removes a font size from hover HTML, so the heading level sets the size. h3 is about
+  // 17% larger than the text, h4 has the same size.
   const color = toCssColor(config.tooltipHeaderColor) ?? DEFAULT_HEADER_COLOR;
   const title = colored(escapeMarkdown(longDate), color);
-  return `#### ${title}\n\n${hours}${escapeMarkdown(details)}`;
+  return `### ${title}\n\n${hours}${escapeMarkdown(details)}`;
 }
 
 function calendar(today: ZonedParts, config: ClockConfig, firstDay: number): string {
