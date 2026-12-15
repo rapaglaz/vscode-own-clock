@@ -53,7 +53,7 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
     timeZone: asString(raw.timeZone, ''),
     workHours: asWorkHours(raw.workHours) ?? '',
     timeZones: asZoneArray(raw.timeZones),
-    statusBarTimeZoneSeparator: asString(raw.statusBarTimeZoneSeparator, ''),
+    statusBarTimeZoneSeparator: asString(raw.statusBarTimeZoneSeparator, '|'),
     statusBarTimeZoneSeparatorColor: asString(raw.statusBarTimeZoneSeparatorColor, ''),
     statusBarTimeZoneSeparatorColorLight: asString(raw.statusBarTimeZoneSeparatorColorLight, ''),
     tooltipCalendar: asBoolean(raw.tooltipCalendar, true),

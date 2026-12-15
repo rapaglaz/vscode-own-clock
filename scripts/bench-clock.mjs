@@ -50,7 +50,9 @@ function measure(seconds, count) {
   const noop = () => {};
   const vscode = {
     ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 },
+    ColorThemeKind: { Light: 1, HighContrast: 3, HighContrastLight: 4 },
     StatusBarAlignment: { Right: 2 },
+    ThemeColor: class {},
     MarkdownString: class {
       constructor(value) {
         this.value = value;
@@ -62,6 +64,8 @@ function measure(seconds, count) {
         items.push(item);
         return item;
       },
+      activeColorTheme: { kind: 2 },
+      onDidChangeActiveColorTheme: noop,
       onDidChangeWindowState: noop,
       onDidChangeActiveTextEditor: noop,
     },
@@ -94,7 +98,8 @@ function measure(seconds, count) {
     },
   );
   module.exports.activate({ subscriptions: [], globalState: { get: noop } });
-  assert.equal(items.length, count + 1);
+  // The clock, then separator and zone of each additional clock.
+  assert.equal(items.length, 2 * count + 1);
   const samples = [];
   const step = seconds ? 1_000 : 60_000;
   const target = seconds ? 3000 : 300;
@@ -115,7 +120,10 @@ function measure(seconds, count) {
     extraClocks: count,
     'p50 (µs)': micros(0.5),
     'p95 (µs)': micros(0.95),
-    tooltipBytes: items.reduce((sum, item) => sum + Buffer.byteLength(item.tooltip.value), 0),
+    tooltipBytes: items.reduce(
+      (sum, item) => sum + Buffer.byteLength(item.tooltip?.value ?? ''),
+      0,
+    ),
   };
 }
 

@@ -20,6 +20,9 @@ export const PALETTE: readonly string[] = [
   'ownClock.pink',
 ];
 
+/** Neutral dimmed text color, the default of the separators. */
+export const DIMMED_COLOR = 'ownClock.dimmed';
+
 // Same forms as CSS: #rgb, #rgba, #rrggbb and #rrggbbaa.
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // Match manifest/settings.json before interpolating an id into a tooltip's style attribute.

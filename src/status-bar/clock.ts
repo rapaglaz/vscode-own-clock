@@ -4,7 +4,7 @@ import { statusBarPriority } from '../config/normalize';
 import type { Alignment, ClockConfig } from '../config/types';
 import { compileFormat, formatAccessibleDateTime, formatCompiled } from '../date-time/format';
 import { effectiveTimeZone, resolveTimeZone } from '../date-time/time-zone';
-import { parseColor } from './color';
+import { DIMMED_COLOR, parseColor } from './color';
 import { resolveIcon, withIcon } from './icon';
 import { createClockSchedule, type TickUnit } from './schedule';
 import { createTooltipRenderer, resolveTooltipContext } from './tooltip';
@@ -136,7 +136,8 @@ export function createClock(initialConfig: ClockConfig, initiallyHidden: boolean
       item.dispose();
       item = createItem(config);
     }
-    const separatorColor = toStatusBarColor(config.statusBarTimeZoneSeparatorColor);
+    const separatorColor =
+      toStatusBarColor(config.statusBarTimeZoneSeparatorColor) ?? toStatusBarColor(DIMMED_COLOR);
     item.color = toStatusBarColor(config.color);
     item.command = command;
 

@@ -51,7 +51,7 @@ export type ClockConfig = {
   timeZones: TimeZoneEntry[];
   /** Text before every zone in the status bar, for example `|`; empty means none. */
   statusBarTimeZoneSeparator: string;
-  /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
+  /** Hex color, CSS color name or theme color ID. Empty uses ownClock.dimmed. */
   statusBarTimeZoneSeparatorColor: string;
   /** The same for light themes. */
   statusBarTimeZoneSeparatorColorLight: string;

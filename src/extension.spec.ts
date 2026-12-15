@@ -37,6 +37,9 @@ vi.mock('vscode', () => ({
   QuickPickItemKind: { Separator: -1 },
   ColorThemeKind: { Light: 1, Dark: 2, HighContrast: 3, HighContrastLight: 4 },
   StatusBarAlignment: { Left: 1, Right: 2 },
+  ThemeColor: class {
+    constructor(readonly id: string) {}
+  },
   MarkdownString: class {
     constructor(readonly value: string) {}
   },
@@ -102,6 +105,7 @@ function statusBarItem(alignment: number, priority: number) {
   };
 }
 
+/** Most tests need no separators, so a missing setting means an empty one here. */
 function startClock(
   settings: Record<string, unknown>,
   subscriptions: ExtensionContext['subscriptions'] = [],
@@ -115,7 +119,8 @@ function startClock(
     return item;
   });
   vscode.getConfiguration.mockReturnValue({
-    get: (name: string) => settings[name],
+    get: (name: string) =>
+      name === 'statusBarTimeZoneSeparator' && !(name in settings) ? '' : settings[name],
   });
   vscode.edit.mockImplementation(async callback => {
     callback({ replace: vscode.replace });
@@ -502,7 +507,7 @@ describe('clock lifecycle', () => {
         ...dark,
         timeZones: [{ timeZone: 'Asia/Tokyo', color: '#ff8000' }],
       });
-      expect(colors(items)).toEqual([undefined, undefined, undefined]);
+      expect(colors(items)).toEqual([undefined, { id: 'ownClock.dimmed' }, undefined]);
       expect(tooltip(items)).toContain('color:var(--vscode-ownClock-red);');
       expect(tooltip(items)).not.toMatch(/color:#/);
     });
@@ -523,7 +528,7 @@ describe('clock lifecycle', () => {
     expect(items).toHaveLength(3);
     expect(items.map(item => (item as { color?: unknown }).color)).toEqual([
       '#abc',
-      undefined,
+      { id: 'ownClock.dimmed' },
       undefined,
     ]);
     expect(main?.command).toBe('ownClock.insert');
@@ -1097,7 +1102,7 @@ describe('status bar updates', () => {
     expect(main?.setText).toHaveBeenLastCalledWith('15:59');
   });
 
-  it.each(['', '#12'])('keeps the theme default for zones and separators with color %j', color => {
+  it.each(['', '#12'])('uses the defaults for zones and separators with color %j', color => {
     const [main, separator, tokyo] = startClock({
       color: '#abc',
       timeZones: [{ timeZone: 'Asia/Tokyo', color }],
@@ -1105,8 +1110,18 @@ describe('status bar updates', () => {
       statusBarTimeZoneSeparatorColor: color,
     });
     expect(main).toMatchObject({ color: '#abc' });
-    expect(separator).toMatchObject({ color: undefined });
+    expect(separator).toMatchObject({ color: { id: 'ownClock.dimmed' } });
     expect(tokyo).toMatchObject({ color: undefined });
+  });
+
+  it('shows a plain label after the default separator by default', () => {
+    const [, separator, tokyo] = startClock({
+      hourCycle: '24h',
+      timeZones: ['Asia/Tokyo'],
+      statusBarTimeZoneSeparator: undefined,
+    });
+    expect(separator?.setText).toHaveBeenLastCalledWith('|');
+    expect(tokyo?.setText).toHaveBeenLastCalledWith('Tokyo 23:59');
   });
 
   it('creates no separator items for an empty separator', () => {
@@ -1353,7 +1368,7 @@ describe('zone commands', () => {
     const folder = (zone: string) => {
       let entries: unknown[] = [zone];
       return {
-        get: (key: string) => (key === 'timeZones' ? entries : undefined),
+        get: (key: string) => ({ timeZones: entries, statusBarTimeZoneSeparator: '' })[key],
         inspect: (key: string) => (key === 'timeZones' ? { workspaceFolderValue: entries } : {}),
         update: vi.fn(async (_key: string, next: unknown[]) => {
           entries = next;

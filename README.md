@@ -47,8 +47,7 @@ Use `ownClock.timeZones` to list the zones in display order. A zone name adds a 
       "showInStatusBar": true
     },
     { "timeZone": "America/New_York", "showInStatusBar": false }
-  ],
-  "ownClock.statusBarTimeZoneSeparator": "|"
+  ]
 }
 ```
 
@@ -84,9 +83,9 @@ The clock and both commands use the most specific explicit `ownClock.timeZones` 
 
 ### Status bar separators
 
-Set `ownClock.statusBarTimeZoneSeparator` to text such as `|` or `·`, or to an icon such as `$(dash)`. Each separator is a separate status bar item. VS Code leaves its standard gap on both sides. An empty value leaves only the gap between clocks.
+By default, `|` stands before each additional clock in the status bar. Set `ownClock.statusBarTimeZoneSeparator` to other text such as `·`, or to an icon such as `$(dash)`. Each separator is a separate status bar item. VS Code leaves its standard gap on both sides. An empty string removes the separators and leaves only the gap between clocks.
 
-All separators use the status bar text color of the theme by default. Set `ownClock.statusBarTimeZoneSeparatorColor` to change the [color](#colors) of all separators.
+All separators have the dimmed text color `ownClock.dimmed` by default, so that the times stand out. High contrast themes use the full text color. Set `ownClock.statusBarTimeZoneSeparatorColor` to change the [color](#colors) of all separators, for example to `statusBar.foreground` for the full text color.
 
 ### Work hours
 
@@ -201,13 +200,13 @@ The same rule applies to every color. High contrast themes belong to their dark 
 
 Each setting works on its own. For example, time zones and the tooltip do not take the color of the clock. A missing, empty or invalid value uses the default:
 
-| Setting                                    | Default                                         |
-| ------------------------------------------ | ----------------------------------------------- |
-| `ownClock.color`                           | Status bar text color of the theme              |
-| `color` of a time zone                     | Status bar text color of the theme              |
-| `ownClock.statusBarTimeZoneSeparatorColor` | Status bar text color of the theme              |
-| `ownClock.tooltipHeaderColor`              | `ownClock.cyan`, in light themes `ownClock.red` |
-| `ownClock.tooltipTodayColor`               | `ownClock.red`                                  |
+| Setting                                    | Default                                                |
+| ------------------------------------------ | ------------------------------------------------------ |
+| `ownClock.color`                           | Status bar text color of the theme                     |
+| `color` of a time zone                     | Status bar text color of the theme                     |
+| `ownClock.statusBarTimeZoneSeparatorColor` | `ownClock.dimmed`, a neutral text color at 70% opacity |
+| `ownClock.tooltipHeaderColor`              | `ownClock.cyan`, in light themes `ownClock.red`        |
+| `ownClock.tooltipTodayColor`               | `ownClock.red`                                         |
 
 To change a palette color, use `workbench.colorCustomizations`. A theme name in brackets limits the change to this theme:
 
@@ -354,7 +353,7 @@ Add these entries to `keybindings.json`. Both copy and insert accept optional `f
 | `ownClock.timeZone`                             | _(empty)_                                                                      | Main clock's IANA zone. Empty follows the system.                                                               |
 | `ownClock.timeZones`                            | `[]`                                                                           | [Additional time zones](#additional-time-zones) in display order.                                               |
 | `ownClock.workHours`                            | _(empty)_                                                                      | Local [work hours](#work-hours) for all zones. Empty hides the status.                                          |
-| `ownClock.statusBarTimeZoneSeparator`           | _(empty)_                                                                      | [Separator](#status-bar-separators) before each additional clock.                                               |
+| `ownClock.statusBarTimeZoneSeparator`           | `\|`                                                                           | [Separator](#status-bar-separators) before each additional clock.                                               |
 | `ownClock.statusBarTimeZoneSeparatorColor`      | _(empty)_                                                                      | [Color](#colors) of all separators.                                                                             |
 | `ownClock.statusBarTimeZoneSeparatorColorLight` | _(empty)_                                                                      | [Color](#colors) that replaces `ownClock.statusBarTimeZoneSeparatorColor` in light themes.                      |
 | `ownClock.color`                                | _(empty)_                                                                      | Main clock [color](#colors).                                                                                    |

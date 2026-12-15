@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import metadata from '../../package.json';
 import { properties } from '../../manifest/settings.json';
 import { isHourCycle, isWeekStart } from '../date-time/format';
-import { PALETTE, parseColor } from '../status-bar/color';
+import { DIMMED_COLOR, PALETTE, parseColor } from '../status-bar/color';
 import { DEFAULT_ICON, resolveIcon } from '../status-bar/icon';
 import {
   isAlignment,
@@ -93,7 +93,7 @@ describe('settings manifest', () => {
 
   it('declares and suggests every palette color with a variant for each theme type', () => {
     const { colors } = metadata.contributes;
-    const palette = colors.filter(color => color.id !== 'ownClock.tooltipHeader');
+    const palette = colors.slice(0, PALETTE.length);
     expect(palette.map(color => color.id)).toEqual(PALETTE);
     const hex = expect.stringMatching(/^#[0-9A-F]{6}$/);
     for (const { id, defaults } of palette) {
@@ -127,6 +127,17 @@ describe('settings manifest', () => {
       light: 'ownClock.red',
       highContrast: 'ownClock.cyan',
       highContrastLight: 'ownClock.red',
+    });
+  });
+
+  it('declares a neutral dimmed color, without dimming in high contrast themes', () => {
+    const dimmed = metadata.contributes.colors.find(({ id }) => id === DIMMED_COLOR);
+    const translucent = expect.stringMatching(/^#[0-9A-F]{6}B3$/);
+    expect(dimmed?.defaults).toEqual({
+      dark: translucent,
+      light: translucent,
+      highContrast: 'statusBar.foreground',
+      highContrastLight: 'statusBar.foreground',
     });
   });
 

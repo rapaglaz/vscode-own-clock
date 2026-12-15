@@ -173,6 +173,16 @@
           "highContrast": "ownClock.cyan",
           "highContrastLight": "ownClock.red"
         }
+      },
+      {
+        "id": "ownClock.dimmed",
+        "description": "Default color of the time zone separators of Own Clock.",
+        "defaults": {
+          "dark": "#CCCCCCB3",
+          "light": "#3B3B3BB3",
+          "highContrast": "statusBar.foreground",
+          "highContrastLight": "statusBar.foreground"
+        }
       }
     ],
     "icons": {
