@@ -1,3 +1,18 @@
+## [0.11.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.10.1...v0.11.0) (2026-12-15)
+
+### Features
+
+* **BREAKING** add a color palette and remove inheritance between colors ([8f118c5](https://github.com/rapaglaz/vscode-own-clock/commit/8f118c5a1df5dcd61b691c1749d97f6503c89f8e))
+  Time zones, separators and the tooltip no longer use the color of the clock. An empty color uses the default of the setting. In light themes, a palette color or a theme color ID also applies without the setting with the suffix "Light".
+* add a dimmed default separator between time zones ([096888c](https://github.com/rapaglaz/vscode-own-clock/commit/096888c51599214debdb6c84e8418de7485a4bf3))
+* enlarge the date in the tooltip header ([b03dbac](https://github.com/rapaglaz/vscode-own-clock/commit/b03dbaca5dc04213a1bd868969aef08ac3514389))
+* widen the gap between label and time of a time zone ([10acdb9](https://github.com/rapaglaz/vscode-own-clock/commit/10acdb99516c1462dde980b2e77a9e50570ad7d1))
+
+### Documentation
+
+* update the README images with the color palette ([2f0c596](https://github.com/rapaglaz/vscode-own-clock/commit/2f0c596bf497c26fc9f12880efbd79507372b78f))
+* update the README images with the new separators and gaps ([a41e463](https://github.com/rapaglaz/vscode-own-clock/commit/a41e463bbbe5a6debe4ac89d344f7919f9869e55))
+
 ## [0.10.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.10.0...v0.10.1) (2026-12-15)
 
 ### Documentation
