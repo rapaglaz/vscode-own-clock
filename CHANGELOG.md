@@ -1,3 +1,10 @@
+## [0.10.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.10.0...v0.10.1) (2026-12-15)
+
+### Documentation
+
+* add screenshots of the theme colors ([6238d24](https://github.com/rapaglaz/vscode-own-clock/commit/6238d24377c456e840d82f2dd5115fc2fb63edea))
+* show dark and light themes in the README image ([e15e2f2](https://github.com/rapaglaz/vscode-own-clock/commit/e15e2f2743ba4b0617f6b1eafbe9d77dec4cd85d))
+
 ## [0.10.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.9.1...v0.10.0) (2026-12-15)
 
 ### Features
