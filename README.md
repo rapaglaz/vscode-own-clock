@@ -80,7 +80,7 @@ Run either command from the Command Palette.
 
 To edit or reorder entries, open `settings.json`. Press Ctrl+Space inside the array to insert **Time zone with all options** or **Tooltip-only time zone**. Press Ctrl+Space inside the quotes of `timeZone` to browse zone names.
 
-The clock and both commands use the most specific explicit `ownClock.timeZones` list for the active editor. VS Code checks workspace folder, workspace and user settings in that order. If the list is unset at every scope, Add writes to user settings.
+The clock and both commands use the most specific explicit `ownClock.timeZones` list for the active editor. VS Code checks workspace folder, workspace and user settings in that order. While no text editor is active, the folder of the last one applies. If the list is unset at every scope, Add writes to user settings.
 
 ### Status bar separators
 

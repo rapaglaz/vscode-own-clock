@@ -1489,6 +1489,37 @@ describe('zone commands', () => {
     expect(update).toHaveBeenCalledWith('timeZones', [], 3);
   });
 
+  it('keeps the settings of the folder while no editor is active', () => {
+    const settingsOf = (zone: string) => ({
+      get: (key: string) => ({ timeZones: [zone], statusBarTimeZoneSeparator: '' })[key],
+    });
+    const workspace = settingsOf('Asia/Seoul');
+    const folders = new Map([
+      ['first', settingsOf('Asia/Tokyo')],
+      ['second', settingsOf('Europe/Berlin')],
+    ]);
+    vscode.getWorkspaceFolder.mockImplementation((file: string) => {
+      const uri = file.split('/')[1] ?? '';
+      return folders.has(uri) ? { uri } : undefined;
+    });
+    vscode.documentUri.mockReturnValueOnce('/first/a.ts');
+    vscode.getConfiguration.mockReturnValueOnce(folders.get('first'));
+    const items = startClock({});
+    vscode.getConfiguration.mockImplementation((_, uri) => folders.get(uri) ?? workspace);
+    const itemsAfter = (uri: string | undefined) => {
+      vscode.documentUri.mockReturnValueOnce(uri);
+      vscode.onDidChangeActiveTextEditor.mock.lastCall?.[0]();
+      return items.length;
+    };
+    // VS Code reports undefined between two editors. Only another list creates a new zone item.
+    expect([undefined, '/first/b.ts', undefined].map(itemsAfter)).toEqual([2, 2, 2]);
+    expect(itemsAfter('/second/c.ts')).toBe(3);
+    expect(items[2]?.setText).toHaveBeenCalledWith(expect.stringContaining('Berlin'));
+    // A file outside of all folders uses the settings of the workspace.
+    expect(itemsAfter('/other/d.ts')).toBe(4);
+    expect(items[3]?.setText).toHaveBeenCalledWith(expect.stringContaining('Seoul'));
+  });
+
   it('removes only the selected duplicate and leaves objects intact on removal and cancellation', async () => {
     startClock({});
     const update = vi.fn();

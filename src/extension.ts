@@ -31,11 +31,10 @@ const HIDDEN_KEY = 'ownClock.hidden';
 const HIDDEN_CONTEXT = 'ownClock.hidden';
 
 export function activate(context: vscode.ExtensionContext): void {
-  function activeFolder() {
-    const uri = vscode.window.activeTextEditor?.document?.uri;
-    return uri ? vscode.workspace.getWorkspaceFolder(uri)?.uri : undefined;
-  }
-  let folder = activeFolder();
+  const activeUri = () => vscode.window.activeTextEditor?.document?.uri;
+  const folderOf = (uri: vscode.Uri | undefined) =>
+    uri && vscode.workspace.getWorkspaceFolder(uri)?.uri;
+  let folder = folderOf(activeUri());
   let config = readConfig(folder);
   let hidden = context.globalState.get(HIDDEN_KEY) === true;
   const clock = createClock(config, hidden);
@@ -51,13 +50,16 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     clock,
     vscode.window.onDidChangeActiveTextEditor(() => {
-      const next = activeFolder();
+      // A tab switch first reports no editor and then the new one. The last folder stays until then,
+      // because other settings in between would make the time zones flicker.
+      const uri = activeUri();
+      if (!uri) return;
+      const next = folderOf(uri);
       if (next?.toString() === folder?.toString()) return;
       folder = next;
       const previous = JSON.stringify(config);
       config = readConfig(folder);
-      // A tab switch first reports no editor and then the new one. New items for the same settings
-      // would make the time zones flicker.
+      // New items for the same settings would make the time zones flicker as well.
       if (JSON.stringify(config) === previous) return;
       clearFormatterCache();
       applyConfig(true);
