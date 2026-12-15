@@ -1,3 +1,14 @@
+## [0.9.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.8.0...v0.9.0) (2026-12-15)
+
+### Features
+
+* describe the extension in its display name ([df98563](https://github.com/rapaglaz/vscode-own-clock/commit/df985639bbbaabba54efaae4a17c4a2fa4909b8e))
+* show work hours as a presence dot in the tooltip ([13a3c51](https://github.com/rapaglaz/vscode-own-clock/commit/13a3c5169d7b0131a39651d602045783c2b6d794))
+
+### Documentation
+
+* show the work hours dots in the README image ([c7d6744](https://github.com/rapaglaz/vscode-own-clock/commit/c7d6744cfe1e78b270ebb7aa868ecc8a56fb508e))
+
 ## [0.8.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.7.2...v0.8.0) (2026-12-14)
 
 ### Features
