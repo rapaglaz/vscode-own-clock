@@ -1,3 +1,10 @@
+## [0.10.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.9.1...v0.10.0) (2026-12-15)
+
+### Features
+
+* **BREAKING** add separate colors for light themes ([451e166](https://github.com/rapaglaz/vscode-own-clock/commit/451e1661a4bc2223c81a815b1dd9117fd0347bd5))
+  The existing color settings apply only to dark themes. Set the matching setting with the suffix "Light" to use a color in light themes.
+
 ## [0.9.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.9.0...v0.9.1) (2026-12-15)
 
 ### Bug Fixes
