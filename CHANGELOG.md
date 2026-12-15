@@ -1,3 +1,9 @@
+## [0.11.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.0...v0.11.1) (2026-12-15)
+
+### Features
+
+* add showLabel to hide the label of a time zone ([2801f97](https://github.com/rapaglaz/vscode-own-clock/commit/2801f97214b827ff4e3e600c5eca1f81bbda4f2f))
+
 ## [0.11.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.10.1...v0.11.0) (2026-12-15)
 
 ### Features
