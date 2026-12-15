@@ -86,7 +86,7 @@ The clock and both commands use the most specific explicit `ownClock.timeZones` 
 
 By default, `|` stands before each additional clock in the status bar. Set `ownClock.statusBarTimeZoneSeparator` to other text such as `·`, or to an icon such as `$(dash)`. Each separator is a separate status bar item. VS Code leaves its standard gap on both sides. An empty string removes the separators and leaves only the gap between clocks.
 
-All separators have the dimmed text color `ownClock.dimmed` by default, so that the times stand out. High contrast themes use the full text color. Set `ownClock.statusBarTimeZoneSeparatorColor` to change the [color](#colors) of all separators, for example to `statusBar.foreground` for the full text color.
+Separators are dimmed by default, so that the times stand out. High contrast themes use the full text color. Set `ownClock.statusBarTimeZoneSeparatorColor` to change the [color](#colors) of all separators, for example to `statusBar.foreground` for the full text color.
 
 ### Work hours
 
@@ -204,7 +204,7 @@ Each setting works on its own, with one exception. For example, time zones and t
 | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | `ownClock.color`                           | Status bar text color of the theme                                                          |
 | `color` of a time zone                     | Status bar text color of the theme                                                          |
-| `ownClock.statusBarTimeZoneSeparatorColor` | `ownClock.dimmed`, a neutral text color at 70% opacity                                      |
+| `ownClock.statusBarTimeZoneSeparatorColor` | Dimmed text color                                                                           |
 | `ownClock.tooltipHeaderColor`              | `color` of the hovered time zone, otherwise `ownClock.cyan`, in light themes `ownClock.red` |
 | `ownClock.tooltipTodayColor`               | `ownClock.red`                                                                              |
 
