@@ -69,6 +69,7 @@ describe('settings manifest', () => {
       format: expect.any(String),
       copyFormat: expect.any(String),
       color: expect.any(String),
+      colorLight: expect.any(String),
       weekStart: expect.stringMatching(/^\$\{\d+\|default,mon\|\}$/),
       showInStatusBar: expect.stringMatching(/^\^\$\{\d+\|true,false\|\}$/),
     });
@@ -93,9 +94,14 @@ describe('settings manifest', () => {
   it('uses the same color syntax for the main clock, additional clocks and tooltips', () => {
     const { pattern } = properties['ownClock.color'];
     expect(zone?.color.pattern).toBe(pattern);
+    expect(zone?.colorLight.pattern).toBe(pattern);
+    expect(properties['ownClock.colorLight'].pattern).toBe(pattern);
     expect(properties['ownClock.tooltipHeaderColor'].pattern).toBe(pattern);
+    expect(properties['ownClock.tooltipHeaderColorLight'].pattern).toBe(pattern);
     expect(properties['ownClock.statusBarTimeZoneSeparatorColor'].pattern).toBe(pattern);
+    expect(properties['ownClock.statusBarTimeZoneSeparatorColorLight'].pattern).toBe(pattern);
     expect(properties['ownClock.tooltipTodayColor'].pattern).toBe(pattern);
+    expect(properties['ownClock.tooltipTodayColorLight'].pattern).toBe(pattern);
     const schema = new RegExp(pattern);
     for (const value of [
       '',

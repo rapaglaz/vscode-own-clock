@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseColor, toCssColor } from './color';
+import { normalizeConfig } from '../config/normalize';
+import { parseColor, themedConfig, toCssColor } from './color';
 import { CSS_NAMED_COLORS } from './css-named-colors';
 
 describe('parseColor', () => {
@@ -51,6 +52,51 @@ describe('parseColor', () => {
     expect(parseColor('foreground')).toEqual({ kind: 'theme', id: 'foreground' });
     expect(parseColor('errorForeground')).toEqual({ kind: 'theme', id: 'errorForeground' });
     expect(parseColor('constructor')).toEqual({ kind: 'theme', id: 'constructor' });
+  });
+});
+
+describe('themedConfig', () => {
+  const dark = {
+    color: '#111111',
+    statusBarTimeZoneSeparatorColor: '#222222',
+    tooltipTodayColor: '#333333',
+    tooltipHeaderColor: '#444444',
+  };
+  const light = {
+    color: '#aaaaaa',
+    statusBarTimeZoneSeparatorColor: '#bbbbbb',
+    tooltipTodayColor: '#cccccc',
+    tooltipHeaderColor: '#dddddd',
+  };
+  const lightSettings = Object.fromEntries(
+    Object.entries(light).map(([key, value]) => [`${key}Light`, value]),
+  );
+
+  it('uses the matching set of colors and keeps the original config', () => {
+    const config = normalizeConfig({
+      ...dark,
+      ...lightSettings,
+      timeZones: [{ timeZone: 'UTC', color: '#555555', colorLight: '#eeeeee' }],
+    });
+    const original = structuredClone(config);
+    const themed = themedConfig(config, true);
+    expect(themed).toMatchObject({ ...light, timeZones: [{ color: '#eeeeee' }] });
+    expect(themedConfig(config, false)).toMatchObject({
+      ...dark,
+      timeZones: [{ color: '#555555' }],
+    });
+    expect(config).toEqual(original);
+  });
+
+  it('never uses a color for dark themes in a light theme', () => {
+    const config = normalizeConfig({ ...dark, timeZones: [{ timeZone: 'UTC', color: '#555555' }] });
+    expect(themedConfig(config, true)).toMatchObject({
+      color: '',
+      statusBarTimeZoneSeparatorColor: '',
+      tooltipTodayColor: '',
+      tooltipHeaderColor: '',
+      timeZones: [{ color: '' }],
+    });
   });
 });
 

@@ -1,3 +1,4 @@
+import type { ClockConfig } from '../config/types';
 import { CSS_NAMED_COLORS } from './css-named-colors';
 
 type ParsedColor =
@@ -27,6 +28,25 @@ export function parseColor(value: string): ParsedColor {
     return { kind: 'theme', id: trimmed };
   }
   return { kind: 'default' };
+}
+
+/**
+ * Puts the colors for light themes in place of the colors for dark themes, so that the clock and
+ * the tooltip need to know only one set. An empty light color stays empty on purpose: a color
+ * chosen for a dark theme can be unreadable in a light one, so the system colors apply instead.
+ */
+export function themedConfig(config: ClockConfig, isLightTheme: boolean): ClockConfig {
+  if (!isLightTheme) {
+    return config;
+  }
+  return {
+    ...config,
+    color: config.colorLight,
+    statusBarTimeZoneSeparatorColor: config.statusBarTimeZoneSeparatorColorLight,
+    tooltipTodayColor: config.tooltipTodayColorLight,
+    tooltipHeaderColor: config.tooltipHeaderColorLight,
+    timeZones: config.timeZones.map(zone => ({ ...zone, color: zone.colorLight })),
+  };
 }
 
 /**

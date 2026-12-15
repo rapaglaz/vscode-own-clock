@@ -27,12 +27,15 @@ const vscode = vi.hoisted(() => ({
   onDidChangeActiveTextEditor: vi.fn(),
   onDidChangeConfiguration: vi.fn(),
   onDidChangeWindowState: vi.fn(),
+  onDidChangeActiveColorTheme: vi.fn(),
+  activeColorTheme: { kind: 2 },
 }));
 
 vi.mock('vscode', () => ({
   InputBoxValidationSeverity: { Info: 1, Error: 3 },
   ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 },
   QuickPickItemKind: { Separator: -1 },
+  ColorThemeKind: { Light: 1, Dark: 2, HighContrast: 3, HighContrastLight: 4 },
   StatusBarAlignment: { Left: 1, Right: 2 },
   MarkdownString: class {
     constructor(readonly value: string) {}
@@ -56,6 +59,8 @@ vi.mock('vscode', () => ({
     },
     createStatusBarItem: vscode.items,
     onDidChangeWindowState: vscode.onDidChangeWindowState,
+    onDidChangeActiveColorTheme: vscode.onDidChangeActiveColorTheme,
+    activeColorTheme: vscode.activeColorTheme,
   },
   workspace: {
     getConfiguration: vscode.getConfiguration,
@@ -119,6 +124,7 @@ function startClock(
   vscode.onDidChangeConfiguration.mockReturnValue({ dispose: vi.fn() });
   vscode.onDidChangeActiveTextEditor.mockReturnValue({ dispose: vi.fn() });
   vscode.onDidChangeWindowState.mockReturnValue({ dispose: vi.fn() });
+  vscode.onDidChangeActiveColorTheme.mockReturnValue({ dispose: vi.fn() });
   const globalState = { get: vscode.getState, update: vscode.updateState };
   activate({ subscriptions, globalState } as unknown as ExtensionContext);
   return items;
@@ -126,6 +132,7 @@ function startClock(
 
 afterEach(() => {
   vscode.commands.clear();
+  vscode.activeColorTheme.kind = 2;
   vi.unstubAllEnvs();
   vi.clearAllTimers();
   vi.useRealTimers();
@@ -442,6 +449,66 @@ describe('clock lifecycle', () => {
     expect(main?.setText).toHaveBeenLastCalledWith('14:59');
     await vscode.commands.get('ownClock.copy')?.();
     expect(vscode.writeText).toHaveBeenCalledWith('2026');
+  });
+
+  describe('color themes', () => {
+    const switchTheme = (kind: number) => {
+      vscode.activeColorTheme.kind = kind;
+      vscode.onDidChangeActiveColorTheme.mock.calls[0]![0]();
+    };
+    /** Colors of the current items: main clock, then separator and zone for each time zone. */
+    const colors = (items: ReturnType<typeof statusBarItem>[]) =>
+      items
+        .filter(item => item.dispose.mock.calls.length === 0)
+        .map(item => (item as { color?: unknown }).color);
+    const tooltip = ([main]: ReturnType<typeof statusBarItem>[]) =>
+      main?.setTooltip.mock.lastCall?.[0].value;
+    const dark = {
+      timeZone: 'UTC',
+      color: '#c6fff5',
+      statusBarTimeZoneSeparator: '|',
+      statusBarTimeZoneSeparatorColor: '#808080',
+      tooltipTodayColor: '#f14c4c',
+      tooltipHeaderColor: '#4fc1ff',
+    };
+
+    it.each([1, 4])('switches all colors with light theme kind %i and back', kind => {
+      const items = startClock({
+        ...dark,
+        colorLight: '#115e59',
+        statusBarTimeZoneSeparatorColorLight: '#404040',
+        tooltipTodayColorLight: '#b91c1c',
+        tooltipHeaderColorLight: '#1d4ed8',
+        timeZones: [
+          'Asia/Tokyo',
+          { timeZone: 'Europe/London', color: '#ff8000', colorLight: '#9a3412' },
+        ],
+      });
+      const expectDark = () => {
+        expect(colors(items)).toEqual(['#c6fff5', '#808080', '#c6fff5', '#808080', '#ff8000']);
+        expect(tooltip(items)).toContain('color:#f14c4c;');
+        expect(tooltip(items)).toContain('color:#4fc1ff;');
+      };
+      expectDark();
+      switchTheme(kind);
+      expect(colors(items)).toEqual(['#115e59', '#404040', '#115e59', '#404040', '#9a3412']);
+      expect(tooltip(items)).toContain('color:#b91c1c;');
+      expect(tooltip(items)).toContain('color:#1d4ed8;');
+      // High contrast without "light" is a dark theme.
+      switchTheme(3);
+      expectDark();
+    });
+
+    it('uses the system colors in a light theme without light colors', () => {
+      vscode.activeColorTheme.kind = 1;
+      const items = startClock({
+        ...dark,
+        timeZones: [{ timeZone: 'Asia/Tokyo', color: '#ff8000' }],
+      });
+      expect(colors(items)).toEqual([undefined, undefined, undefined]);
+      expect(tooltip(items)).toContain('color:var(--vscode-charts-red);');
+      expect(tooltip(items)).not.toMatch(/color:#/);
+    });
   });
 
   it('updates colors, icons and click actions on the existing items', () => {
@@ -1076,6 +1143,7 @@ describe('zone commands', () => {
     format: '',
     copyFormat: '',
     color: '',
+    colorLight: '',
     weekStart: 'default',
     showInStatusBar,
   });
@@ -1089,6 +1157,7 @@ describe('zone commands', () => {
       copyFormat = 'Default',
       custom = '',
       color = '',
+      colorLight = '',
       week = 'Default',
     } = {},
   ) => {
@@ -1100,7 +1169,7 @@ describe('zone commands', () => {
       .mockImplementationOnce(pickZone(week));
     vscode.showInputBox.mockResolvedValueOnce(label);
     if (custom) vscode.showInputBox.mockResolvedValueOnce(custom);
-    vscode.showInputBox.mockResolvedValueOnce(color);
+    vscode.showInputBox.mockResolvedValueOnce(color).mockResolvedValueOnce(colorLight);
   };
   const openCommands = [
     'workbench.action.openSettingsJson',
@@ -1177,6 +1246,7 @@ describe('zone commands', () => {
       custom: 'HH:mm',
       copyFormat: 'rfc3339',
       color: '#4fc1ff',
+      colorLight: ' teal ',
       week: 'Monday',
     });
     await vscode.commands.get('ownClock.addTimeZone')?.();
@@ -1189,6 +1259,7 @@ describe('zone commands', () => {
           format: 'HH:mm',
           copyFormat: 'rfc3339',
           color: '#4fc1ff',
+          colorLight: 'teal',
           weekStart: 'mon',
           showInStatusBar: true,
         },
@@ -1198,7 +1269,9 @@ describe('zone commands', () => {
     expect(vscode.showQuickPick.mock.calls[2]?.[0]).toContainEqual(
       expect.objectContaining({ label: 'Default', description: '23:59', format: '' }),
     );
-    const [label, custom, color] = vscode.showInputBox.mock.calls.map(([options]) => options);
+    const [label, custom, color, colorLight] = vscode.showInputBox.mock.calls.map(
+      ([options]) => options,
+    );
     expect(label.placeHolder).toBe('Tokyo');
     expect(custom.validateInput('HH:mm')).toMatchObject({ message: 'Preview: 23:59' });
     for (const invalid of ['', '   ', '[]', '[ ]']) {
@@ -1207,6 +1280,8 @@ describe('zone commands', () => {
     expect(color.validateInput('')).toBeUndefined();
     expect(color.validateInput('charts.blue')).toBeUndefined();
     expect(color.validateInput('not a color')).toContain('hex color');
+    expect(color.prompt).toContain('dark themes');
+    expect(colorLight.prompt).toContain('light themes');
   });
   it('saves the selected preset by name', async () => {
     startClock({});
@@ -1229,6 +1304,7 @@ describe('zone commands', () => {
     ['custom pattern', 'input', 'HH:mm'],
     ['copy format', 'pick', 'Default'],
     ['color', 'input', 'red'],
+    ['light color', 'input', 'teal'],
     ['week start', 'pick', 'Monday'],
   ] as const;
   it.each(steps.map(([name], index) => ({ name, index })))(
@@ -1319,12 +1395,15 @@ describe('zone commands', () => {
     for (const name of ['Asia/Tokyo', 'Status bar and tooltip', 'Default', 'Default', 'Default']) {
       vscode.showQuickPick.mockImplementationOnce(pickZone(name));
     }
-    // Label and color: the list changes while the questions are open.
+    // Label and both colors: the list changes while the questions are open.
     const change = async () => {
       state.value = ['UTC', 'Europe/Paris'];
       return '';
     };
-    vscode.showInputBox.mockImplementationOnce(change).mockImplementationOnce(change);
+    vscode.showInputBox
+      .mockImplementationOnce(change)
+      .mockImplementationOnce(change)
+      .mockImplementationOnce(change);
     await vscode.commands.get('ownClock.addTimeZone')?.();
     expect(update).toHaveBeenCalledWith(
       'timeZones',
@@ -1351,7 +1430,7 @@ describe('zone commands', () => {
       });
       return '';
     });
-    vscode.showInputBox.mockResolvedValueOnce('');
+    vscode.showInputBox.mockResolvedValueOnce('').mockResolvedValueOnce('');
     await vscode.commands.get('ownClock.addTimeZone')?.();
     expect(update).not.toHaveBeenCalled();
     expect(vscode.showInformationMessage).toHaveBeenCalledWith(

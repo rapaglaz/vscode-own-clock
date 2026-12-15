@@ -7,6 +7,7 @@ import { CONFIG_KEYS, CONFIG_SECTION, readConfig, ZONE_KEY } from './config/read
 import type { ClickAction, ClockConfig } from './config/types';
 import { clearFormatterCache } from './date-time/formatter-cache';
 import { createClock } from './status-bar/clock';
+import { themedConfig } from './status-bar/color';
 
 const INSERT_COMMAND = 'ownClock.insert';
 const TOGGLE_COMMAND = 'ownClock.toggle';
@@ -40,7 +41,11 @@ export function activate(context: vscode.ExtensionContext): void {
   const clock = createClock(config, hidden);
 
   const applyConfig = (zonesChanged: boolean): void => {
-    clock.applyConfig(config, CLICK_COMMANDS[config.clickAction], zonesChanged);
+    clock.applyConfig(
+      themedConfig(config, isLightTheme()),
+      CLICK_COMMANDS[config.clickAction],
+      zonesChanged,
+    );
   };
 
   context.subscriptions.push(
@@ -79,6 +84,8 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       applyConfig(zonesChanged);
     }),
+    // The clock keeps the resolved zones with their colors, so they need a rebuild as well.
+    vscode.window.onDidChangeActiveColorTheme(() => applyConfig(true)),
     // The schedule catches up within seconds after sleep; the window focus corrects it at once.
     vscode.window.onDidChangeWindowState(state => {
       if (state.focused) {
@@ -101,4 +108,9 @@ export function activate(context: vscode.ExtensionContext): void {
 
   void vscode.commands.executeCommand('setContext', HIDDEN_CONTEXT, hidden);
   applyConfig(true);
+}
+
+function isLightTheme(): boolean {
+  const { kind } = vscode.window.activeColorTheme;
+  return kind === vscode.ColorThemeKind.Light || kind === vscode.ColorThemeKind.HighContrastLight;
 }

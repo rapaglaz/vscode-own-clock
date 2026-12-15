@@ -73,7 +73,7 @@ function previews(config: ClockConfig, entries: unknown[]) {
   return items;
 }
 
-const STEPS = 7;
+const STEPS = 8;
 
 function step(index: number, zone?: string) {
   return `Add Time Zone${zone ? ' · ' + zone : ''} (${index}/${STEPS})`;
@@ -100,6 +100,18 @@ async function pickFormat(config: ClockConfig, timeZone: string, copy = false) {
     title,
     prompt: 'Preset or pattern, for example HH:mm or ddd HH:mm',
     validateInput: input => validateFormat(input, preview),
+  });
+}
+
+function askColor(timeZone: string, light = false) {
+  return vscode.window.showInputBox({
+    title: step(light ? 7 : 6, timeZone),
+    prompt: `Color in ${light ? 'light' : 'dark'} themes: hex color, CSS color name or theme color ID. Leave empty for the color of the clock.`,
+    placeHolder: light ? '#115e59, teal or charts.blue' : '#4fc1ff, orange or charts.blue',
+    validateInput: input =>
+      input.trim() === '' || parseColor(input).kind !== 'default'
+        ? undefined
+        : 'Use a hex color, a CSS color name or a theme color ID.',
   });
 }
 
@@ -130,22 +142,16 @@ async function askZone(config: ClockConfig, entries: unknown[]) {
   if (format === undefined) return;
   const copyFormat = await pickFormat(config, timeZone, true);
   if (copyFormat === undefined) return;
-  const color = await vscode.window.showInputBox({
-    title: step(6, timeZone),
-    prompt: 'Hex color, CSS color name or theme color ID. Leave empty for the color of the clock.',
-    placeHolder: '#4fc1ff, orange or charts.blue',
-    validateInput: input =>
-      input.trim() === '' || parseColor(input).kind !== 'default'
-        ? undefined
-        : 'Use a hex color, a CSS color name or a theme color ID.',
-  });
+  const color = await askColor(timeZone);
   if (color === undefined) return;
+  const colorLight = await askColor(timeZone, true);
+  if (colorLight === undefined) return;
   const week = await vscode.window.showQuickPick(
     [
       { label: 'Default', description: 'First day of the zone territory', weekStart: 'default' },
       { label: 'Monday', weekStart: 'mon' },
     ],
-    { title: step(7, timeZone), placeHolder: 'First day of the week in the tooltip calendar' },
+    { title: step(8, timeZone), placeHolder: 'First day of the week in the tooltip calendar' },
   );
   if (!week) return;
   return {
@@ -154,6 +160,7 @@ async function askZone(config: ClockConfig, entries: unknown[]) {
     format: format.trim(),
     copyFormat: copyFormat.trim(),
     color: color.trim(),
+    colorLight: colorLight.trim(),
     weekStart: week.weekStart,
     showInStatusBar: place.showInStatusBar,
   };

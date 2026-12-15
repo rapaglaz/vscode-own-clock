@@ -48,16 +48,20 @@ export function normalizeConfig(raw: RawConfig): ClockConfig {
   return {
     format: asString(raw.format, DEFAULT_FORMAT),
     color: asString(raw.color, ''),
+    colorLight: asString(raw.colorLight, ''),
     locale: asString(raw.locale, ''),
     timeZone: asString(raw.timeZone, ''),
     workHours: asWorkHours(raw.workHours) ?? '',
     timeZones: asZoneArray(raw.timeZones),
     statusBarTimeZoneSeparator: asString(raw.statusBarTimeZoneSeparator, ''),
     statusBarTimeZoneSeparatorColor: asString(raw.statusBarTimeZoneSeparatorColor, ''),
+    statusBarTimeZoneSeparatorColorLight: asString(raw.statusBarTimeZoneSeparatorColorLight, ''),
     tooltipCalendar: asBoolean(raw.tooltipCalendar, true),
     weekStart: isWeekStart(raw.weekStart) ? raw.weekStart : 'default',
     tooltipTodayColor: asString(raw.tooltipTodayColor, ''),
+    tooltipTodayColorLight: asString(raw.tooltipTodayColorLight, ''),
     tooltipHeaderColor: asString(raw.tooltipHeaderColor, ''),
+    tooltipHeaderColorLight: asString(raw.tooltipHeaderColorLight, ''),
     hourCycle: isHourCycle(raw.hourCycle) ? raw.hourCycle : 'auto',
     icon: isIconMode(raw.icon) ? raw.icon : 'none',
     customIcon: asString(raw.customIcon, ''),
@@ -100,7 +104,7 @@ function asString(value: unknown, fallback: string): string {
 
 /**
  * Entries of ownClock.timeZones: an IANA name as a string, or an object with `timeZone` and
- * optional `label`, `format`, `copyFormat`, `color`, `weekStart` and `showInStatusBar`.
+ * optional `label`, `format`, `copyFormat`, `color`, `colorLight`, `weekStart` and `showInStatusBar`.
  */
 export function asZoneArray(value: unknown): TimeZoneEntry[] {
   if (!Array.isArray(value)) {
@@ -126,6 +130,7 @@ export function asZoneArray(value: unknown): TimeZoneEntry[] {
       format: 'format' in entry ? asString(entry.format, '') : '',
       copyFormat: 'copyFormat' in entry ? asString(entry.copyFormat, '') : '',
       color: 'color' in entry ? asString(entry.color, '') : '',
+      colorLight: 'colorLight' in entry ? asString(entry.colorLight, '') : '',
       weekStart: 'weekStart' in entry && entry.weekStart === 'mon' ? 'mon' : 'default',
       showInStatusBar: !('showInStatusBar' in entry) || entry.showInStatusBar !== false,
     });

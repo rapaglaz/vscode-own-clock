@@ -24,8 +24,10 @@ export type TimeZoneEntry = {
   format: string;
   /** Empty inherits the global copy format. */
   copyFormat: string;
-  /** Hex color, CSS color name or theme color ID. Empty uses the main clock color. */
+  /** Dark themes: hex color, CSS color name or theme color ID. Empty uses the main clock color. */
   color: string;
+  /** The same for light themes. */
+  colorLight: string;
   /** First day of the tooltip calendar; `default` follows the territory of the time zone. */
   weekStart: 'default' | 'mon';
   /** Controls status bar visibility. Tooltip comparisons include hidden zones. */
@@ -37,8 +39,10 @@ export type ClockConfig = {
   workHours: string;
   /** A preset or a custom pattern. */
   format: string;
-  /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
+  /** Dark themes: hex color, CSS color name or theme color ID. Empty uses the theme default. */
   color: string;
+  /** The same for light themes. An empty value never uses the color for dark themes. */
+  colorLight: string;
   /** BCP 47 locale tag; empty means the default locale of Intl. */
   locale: string;
   /** IANA time zone of the clock; empty means the time zone of the system. */
@@ -47,16 +51,22 @@ export type ClockConfig = {
   timeZones: TimeZoneEntry[];
   /** Text before every zone in the status bar, for example `|`; empty means none. */
   statusBarTimeZoneSeparator: string;
-  /** Hex color, CSS color name or theme color ID. Empty uses the following zone’s color. */
+  /** Dark themes: hex color, CSS color name or theme color ID. Empty uses the clock color. */
   statusBarTimeZoneSeparatorColor: string;
+  /** The same for light themes. */
+  statusBarTimeZoneSeparatorColorLight: string;
   /** Shows the calendar of the month in the tooltip. */
   tooltipCalendar: boolean;
   /** First day of the week in the calendar; `default` follows the locale. */
   weekStart: WeekStart;
-  /** Color of today in the calendar; empty means the color of the clock, then red. */
+  /** Dark themes: color of today in the calendar; empty means the clock color, then red. */
   tooltipTodayColor: string;
-  /** Color of the date in the tooltip header. An empty value uses the clock color, then theme red. */
+  /** The same for light themes. */
+  tooltipTodayColorLight: string;
+  /** Dark themes: color of the date in the header; empty means the clock color, then red. */
   tooltipHeaderColor: string;
+  /** The same for light themes. */
+  tooltipHeaderColorLight: string;
   /** Hour cycle for localized times. `auto` follows the locale. */
   hourCycle: HourCycle;
   /** Icon next to the text: none, the built-in clock or `customIcon`. */
