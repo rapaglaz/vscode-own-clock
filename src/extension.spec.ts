@@ -512,6 +512,40 @@ describe('clock lifecycle', () => {
       expect(tooltip(items)).toContain('color:var(--vscode-ownClock-red);');
       expect(tooltip(items)).not.toMatch(/color:#/);
     });
+
+    it.each([
+      ['a light color', '#ff8000', '#9a3412', '#ff8000', '#9a3412'],
+      ['only a fixed color', '#ff8000', '', '#ff8000', 'var(--vscode-ownClock-tooltipHeader)'],
+      [
+        'a palette color',
+        'ownClock.pink',
+        '',
+        'var(--vscode-ownClock-pink)',
+        'var(--vscode-ownClock-pink)',
+      ],
+    ])(
+      'switches the tooltip header of a zone with %s',
+      (_, color, colorLight, darkHeader, lightHeader) => {
+        const items = startClock({
+          timeZone: 'UTC',
+          timeZones: [{ timeZone: 'Asia/Tokyo', color, colorLight }],
+        });
+        // A change of the theme replaces the zone item, so take the latest one.
+        const expectHeaders = (expected: string) => {
+          expect(items.at(-1)?.setTooltip.mock.lastCall?.[0].value).toContain(
+            `### <span style="color:${expected};">`,
+          );
+          expect(tooltip(items)).toContain(
+            '### <span style="color:var(--vscode-ownClock-tooltipHeader);">',
+          );
+        };
+        expectHeaders(darkHeader);
+        switchTheme(1);
+        expectHeaders(lightHeader);
+        switchTheme(2);
+        expectHeaders(darkHeader);
+      },
+    );
   });
 
   it('updates colors, icons and click actions on the existing items', () => {

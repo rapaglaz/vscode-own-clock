@@ -82,7 +82,7 @@
                 "type": "string",
                 "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
                 "patternErrorMessage": "Use a color of the palette such as ownClock.cyan, a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
-                "description": "Color in the status bar: a color of the palette such as ownClock.cyan, a hex color such as #4fc1ff, a CSS color name such as orange, or a theme color id. Empty: the status bar text color of the theme. In light themes, a hex color or a CSS color name is not used, see colorLight.",
+                "description": "Color in the status bar and of the date in the tooltip header of this zone, unless ownClock.tooltipHeaderColor is set: a color of the palette such as ownClock.cyan, a hex color such as #4fc1ff, a CSS color name such as orange, or a theme color id. Empty: the status bar text color of the theme and the default color of the tooltip header. In light themes, a hex color or a CSS color name is not used, see colorLight.",
                 "examples": [
                   "ownClock.red",
                   "ownClock.orange",
@@ -98,7 +98,7 @@
                 "type": "string",
                 "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
                 "patternErrorMessage": "Use a color of the palette such as ownClock.cyan, a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
-                "description": "Color in light themes, in the same forms as color. Empty: the value of color if it is a palette color or a theme color id, otherwise the status bar text color of the theme.",
+                "description": "Color in light themes, in the same forms as color. Empty: the value of color if it is a palette color or a theme color id, otherwise the same defaults as for an empty color.",
                 "examples": [
                   "ownClock.red",
                   "ownClock.orange",
@@ -169,7 +169,7 @@
           }
         ]
       ],
-      "markdownDescription": "[Add Time Zone](command:ownClock.addTimeZone) or [Remove Time Zone](command:ownClock.removeTimeZone), or edit the list in settings.json.\n\nEach zone can appear only once. The main clock takes precedence, then the first entry for each zone, including aliases. Every additional zone appears in the comparison tables of the tooltips, in this order. A zone also appears in the status bar, right after the clock, unless `showInStatusBar` is `false`. Each status bar zone has its own tooltip.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `showLabel`, `format`, `copyFormat`, `color`, `colorLight`, `weekStart` and `showInStatusBar`. Set `showLabel` to `false` to show only the time in the status bar. The label defaults to the city of the IANA name, the format to the preset `time`, the color to the status bar text color of the theme. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Copy and insert use the clicked time zone. Copy uses the first non-empty format from the zone’s `copyFormat`, `#ownClock.copyFormat#` and `#ownClock.format#`. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`.\n\nIn settings.json, press Ctrl+Space inside the list for a ready entry, and inside the quotes of `timeZone` for the names of the time zones.\n\nExample:\n\n```json\n\"ownClock.timeZones\": [\n  \"Europe/London\",\n  {\n    \"timeZone\": \"Asia/Tokyo\",\n    \"label\": \"TYO\",\n    \"format\": \"HH:mm\",\n    \"copyFormat\": \"rfc3339\",\n    \"color\": \"ownClock.cyan\",\n    \"weekStart\": \"mon\",\n    \"showInStatusBar\": true\n  },\n  { \"timeZone\": \"America/New_York\", \"showInStatusBar\": false }\n]\n```",
+      "markdownDescription": "[Add Time Zone](command:ownClock.addTimeZone) or [Remove Time Zone](command:ownClock.removeTimeZone), or edit the list in settings.json.\n\nEach zone can appear only once. The main clock takes precedence, then the first entry for each zone, including aliases. Every additional zone appears in the comparison tables of the tooltips, in this order. A zone also appears in the status bar, right after the clock, unless `showInStatusBar` is `false`. Each status bar zone has its own tooltip.\n\nAn entry is an IANA name or an object with `timeZone` and optional `label`, `showLabel`, `format`, `copyFormat`, `color`, `colorLight`, `weekStart` and `showInStatusBar`. Set `showLabel` to `false` to show only the time in the status bar. The label defaults to the city of the IANA name, the format to the preset `time`, the color to the status bar text color of the theme. The date in the tooltip header of a zone also has its `color`, unless `#ownClock.tooltipHeaderColor#` is set. `#ownClock.locale#`, `#ownClock.hourCycle#` and `#ownClock.clickAction#` apply. Copy and insert use the clicked time zone. Copy uses the first non-empty format from the zone’s `copyFormat`, `#ownClock.copyFormat#` and `#ownClock.format#`. Unknown names are left out. See also `#ownClock.statusBarTimeZoneSeparator#`.\n\nIn settings.json, press Ctrl+Space inside the list for a ready entry, and inside the quotes of `timeZone` for the names of the time zones.\n\nExample:\n\n```json\n\"ownClock.timeZones\": [\n  \"Europe/London\",\n  {\n    \"timeZone\": \"Asia/Tokyo\",\n    \"label\": \"TYO\",\n    \"format\": \"HH:mm\",\n    \"copyFormat\": \"rfc3339\",\n    \"color\": \"ownClock.cyan\",\n    \"weekStart\": \"mon\",\n    \"showInStatusBar\": true\n  },\n  { \"timeZone\": \"America/New_York\", \"showInStatusBar\": false }\n]\n```",
       "defaultSnippets": [
         {
           "label": "Time zones with one entry",
@@ -378,7 +378,7 @@
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
       "patternErrorMessage": "Use a color of the palette such as ownClock.cyan, a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
-      "markdownDescription": "Color of the date in the header of the tooltip: a color of the palette such as `ownClock.cyan`, a hex color such as `#9cdcfe`, a CSS color name such as `orange`, or a theme color id such as `statusBar.foreground`. The palette and theme color ids adapt to dark and light themes.\n\nIn light themes, a hex color or a CSS color name is not used. Set `#ownClock.tooltipHeaderColorLight#` for them.\n\nEmpty: `ownClock.cyan` in dark themes and `ownClock.red` in light themes. For the normal text color, use `editorHoverWidget.foreground`.",
+      "markdownDescription": "Color of the date in the header of all tooltips: a color of the palette such as `ownClock.cyan`, a hex color such as `#9cdcfe`, a CSS color name such as `orange`, or a theme color id such as `statusBar.foreground`. The palette and theme color ids adapt to dark and light themes.\n\nIn light themes, a hex color or a CSS color name is not used. Set `#ownClock.tooltipHeaderColorLight#` for them.\n\nEmpty: the `color` of the time zone in the tooltip of an additional zone, otherwise `ownClock.cyan` in dark themes and `ownClock.red` in light themes. For the normal text color, use `editorHoverWidget.foreground`.",
       "examples": [
         "ownClock.red",
         "ownClock.orange",
@@ -396,7 +396,7 @@
       "default": "",
       "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$|^[A-Za-z][A-Za-z0-9.-]*$",
       "patternErrorMessage": "Use a color of the palette such as ownClock.cyan, a hex color (#rgb, #rgba, #rrggbb, #rrggbbaa), a CSS color name such as red, or a theme color id, for example statusBar.foreground.",
-      "markdownDescription": "Color of the date in the header of the tooltip in light themes, in the same forms as `#ownClock.tooltipHeaderColor#`.\n\nEmpty: the color of `#ownClock.tooltipHeaderColor#` if it is a palette color or a theme color id, otherwise the default.",
+      "markdownDescription": "Color of the date in the header of all tooltips in light themes, in the same forms as `#ownClock.tooltipHeaderColor#`.\n\nEmpty: the color of `#ownClock.tooltipHeaderColor#` if it is a palette color or a theme color id, otherwise the light theme color of the time zone in the tooltip of an additional zone, then `ownClock.red`.",
       "examples": [
         "ownClock.red",
         "ownClock.orange",

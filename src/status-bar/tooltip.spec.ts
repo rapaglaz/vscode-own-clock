@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeConfig, type RawConfig } from '../config/normalize';
 import { createTooltipRenderer, escapeMarkdown, resolveTooltipContext } from './tooltip';
 import { zoneLabel } from '../date-time/time-zone';
+import { resolveStatusBarZones } from './zones';
 
 const tooltipOnly = (...names: string[]) =>
   names.map(timeZone => ({ timeZone, showInStatusBar: false }));
@@ -58,7 +59,12 @@ describe('createTooltipRenderer', () => {
       resolveTooltipContext(config, 'Europe/Kiev'),
     );
     expect(render()).toContain('Week 50 · Europe/Kyiv \\(UTC\\+2\\)');
-    const tokyo = render({ timeZone: 'Asia/Tokyo', firstDay: 1, configuredName: 'Asia/Tokyo' });
+    const tokyo = render({
+      timeZone: 'Asia/Tokyo',
+      firstDay: 1,
+      configuredName: 'Asia/Tokyo',
+      color: '',
+    });
     expect(tokyo).toContain('">Kyiv</a></td>');
     expect(tokyo).not.toContain('">Kiev');
   });
@@ -101,6 +107,25 @@ describe('createTooltipRenderer', () => {
   it('keeps malformed theme ids out of the header and calendar HTML', () => {
     const invalid = { tooltipHeaderColor: 'bad"id', tooltipTodayColor: 'bad);' };
     expect(tooltip(invalid)).toBe(tooltip());
+  });
+
+  it.each([
+    ['the zone color by default', '', 'ownClock.pink', 'var(--vscode-ownClock-pink)'],
+    ['the header color before the zone color', '#4fc1ff', 'ownClock.pink', '#4fc1ff'],
+    ['the default without a zone color', '', '', 'var(--vscode-ownClock-tooltipHeader)'],
+    ['the zone color for an invalid header color', 'bad"id', '#ff8000', '#ff8000'],
+    ['the default for an invalid zone color', '', 'bad"id', 'var(--vscode-ownClock-tooltipHeader)'],
+  ])('uses %s in the header of a zone', (_, tooltipHeaderColor, color, expected) => {
+    const raw = { tooltipHeaderColor, timeZones: [{ timeZone: 'Europe/London', color }] };
+    const config = normalizeConfig({ locale: 'en-US', ...raw });
+    const render = createTooltipRenderer(SATURDAY_EVENING, resolveTooltipContext(config));
+    const [zone] = resolveStatusBarZones(config.timeZones);
+    const text = render(zone);
+    expect(text.startsWith(`### <span style="color:${expected};">Saturday`)).toBe(true);
+    expect(text).toContain(TODAY);
+    // The main clock never takes the color of a zone.
+    const withoutColor = { ...raw, timeZones: ['Europe/London'] };
+    expect(render()).toBe(tooltip(withoutColor));
   });
 
   it('has no column of week numbers', () => {
@@ -190,6 +215,7 @@ describe('createTooltipRenderer', () => {
       timeZone: 'Asia/Tokyo',
       configuredName: 'Asia/Tokyo',
       firstDay: 7,
+      color: '',
     });
 
     expect(text).toContain('Sunday, 13 December 2026');
@@ -273,7 +299,12 @@ describe('work hours', () => {
       new Date('2026-03-09T07:10Z'),
       resolveTooltipContext(config),
     );
-    const [header] = render({ timeZone: 'UTC', configuredName: 'UTC', firstDay: 1 }).split('---');
+    const [header] = render({
+      timeZone: 'UTC',
+      configuredName: 'UTC',
+      firstDay: 1,
+      color: '',
+    }).split('---');
     expect(header).toContain(
       `<span title="Outside hours">${OUTSIDE_HOURS}</span>&nbsp;&nbsp; Week 11 · UTC`,
     );

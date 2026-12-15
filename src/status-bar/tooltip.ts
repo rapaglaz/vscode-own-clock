@@ -105,7 +105,7 @@ export function createTooltipRenderer(
   }
 
   const render = (
-    zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName'>,
+    zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName' | 'color'>,
   ): string => {
     const timeZone = zone?.timeZone ?? config.timeZone;
     const current = zones.get(timeZone);
@@ -113,7 +113,7 @@ export function createTooltipRenderer(
       throw new Error(`Missing tooltip data for ${timeZone}`);
     }
     const name = zone?.configuredName ?? context.zones.get(timeZone) ?? timeZone;
-    const sections = [header(date, config, current, name)];
+    const sections = [header(date, config, current, name, zone?.color)];
     if (config.tooltipCalendar) {
       const firstDay = zone?.firstDay ?? context.firstDay;
       const key = `${timeZone}:${firstDay}`;
@@ -149,7 +149,13 @@ export function escapeMarkdown(text: string): string {
   return text.replace(/[\\`*_{}[\]()#+\-.!|<>~$]/g, '\\$&');
 }
 
-function header(date: Date, config: ClockConfig, current: ZoneSnapshot, name: string): string {
+function header(
+  date: Date,
+  config: ClockConfig,
+  current: ZoneSnapshot,
+  name: string,
+  zoneColor = '',
+): string {
   const offset = formatUtcOffset(current.offset);
   const longDate = formatLongDate(date, config.locale, current.timeZone);
   const details = `Week ${isoWeekOf(current.parts)} · ${name} (${offset})`;
@@ -158,7 +164,9 @@ function header(date: Date, config: ClockConfig, current: ZoneSnapshot, name: st
     : '';
   // VS Code removes a font size from hover HTML, so the heading level sets the size. h3 is about
   // 17% larger than the text, h4 has the same size.
-  const color = toCssColor(config.tooltipHeaderColor) ?? DEFAULT_HEADER_COLOR;
+  // The zone color tells the tooltip of a zone apart from the tooltip of the main clock.
+  const color =
+    toCssColor(config.tooltipHeaderColor) ?? toCssColor(zoneColor) ?? DEFAULT_HEADER_COLOR;
   const title = colored(escapeMarkdown(longDate), color);
   return `### ${title}\n\n${hours}${escapeMarkdown(details)}`;
 }

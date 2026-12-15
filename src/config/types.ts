@@ -26,7 +26,10 @@ export type TimeZoneEntry = {
   format: string;
   /** Empty inherits the global copy format. */
   copyFormat: string;
-  /** Hex color, CSS color name or theme color ID. Empty uses the theme default. */
+  /**
+   * Hex color, CSS color name or theme color ID. Empty uses the theme default. Also the default
+   * color of the date in the tooltip header of this zone.
+   */
   color: string;
   /** The same for light themes. Empty keeps only a theme color ID, a fixed color is not used. */
   colorLight: string;
@@ -65,7 +68,10 @@ export type ClockConfig = {
   tooltipTodayColor: string;
   /** The same for light themes. */
   tooltipTodayColorLight: string;
-  /** Color of the date in the header; empty means cyan, or red in light themes. */
+  /**
+   * Color of the date in the header of all tooltips. Empty means the color of the zone, then cyan,
+   * or red in light themes.
+   */
   tooltipHeaderColor: string;
   /** The same for light themes. */
   tooltipHeaderColorLight: string;
