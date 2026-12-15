@@ -1572,6 +1572,7 @@ describe('zone commands', () => {
     expect(update).toHaveBeenCalledWith('timeZones', ['Europe/Paris', 'Asia/Tokyo', 'UTC'], 1);
   });
 
+  const listChanged = 'Own Clock: the list of time zones changed. No time zone was removed.';
   it('writes nothing when the picked zone was removed while the pick was open', async () => {
     startClock({});
     const { state, update } = changing(['UTC', 'Asia/Tokyo']);
@@ -1581,6 +1582,24 @@ describe('zone commands', () => {
     });
     await vscode.commands.get('ownClock.removeTimeZone')?.();
     expect(update).not.toHaveBeenCalled();
+    expect(vscode.showInformationMessage).toHaveBeenCalledWith(listChanged);
+  });
+
+  it('keeps the global zones when the workspace list disappears while the pick is open', async () => {
+    startClock({});
+    const values: Record<string, unknown> = {
+      globalValue: ['Asia/Tokyo', 'Europe/London'],
+      workspaceValue: ['Asia/Tokyo'],
+    };
+    const update = vi.fn();
+    vscode.getConfiguration.mockReturnValue({ inspect: own(values), update });
+    vscode.showQuickPick.mockImplementationOnce(async items => {
+      delete values.workspaceValue;
+      return items[0];
+    });
+    await vscode.commands.get('ownClock.removeTimeZone')?.();
+    expect(update).not.toHaveBeenCalled();
+    expect(vscode.showInformationMessage).toHaveBeenCalledWith(listChanged);
   });
 
   it('explains why a zone command does nothing', async () => {

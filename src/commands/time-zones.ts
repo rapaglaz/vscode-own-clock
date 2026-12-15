@@ -233,8 +233,9 @@ export async function addTimeZone(currentConfig: () => ClockConfig, resource?: v
 }
 
 export async function removeTimeZone(resource?: vscode.Uri) {
-  const entries = editableZoneSetting(resource)?.entries;
-  if (!entries) return;
+  const initial = editableZoneSetting(resource);
+  if (!initial) return;
+  const { entries, target } = initial;
   if (!entries.length) {
     void vscode.window.showInformationMessage('Own Clock: no time zones to remove.');
     return;
@@ -258,12 +259,18 @@ export async function removeTimeZone(resource?: vscode.Uri) {
   });
   if (!pick) return;
   // The setting can change while the pick is open, so the entry is found again by its content.
-  // The picked position wins for duplicates when it still holds the same entry.
+  // The picked position wins for duplicates when it still holds the same entry. An equal entry in
+  // another scope belongs to a list that the user did not see, so it must stay.
   const setting = editableZoneSetting(resource);
   if (!setting) return;
   const picked = JSON.stringify(entries[pick.index]);
   const same = (entry: unknown) => JSON.stringify(entry) === picked;
   const index = same(setting.entries[pick.index]) ? pick.index : setting.entries.findIndex(same);
-  if (index === -1) return;
+  if (setting.target !== target || index === -1) {
+    void vscode.window.showInformationMessage(
+      'Own Clock: the list of time zones changed. No time zone was removed.',
+    );
+    return;
+  }
   await setting.update(setting.entries.filter((_, other) => other !== index));
 }
