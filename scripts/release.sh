@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 #
-# Prepares a release on an up-to-date main: sets the version in package.json, prepends the changes
-# to CHANGELOG.md with git-cliff on the branch chore/release-vX.Y.Z, commits it, pushes the branch
-# and opens a pull request. Without a version, git-cliff computes it (cliff.toml, [bump]).
+# Prepares a release; the merge of its pull request publishes it through the Release workflow:
 #
-# The merge of that pull request starts the Release workflow, which creates the tag and the
-# GitHub Release and publishes the extension to the Marketplace.
+#   prepare [vX.Y.Z]  on an up-to-date main: sets the version in package.json, prepends the
+#                     changes to CHANGELOG.md with git-cliff on the branch chore/release-vX.Y.Z,
+#                     commits it, pushes the branch and opens a pull request. Without a version,
+#                     git-cliff computes it (cliff.toml, [bump]).
+#   tag               manual alternative, if the merge did not create the tag: creates the signed
+#                     tag vX.Y.Z on the release commit on main and pushes it, which starts the
+#                     same workflow.
 #
-# Usage: bash scripts/release.sh prepare [vX.Y.Z]
-#        (or `mise run release:prepare [vX.Y.Z]`)
+# Usage: bash scripts/release.sh prepare [vX.Y.Z] | tag
+#        (or `mise run release:prepare [vX.Y.Z]` and `mise run release:tag`)
 
 set -euo pipefail
 
@@ -20,7 +23,7 @@ fail() {
     exit 1
 }
 
-# A release starts from main without local changes and at the same commit as origin/main.
+# Both steps start from main without local changes and at the same commit as origin/main.
 require_current_main() {
     [[ "$(git branch --show-current)" == main ]] || fail "Run this on main."
     [[ -z "$(git status --porcelain)" ]] || fail "The working tree has changes; commit or stash them first."
@@ -34,6 +37,10 @@ require_new_tag() { # <version>
     if git rev-parse -q --verify "refs/tags/$1" >/dev/null; then
         fail "The tag $1 exists already."
     fi
+}
+
+package_version() {
+    node -p 'require("./package.json").version'
 }
 
 prepare() { # [version]
@@ -66,7 +73,25 @@ prepare() { # [version]
     echo "Merge the pull request after CI is green. The merge publishes $version."
 }
 
+tag() {
+    require_current_main
+    # A squash merge adds the number of the pull request to the subject.
+    local subject pattern='^chore\(release\): (v[0-9]+\.[0-9]+\.[0-9]+)( \(#[0-9]+\))?$'
+    subject="$(git log -1 --format=%s)"
+    [[ "$subject" =~ $pattern ]] ||
+        fail "The last commit on main is not a release commit: $subject"
+    local version="${BASH_REMATCH[1]}"
+    require_new_tag "$version"
+    [[ "v$(package_version)" == "$version" ]] ||
+        fail "package.json has version $(package_version), but the release commit is $version."
+
+    git tag -s "$version" -m "$version"
+    git push --quiet origin "refs/tags/$version"
+    echo "Pushed the signed tag $version. The Release workflow creates the GitHub Release and publishes the extension."
+}
+
 case "${1:-}" in
     prepare) prepare "${2:-}" ;;
-    *) fail "Usage: bash scripts/release.sh prepare [vX.Y.Z]" ;;
+    tag) tag ;;
+    *) fail "Usage: bash scripts/release.sh prepare [vX.Y.Z] | tag" ;;
 esac

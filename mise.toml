@@ -45,3 +45,7 @@ run = "git cliff --unreleased --bump"
 [tasks."release:prepare"]
 description = "On main: version and CHANGELOG.md on a release branch and a pull request (optional argument vX.Y.Z)"
 run = "bash scripts/release.sh prepare"
+
+[tasks."release:tag"]
+description = "Manual release, if the merge did not create the tag: push the signed tag from main"
+run = "bash scripts/release.sh tag"
