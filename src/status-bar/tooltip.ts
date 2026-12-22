@@ -49,11 +49,8 @@ const ICON_GAP = '&nbsp;&nbsp; ';
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
 
-// Without shared hours the next days are searched again after a day, because a daylight saving
-// change can add some.
-const SHARED_HOURS_RETRY_MS = 86_400_000;
-
-type SharedHours = { range: TimeRange | undefined; from: number; until: number };
+type SharedHours =
+  { range: TimeRange; from: number } | { range: undefined; from: number; dates: string };
 
 /** Shared comparison order for all tooltips: main clock, then ownClock.timeZones in order. */
 export function resolveTooltipContext(
@@ -82,17 +79,26 @@ export function resolveTooltipContext(
   };
 }
 
-/** The range changes only when it ends, so it is not calculated again at every refresh. */
+function localDate({ year, month, day }: ZonedParts) {
+  return `${year}-${month}-${day}`;
+}
+
+/** A range lasts until its end. An empty search covers only the current local dates. */
 function sharedHoursAt(
   date: Date,
   context: ReturnType<typeof resolveTooltipContext>,
+  zones: ReadonlyMap<string, ZoneSnapshot>,
 ): TimeRange | undefined {
   const now = date.getTime();
   const cached = context.sharedHours;
+  // The zone order is fixed for this context. Each local midnight adds a day to the search.
+  const dates = () => Array.from(zones.values(), zone => localDate(zone.parts)).join('|');
   // `from` matters only when the system clock is set back.
-  if (cached && now >= cached.from && now < cached.until) return cached.range;
+  if (cached && now >= cached.from) {
+    if (cached.range ? now < cached.range.end : cached.dates === dates()) return cached.range;
+  }
   const range = nextSharedHours(date, context.schedules);
-  context.sharedHours = { range, from: now, until: range?.end ?? now + SHARED_HOURS_RETRY_MS };
+  context.sharedHours = range ? { range, from: now } : { range, from: now, dates: dates() };
   return range;
 }
 
@@ -133,7 +139,7 @@ export function createTooltipRenderer(
 
   // One zone alone has nothing to share, and without work hours there are no schedules.
   const showsSharedHours = context.schedules.size > 1;
-  const sharedHours = showsSharedHours ? sharedHoursAt(date, context) : undefined;
+  const sharedHours = showsSharedHours ? sharedHoursAt(date, context, zones) : undefined;
   const sharedHoursText = (timeZone: string): string => {
     const range = sharedHours
       ? formatTimeRange(sharedHours, date, { locale, hourCycle, timeZone })
@@ -154,11 +160,10 @@ export function createTooltipRenderer(
     if (config.tooltipCalendar) {
       const firstDay = zone?.firstDay ?? context.firstDay;
       const key = `${timeZone}:${firstDay}`;
-      const { year, month, day } = current.parts;
-      const localDate = `${year}-${month}-${day}`;
+      const today = localDate(current.parts);
       let cached = context.calendars.get(key);
-      if (cached?.date !== localDate) {
-        cached = { date: localDate, markdown: calendar(current.parts, config, firstDay) };
+      if (cached?.date !== today) {
+        cached = { date: today, markdown: calendar(current.parts, config, firstDay) };
         context.calendars.set(key, cached);
       }
       sections.push(cached.markdown);

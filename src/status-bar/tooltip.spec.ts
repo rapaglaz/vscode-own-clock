@@ -383,13 +383,19 @@ describe('shared work hours', () => {
     expect(at('2026-12-26T11:00Z')).toBe('Mon 23:00-06:00 (7 h)');
   });
 
-  it('searches again a day after a result without shared hours', () => {
+  it('rechecks empty results at local midnight in each zone, including tooltip-only zones', () => {
     const context = resolveTooltipContext(
       normalizeConfig({ ...raw, timeZones: tooltipOnly('Asia/Tokyo') }),
     );
     const at = (instant: string) => line(createTooltipRenderer(new Date(instant), context)());
     // Summer time in Berlin starts on 29 March, so Monday the 30th has the first shared hour.
-    expect(at('2026-03-23T10:00Z')).toBe('none');
-    expect(at('2026-03-24T10:00Z')).toBe('Mon 09:00-10:00 (1 h)');
+    expect(at('2026-03-23T14:59Z')).toBe('none');
+    const beforeTokyoMidnight = context.sharedHours;
+    expect(at('2026-03-23T15:00Z')).toBe('none');
+    expect(context.sharedHours).not.toBe(beforeTokyoMidnight);
+    const beforeBerlinMidnight = context.sharedHours;
+    expect(at('2026-03-23T22:59Z')).toBe('none');
+    expect(context.sharedHours).toBe(beforeBerlinMidnight);
+    expect(at('2026-03-23T23:00Z')).toBe('Mon 09:00-10:00 (1 h)');
   });
 });
