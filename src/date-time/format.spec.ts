@@ -259,8 +259,10 @@ describe('formatTimeRange', () => {
     start: Date.parse('2026-12-22T14:00Z'),
     end: Date.parse('2026-12-22T16:00Z'),
   };
+  // Without the invisible direction isolates, which have their own test.
+  const visible = (value: string) => value.replace(/[\u2068\u2069]/g, '');
   const text = (now: string, timeZone: string, locale = 'en-GB') =>
-    formatTimeRange(range, new Date(now), { locale, timeZone });
+    visible(formatTimeRange(range, new Date(now), { locale, timeZone }));
 
   it('formats the range in the time zone', () => {
     expect(text('2026-12-22T10:00Z', 'Europe/Berlin')).toBe('15:00-17:00 (2 h)');
@@ -279,7 +281,17 @@ describe('formatTimeRange', () => {
   ])('keeps the weekday before the whole range for %s', (locale, expected) => {
     const range = { start: Date.parse('2026-12-23T14:00Z'), end: Date.parse('2026-12-23T16:00Z') };
     const now = new Date('2026-12-22T17:00Z');
-    expect(formatTimeRange(range, now, { locale, timeZone: 'Europe/Berlin' })).toBe(expected);
+    expect(visible(formatTimeRange(range, now, { locale, timeZone: 'Europe/Berlin' }))).toBe(
+      expected,
+    );
+  });
+
+  it('isolates the direction of the range from the English text around it', () => {
+    const now = new Date('2026-12-22T10:00Z');
+    // Without the isolate, 03:00 loses its day period on the screen: "03:00 م 05:00-م".
+    expect(formatTimeRange(range, now, { locale: 'ar', timeZone: 'Europe/Berlin' })).toMatch(
+      /^\u206803:00\sم-05:00\sم\u2069 \(2 h\)$/,
+    );
   });
 
   it('follows the hour cycle of the locale', () => {

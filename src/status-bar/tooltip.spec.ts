@@ -338,7 +338,10 @@ describe('shared work hours', () => {
   };
   const TUESDAY = new Date('2026-12-22T10:00Z');
   const line = (html: string) =>
-    html.match(/<tr><td>&nbsp;&nbsp;Shared work hours: (.+?)<\/td><\/tr>/)?.[1];
+    html
+      .match(/<tr><td>&nbsp;&nbsp;Shared work hours: (.+?)<\/td><\/tr>/)?.[1]
+      // Invisible direction isolates, see formatTimeRange.
+      ?.replace(/[\u2068\u2069]/g, '');
 
   it('shows the range in the local time of the hovered clock', () => {
     const config = normalizeConfig(raw);

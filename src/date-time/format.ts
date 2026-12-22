@@ -184,7 +184,8 @@ export function formatTimeRange(
           withZone({ weekday: 'short' }, options.timeZone),
         ).format(start) + ' ';
   const length = formatDuration(Math.round((range.end - range.start) / 60_000));
-  return `${weekday}${time(start)}-${time(new Date(range.end))} (${length})`;
+  // First strong isolate: Arabic times keep their own direction inside the English line.
+  return `\u2068${weekday}${time(start)}-${time(new Date(range.end))}\u2069 (${length})`;
 }
 
 /**
