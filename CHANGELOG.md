@@ -1,3 +1,9 @@
+## [0.12.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.4...v0.12.0) (2026-12-22)
+
+### Features
+
+* show shared work hours in the tooltip ([ef9a111](https://github.com/rapaglaz/vscode-own-clock/commit/ef9a1111e737245b60bf03ab31a8e539c93c9c5b))
+
 ## [0.11.4](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.3...v0.11.4) (2026-12-15)
 
 ### Documentation
