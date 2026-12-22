@@ -218,6 +218,12 @@ export async function addTimeZone(currentConfig: () => ClockConfig, resource?: v
   // Read again, because the setting can change while the questions are open.
   const setting = editableZoneSetting(resource);
   if (!setting) return;
+  if (setting.target !== initial.target) {
+    void vscode.window.showInformationMessage(
+      'Own Clock: the list of time zones changed. No time zone was added.',
+    );
+    return;
+  }
   if (usedZones(currentConfig(), setting.entries).has(resolveTimeZone(entry.timeZone))) {
     void vscode.window.showInformationMessage('Own Clock: this time zone is already in use.');
     return;

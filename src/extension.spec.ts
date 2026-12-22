@@ -1563,6 +1563,26 @@ describe('zone commands', () => {
     return { state, update };
   };
 
+  it.each([
+    [{ workspaceValue: [] }, { globalValue: [] }],
+    [{ globalValue: [] }, { workspaceValue: [] }],
+    [{ workspaceValue: [] }, { workspaceFolderValue: [] }],
+  ])('cancels Add Time Zone when the scope changes from %o to %o', async (before, after) => {
+    startClock({});
+    const update = vi.fn();
+    vscode.getConfiguration
+      .mockReturnValueOnce({ inspect: own(before), update })
+      .mockReturnValueOnce({ inspect: own(after), update });
+    vscode.executeCommand.mockClear();
+    answer('Asia/Tokyo');
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    expect(update).not.toHaveBeenCalled();
+    expect(vscode.executeCommand).not.toHaveBeenCalled();
+    expect(vscode.showInformationMessage).toHaveBeenCalledWith(
+      'Own Clock: the list of time zones changed. No time zone was added.',
+    );
+  });
+
   it('keeps zones that are added while Add Time Zone is open', async () => {
     startClock({});
     const { state, update } = changing(['UTC']);
