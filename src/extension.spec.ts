@@ -1688,9 +1688,25 @@ describe('zone commands', () => {
 });
 
 it.each([
-  [tooltipOnly('Europe/Berlin'), /, UTC: Outside hours, Berlin: Outside hours$/],
+  [
+    tooltipOnly('Europe/Berlin'),
+    // The invisible direction isolates come from formatTimeRange.
+    /, UTC: Outside hours, Berlin: Outside hours, Shared work hours: \u2068Mon 09:00-16:00\u2069 \(7 h\)$/,
+  ],
+  [
+    tooltipOnly('Asia/Tokyo'),
+    /, UTC: Outside hours, Tokyo: Outside hours, Shared work hours: none$/,
+  ],
   [[], /, UTC: Outside hours$/],
-])('includes the work status of every zone in the main accessible label', (timeZones, label) => {
-  const [main] = startClock({ timeZone: 'UTC', timeZones, workHours: '09:00-17:00' });
-  expect(main?.setAccessibility).toHaveBeenCalledWith({ label: expect.stringMatching(label) });
-});
+])(
+  'includes the work status of every zone and the shared hours in the main accessible label',
+  (timeZones, label) => {
+    const [main] = startClock({
+      locale: 'en-GB',
+      timeZone: 'UTC',
+      timeZones,
+      workHours: '09:00-17:00',
+    });
+    expect(main?.setAccessibility).toHaveBeenCalledWith({ label: expect.stringMatching(label) });
+  },
+);

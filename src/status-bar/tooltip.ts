@@ -134,6 +134,12 @@ export function createTooltipRenderer(
   // One zone alone has nothing to share, and without work hours there are no schedules.
   const showsSharedHours = context.schedules.size > 1;
   const sharedHours = showsSharedHours ? sharedHoursAt(date, context) : undefined;
+  const sharedHoursText = (timeZone: string): string => {
+    const range = sharedHours
+      ? formatTimeRange(sharedHours, date, { locale, hourCycle, timeZone })
+      : 'none';
+    return `Shared work hours: ${range}`;
+  };
 
   const render = (
     zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName' | 'color'>,
@@ -160,11 +166,8 @@ export function createTooltipRenderer(
     if (zones.size > 1) {
       let table = zoneTable(current, zones);
       if (showsSharedHours) {
-        const text = sharedHours
-          ? formatTimeRange(sharedHours, date, { locale, hourCycle, timeZone })
-          : 'none';
         // A table cell and not a paragraph, so that the line starts exactly below the zone names.
-        table += `\n\n<p></p>\n\n<table><tr><td>${CELL_PADDING}Shared work hours: ${escapeHtml(text)}</td></tr></table>`;
+        table += `\n\n<p></p>\n\n<table><tr><td>${CELL_PADDING}${escapeHtml(sharedHoursText(timeZone))}</td></tr></table>`;
       }
       sections.push(table);
     }
@@ -173,11 +176,13 @@ export function createTooltipRenderer(
   };
 
   // The tooltip shows the status only as an icon, and tooltip-only zones have no focusable item.
+  // The shared hours are here too, so that nobody has to open the tooltip to hear them.
   let accessibleHours = '';
   for (const [id, zone] of zones) {
     if (zone.status)
       accessibleHours += `, ${zoneLabel(context.zones.get(id) ?? id)}: ${zone.status}`;
   }
+  if (showsSharedHours) accessibleHours += `, ${sharedHoursText(config.timeZone)}`;
   return Object.assign(render, { accessibleHours });
 }
 
