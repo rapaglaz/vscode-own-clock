@@ -403,6 +403,8 @@ Add these entries to `keybindings.json`. Both copy and insert accept optional `f
 
 Screen readers announce the main clock's full date and time to the minute using the selected locale, zone and hour cycle. With work hours enabled, the label includes the status of every zone, including the main clock and tooltip-only zones.
 
+The label does not include the [shared work hours](#work-hours). To read them, focus the clock and press Ctrl+K Ctrl+I (Cmd+K Cmd+I on macOS). This opens the tooltip and moves the focus to it.
+
 For each additional status bar clock, screen readers announce the label and time in its configured format, also when `showLabel` is `false`. They skip separators.
 
 The clock uses the status bar font. Own Clock cannot change its family, weight or size. The custom icon setting accepts icon IDs only.
