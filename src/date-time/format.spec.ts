@@ -273,6 +273,15 @@ describe('formatTimeRange', () => {
     expect(text('2026-12-21T17:00Z', 'Asia/Tokyo')).toBe('23:00-01:00 (2 h)');
   });
 
+  it.each([
+    ['ja-JP', '水 15:00-17:00 (2 h)'],
+    ['bg-BG', 'ср 15:00-17:00 (2 h)'],
+  ])('keeps the weekday before the whole range for %s', (locale, expected) => {
+    const range = { start: Date.parse('2026-12-23T14:00Z'), end: Date.parse('2026-12-23T16:00Z') };
+    const now = new Date('2026-12-22T17:00Z');
+    expect(formatTimeRange(range, now, { locale, timeZone: 'Europe/Berlin' })).toBe(expected);
+  });
+
   it('follows the hour cycle of the locale', () => {
     expect(text('2026-12-22T10:00Z', 'Europe/Berlin', 'en-US')).toMatch(
       /^03:00\sPM-05:00\sPM \(2 h\)$/,

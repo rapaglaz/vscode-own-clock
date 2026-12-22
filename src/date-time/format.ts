@@ -175,9 +175,16 @@ export function formatTimeRange(
   const from = zonedParts(start, options.timeZone);
   const today = zonedParts(now, options.timeZone);
   // Both dates are at most a few days apart, so the day of the month is enough.
-  const startText = from.day === today.day ? time(start) : formatZoneTime(start, options);
+  // Separate from the time, because some locales put the weekday after it, for example Japanese.
+  const weekday =
+    from.day === today.day
+      ? ''
+      : getFormatter(
+          options.locale || undefined,
+          withZone({ weekday: 'short' }, options.timeZone),
+        ).format(start) + ' ';
   const length = formatDuration(Math.round((range.end - range.start) / 60_000));
-  return `${startText}-${time(new Date(range.end))} (${length})`;
+  return `${weekday}${time(start)}-${time(new Date(range.end))} (${length})`;
 }
 
 /**
