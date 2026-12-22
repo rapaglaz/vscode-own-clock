@@ -371,6 +371,7 @@ describe('shared work hours', () => {
     expect(at('2026-12-22T15:59Z')).toBe('15:00-17:00 (2 h)');
     expect(context.sharedHours).toBe(sharedHours);
     expect(at('2026-12-22T16:00Z')).toBe('Wed 15:00-17:00 (2 h)');
+    expect(at('2026-12-22T23:00Z')).toBe('15:00-17:00 (2 h)');
     expect(at('2026-12-22T10:00Z')).toBe('15:00-17:00 (2 h)');
   });
 
@@ -381,6 +382,30 @@ describe('shared work hours', () => {
     expect(at('2026-12-22T01:00Z')).toBe('23:00-06:00 (7 h)');
     // Saturday 12:00 in Berlin, the next shift starts on Monday.
     expect(at('2026-12-26T11:00Z')).toBe('Mon 23:00-06:00 (7 h)');
+  });
+
+  it('shows the end before a rollback and the next range after it', () => {
+    const context = resolveTooltipContext(
+      normalizeConfig({
+        ...raw,
+        timeZone: 'Asia/Jerusalem',
+        timeZones: ['Asia/Riyadh'],
+        workHours: '01:30-04:00',
+      }),
+    );
+    const at = (instant: string) => line(createTooltipRenderer(new Date(instant), context)());
+    expect(at('2026-10-24T22:59Z')).toBe('01:30-02:00 (30 min)');
+    expect(at('2026-10-24T23:00Z')).toBe('01:30-03:00 (1 h 30 min)');
+  });
+
+  it('shows the actual clock time after a forward jump', () => {
+    const config = {
+      ...raw,
+      timeZone: 'Asia/Jerusalem',
+      timeZones: ['Africa/Khartoum'],
+      workHours: '22:00-02:30',
+    };
+    expect(line(tooltip(config, new Date('2026-03-26T23:59Z')))).toBe('22:00-03:00 (4 h)');
   });
 
   it('rechecks empty results at local midnight in each zone, including tooltip-only zones', () => {

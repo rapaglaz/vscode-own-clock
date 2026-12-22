@@ -122,26 +122,35 @@ export function offsetMinutesFromParts(date: Date, parts: ZonedParts): number {
   return Math.round((wallClock - instant) / 60_000);
 }
 
+export function offsetAt(time: number, timeZone: string): number {
+  const date = new Date(time);
+  return offsetMinutesFromParts(date, zonedParts(date, timeZone));
+}
+
+const MINUTE_MS = 60_000;
 const DAY_MS = 86_400_000;
 
-/**
- * Instant of a local date and time in a time zone, in milliseconds. `wallClock` holds the local
- * numbers as if they were UTC. A time skipped by a daylight saving change moves forward by the
- * length of the gap, and a time that occurs twice gives the first one.
- */
-export function zonedInstant(wallClock: number, timeZone: string): number {
-  // No offset is 24 hours or more, so these two instants are always before and after the local time.
-  const [before, after] = [wallClock - DAY_MS, wallClock + DAY_MS].map(time => {
-    const date = new Date(time);
-    return wallClock - offsetMinutesFromParts(date, zonedParts(date, timeZone)) * 60_000;
-  }) as [number, number];
-  if (before === after) return before;
-  // A change is near: only an instant that shows the local time again is valid.
-  const valid = [before, after].filter(time => {
-    const date = new Date(time);
-    return time + offsetMinutesFromParts(date, zonedParts(date, timeZone)) * 60_000 === wallClock;
-  });
-  return valid.length > 0 ? Math.min(...valid) : before;
+/** UTC periods with a constant offset. The search bounds are whole minutes. */
+export function offsetPeriods(start: number, end: number, timeZone: string) {
+  const periods: { start: number; end: number; offset: number }[] = [];
+  let offset = offsetAt(start, timeZone);
+  // Current zone rules have at most one transition per day. Only refine days with a change.
+  for (let day = start; day < end; day += DAY_MS) {
+    let high = Math.min(day + DAY_MS, end);
+    const next = offsetAt(high, timeZone);
+    if (next === offset) continue;
+    let low = day;
+    while (high - low > MINUTE_MS) {
+      const mid = low + Math.floor((high - low) / (2 * MINUTE_MS)) * MINUTE_MS;
+      if (offsetAt(mid, timeZone) === offset) low = mid;
+      else high = mid;
+    }
+    periods.push({ start, end: high, offset });
+    start = high;
+    offset = next;
+  }
+  if (start < end) periods.push({ start, end, offset });
+  return periods;
 }
 
 // A configured alias can belong to a different territory than the canonical name.

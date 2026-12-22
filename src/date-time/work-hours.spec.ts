@@ -74,6 +74,50 @@ describe('nextSharedHours', () => {
     );
   });
 
+  it('splits a shift when the clock goes back across its start', () => {
+    const zones = ['Asia/Jerusalem', 'Asia/Riyadh'];
+    expect(shared('2026-10-24T22:30Z', '01:30-04:00', ...zones)).toBe(
+      '2026-10-24T22:30Z 2026-10-24T23:00Z',
+    );
+    expect(shared('2026-10-24T23:00Z', '01:30-04:00', ...zones)).toBe(
+      '2026-10-24T23:30Z 2026-10-25T01:00Z',
+    );
+  });
+
+  it('ends a night shift at the jump when its end is skipped', () => {
+    expect(shared('2026-03-26T23:59Z', '22:00-02:30', 'Asia/Jerusalem', 'Africa/Khartoum')).toBe(
+      '2026-03-26T20:00Z 2026-03-27T00:00Z',
+    );
+  });
+
+  it('keeps a shift continuous when both sides of the change are in hours', () => {
+    expect(shared('2026-10-24T23:00Z', '00:30-04:00', 'Asia/Jerusalem', 'Asia/Riyadh')).toBe(
+      '2026-10-24T21:30Z 2026-10-25T01:00Z',
+    );
+  });
+
+  it.each([
+    ['Australia/Lord_Howe', '2026-10-03T15:30Z', '02:15-04:00'],
+    ['Australia/Lord_Howe', '2026-04-04T15:00Z', '01:45-03:00'],
+    ['America/Santiago', '2026-09-06T04:00Z', '00:30-03:00'],
+    ['America/Santiago', '2026-04-05T03:00Z', '22:00-23:30'],
+    ['Europe/Berlin', '2026-03-29T01:00Z', '02:15-02:45'],
+    ['Europe/Berlin', '2026-10-25T01:00Z', '02:15-02:45'],
+  ])('matches every minute around the transition in %s at %s for %s', (zone, instant, hours) => {
+    const schedules = schedulesOf(hours, [zone]);
+    // Include Sundays to exercise the transition itself even in zones with Sunday weekends.
+    for (const schedule of schedules.values()) schedule.weekend = [];
+    for (let minute = -90; minute <= 90; minute++) {
+      const time = Date.parse(instant) + minute * MINUTE_MS;
+      const now = new Date(time);
+      const range = nextSharedHours(now, schedules);
+      const inside = range !== undefined && range.start <= time && time < range.end;
+      expect(inside, now.toISOString()).toBe(
+        workStatus(zonedParts(now, zone), schedules.get(zone)) === 'In hours',
+      );
+    }
+  });
+
   // The dots of the tooltip and the range must never contradict each other.
   it.each([
     ['2026-12-22T10:00Z', '09:00-17:00', THREE],

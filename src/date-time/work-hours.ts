@@ -1,6 +1,6 @@
 import type { ClockConfig } from '../config/types';
 import { resolveWeekend } from './format';
-import { zonedInstant, zonedParts, zoneTerritory, type ZonedParts } from './time-zone';
+import { offsetPeriods, zonedParts, zoneTerritory, type ZonedParts } from './time-zone';
 
 type Schedule = { start: number; end: number; weekend: readonly number[] };
 
@@ -60,16 +60,30 @@ export function nextSharedHours(
 function shifts(now: Date, timeZone: string, { start, end, weekend }: Schedule): TimeRange[] {
   const { year, month, day } = zonedParts(now, timeZone);
   const today = Date.UTC(year, month - 1, day);
-  const result: TimeRange[] = [];
+  const local: TimeRange[] = [];
   for (let offset = -1; offset <= LAST_DAY; offset++) {
-    // Local dates as UTC, so that every day has 24 hours. zonedInstant applies the real offset.
+    // Local dates as UTC, so that every day has 24 hours.
     const date = today + offset * DAY_MS;
     if (weekend.includes(new Date(date).getUTCDay() || 7)) continue;
     const endDate = start > end ? date + DAY_MS : date;
-    result.push({
-      start: zonedInstant(date + start * 60_000, timeZone),
-      end: zonedInstant(endDate + end * 60_000, timeZone),
-    });
+    local.push({ start: date + start * 60_000, end: endDate + end * 60_000 });
+  }
+
+  // Allow a day on either side for the UTC offset, plus the last overnight shift.
+  const periods = offsetPeriods(today - 2 * DAY_MS, today + (LAST_DAY + 3) * DAY_MS, timeZone);
+  const result: TimeRange[] = [];
+  for (const period of periods) {
+    // Each offset maps only the local times that actually occur during its UTC period.
+    // A skipped time has no match and a repeated time can have two.
+    const offset = period.offset * 60_000;
+    for (const shift of local) {
+      const from = Math.max(period.start, shift.start - offset);
+      const until = Math.min(period.end, shift.end - offset);
+      if (from >= until) continue;
+      const previous = result.at(-1);
+      if (previous?.end === from) previous.end = until;
+      else result.push({ start: from, end: until });
+    }
   }
   return result;
 }

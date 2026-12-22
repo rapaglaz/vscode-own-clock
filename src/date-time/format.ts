@@ -1,7 +1,7 @@
 import type { FormatPreset, HourCycle, WeekStart } from '../config/types';
 import { getFormatter } from './formatter-cache';
 import { compilePattern, formatPattern, type CompiledPattern } from './pattern';
-import { effectiveTimeZone, withZone, zonedParts } from './time-zone';
+import { effectiveTimeZone, offsetAt, withZone, zonedParts } from './time-zone';
 
 type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
@@ -171,7 +171,17 @@ export function formatTimeRange(
   options: ResolvedFormatOptions,
 ): string {
   const start = new Date(range.start);
-  const time = (date: Date) => formatCompiled(date, options, compileFormat('time'));
+  const format = compileFormat('time');
+  // At a rollback the excluded end belongs to the old clock for display, e.g. 01:30-02:00.
+  const before = offsetAt(range.end - 1, options.timeZone);
+  const end =
+    before > offsetAt(range.end, options.timeZone)
+      ? formatCompiled(
+          new Date(range.end + before * 60_000),
+          { ...options, timeZone: 'UTC' },
+          format,
+        )
+      : formatCompiled(new Date(range.end), options, format);
   const from = zonedParts(start, options.timeZone);
   const today = zonedParts(now, options.timeZone);
   // Both dates are at most a few days apart, so the day of the month is enough.
@@ -186,7 +196,7 @@ export function formatTimeRange(
         ).format(start) + ' ';
   const length = formatDuration(Math.round((range.end - range.start) / 60_000));
   // First strong isolate: Arabic times keep their own direction inside the English line.
-  return `\u2068${weekday}${time(start)}-${time(new Date(range.end))}\u2069 (${length})`;
+  return `\u2068${weekday}${formatCompiled(start, options, format)}-${end}\u2069 (${length})`;
 }
 
 /**

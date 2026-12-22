@@ -8,7 +8,7 @@ import {
   resolveTimeZone,
   zonedParts,
   zoneLabel,
-  zonedInstant,
+  offsetPeriods,
 } from './time-zone';
 import { TIME_ZONE_TERRITORIES } from './time-zone-territories';
 
@@ -137,17 +137,28 @@ describe('resolveComparisonZones', () => {
   });
 });
 
-describe('zonedInstant', () => {
+describe('offsetPeriods', () => {
+  it('keeps one period on ordinary days', () => {
+    const start = Date.parse('2026-12-22T00:00Z');
+    const end = Date.parse('2026-12-29T00:00Z');
+    expect(offsetPeriods(start, end, 'Asia/Tokyo')).toEqual([{ start, end, offset: 540 }]);
+  });
+
   it.each([
-    ['a normal day', '2026-12-22T15:30Z', 'Asia/Tokyo', '2026-12-22T06:30Z'],
-    ['the hours before a change', '2026-03-29T01:59Z', 'Europe/Berlin', '2026-03-29T00:59Z'],
-    ['the hours after a change', '2026-03-29T03:00Z', 'Europe/Berlin', '2026-03-29T01:00Z'],
-    ['a skipped time', '2026-03-29T02:30Z', 'Europe/Berlin', '2026-03-29T01:30Z'],
-    ['a time that occurs twice', '2026-10-25T02:30Z', 'Europe/Berlin', '2026-10-25T00:30Z'],
-    ['a gap of 30 minutes', '2026-10-04T02:15Z', 'Australia/Lord_Howe', '2026-10-03T15:45Z'],
-    ['a gap at midnight', '2026-09-06T00:30Z', 'America/Santiago', '2026-09-06T04:30Z'],
-    ['a repeated hour at midnight', '2026-04-04T23:30Z', 'America/Santiago', '2026-04-05T02:30Z'],
-  ])('converts %s', (_, wallClock, timeZone, expected) => {
-    expect(zonedInstant(Date.parse(wallClock), timeZone)).toBe(Date.parse(expected));
+    ['Europe/Berlin', '2026-03-29T01:00Z', 60, 120],
+    ['Europe/Berlin', '2026-10-25T01:00Z', 120, 60],
+    ['Australia/Lord_Howe', '2026-10-03T15:30Z', 630, 660],
+    ['America/Santiago', '2026-09-06T04:00Z', -240, -180],
+    ['America/Santiago', '2026-04-05T03:00Z', -180, -240],
+  ] as const)('finds the exact change in %s at %s', (zone, instant, before, after) => {
+    const change = Date.parse(instant);
+    const start = change - 123 * 60_000;
+    const end = change + 86_400_000;
+    expect(offsetPeriods(start, end, zone)).toEqual([
+      { start, end: change, offset: before },
+      { start: change, end, offset: after },
+    ]);
+    expect(offsetPeriods(start, change, zone)).toEqual([{ start, end: change, offset: before }]);
+    expect(offsetPeriods(change, end, zone)).toEqual([{ start: change, end, offset: after }]);
   });
 });

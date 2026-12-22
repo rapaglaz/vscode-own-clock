@@ -50,7 +50,8 @@ const ICON_GAP = '&nbsp;&nbsp; ';
 const SECTION_RULE = '\n\n---\n\n';
 
 type SharedHours =
-  { range: TimeRange; from: number } | { range: undefined; from: number; dates: string };
+  | { range: TimeRange; from: number; labels: Map<string, string> }
+  | { range: undefined; from: number; dates: string };
 
 /** Shared comparison order for all tooltips: main clock, then ownClock.timeZones in order. */
 export function resolveTooltipContext(
@@ -88,18 +89,20 @@ function sharedHoursAt(
   date: Date,
   context: ReturnType<typeof resolveTooltipContext>,
   zones: ReadonlyMap<string, ZoneSnapshot>,
-): TimeRange | undefined {
+): SharedHours {
   const now = date.getTime();
   const cached = context.sharedHours;
   // The zone order is fixed for this context. Each local midnight adds a day to the search.
   const dates = () => Array.from(zones.values(), zone => localDate(zone.parts)).join('|');
   // `from` matters only when the system clock is set back.
   if (cached && now >= cached.from) {
-    if (cached.range ? now < cached.range.end : cached.dates === dates()) return cached.range;
+    if (cached.range ? now < cached.range.end : cached.dates === dates()) return cached;
   }
   const range = nextSharedHours(date, context.schedules);
-  context.sharedHours = range ? { range, from: now } : { range, from: now, dates: dates() };
-  return range;
+  context.sharedHours = range
+    ? { range, from: now, labels: new Map() }
+    : { range, from: now, dates: dates() };
+  return context.sharedHours;
 }
 
 type WorkStatus = NonNullable<ReturnType<typeof workStatus>>;
@@ -140,21 +143,28 @@ export function createTooltipRenderer(
   // One zone alone has nothing to share, and without work hours there are no schedules.
   const showsSharedHours = context.schedules.size > 1;
   const sharedHours = showsSharedHours ? sharedHoursAt(date, context, zones) : undefined;
-  const sharedHoursText = (timeZone: string): string => {
-    const range = sharedHours
-      ? formatTimeRange(sharedHours, date, { locale, hourCycle, timeZone })
-      : 'none';
-    return `Shared work hours: ${range}`;
+  const snapshot = (timeZone: string) => {
+    const zone = zones.get(timeZone);
+    if (!zone) throw new Error(`Missing tooltip data for ${timeZone}`);
+    return zone;
+  };
+  const sharedHoursText = ({ timeZone, parts }: ZoneSnapshot): string => {
+    if (!sharedHours?.range) return 'Shared work hours: none';
+    // The weekday may disappear at local midnight. Keep labels only for this range.
+    const key = `${timeZone}:${localDate(parts)}`;
+    let label = sharedHours.labels.get(key);
+    if (!label) {
+      label = formatTimeRange(sharedHours.range, date, { locale, hourCycle, timeZone });
+      sharedHours.labels.set(key, label);
+    }
+    return `Shared work hours: ${label}`;
   };
 
   const render = (
     zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName' | 'color'>,
   ): string => {
     const timeZone = zone?.timeZone ?? config.timeZone;
-    const current = zones.get(timeZone);
-    if (!current) {
-      throw new Error(`Missing tooltip data for ${timeZone}`);
-    }
+    const current = snapshot(timeZone);
     const name = zone?.configuredName ?? context.zones.get(timeZone) ?? timeZone;
     const sections = [header(date, config, current, name, zone?.color)];
     if (config.tooltipCalendar) {
@@ -172,7 +182,7 @@ export function createTooltipRenderer(
       let table = zoneTable(current, zones);
       if (showsSharedHours) {
         // A table cell and not a paragraph, so that the line starts exactly below the zone names.
-        table += `\n\n<p></p>\n\n<table><tr><td>${CELL_PADDING}${escapeHtml(sharedHoursText(timeZone))}</td></tr></table>`;
+        table += `\n\n<p></p>\n\n<table><tr><td>${CELL_PADDING}${escapeHtml(sharedHoursText(current))}</td></tr></table>`;
       }
       sections.push(table);
     }
@@ -187,7 +197,7 @@ export function createTooltipRenderer(
     if (zone.status)
       accessibleHours += `, ${zoneLabel(context.zones.get(id) ?? id)}: ${zone.status}`;
   }
-  if (showsSharedHours) accessibleHours += `, ${sharedHoursText(config.timeZone)}`;
+  if (showsSharedHours) accessibleHours += `, ${sharedHoursText(snapshot(config.timeZone))}`;
   return Object.assign(render, { accessibleHours });
 }
 
