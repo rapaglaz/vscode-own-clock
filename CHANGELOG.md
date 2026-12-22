@@ -1,3 +1,16 @@
+## [0.12.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.12.0...v0.12.1) (2026-12-22)
+
+### Bug Fixes
+
+* keep the order of Arabic times in the shared work hours ([40be89f](https://github.com/rapaglaz/vscode-own-clock/commit/40be89f4ba17a271a8eab92196f196dccceb5697))
+* keep the weekday before the shared work hours ([69e8d4a](https://github.com/rapaglaz/vscode-own-clock/commit/69e8d4a19b2ff3610b6d2867e54beda7917b090b))
+
+### Documentation
+
+* explain how screen readers reach the shared work hours ([c22efb1](https://github.com/rapaglaz/vscode-own-clock/commit/c22efb1db307e21748260f50a42091440c678a8a))
+* show the shared work hours in the README image ([4bb9617](https://github.com/rapaglaz/vscode-own-clock/commit/4bb96171663656c9e05ec60150236a3082bcc565))
+* show the shared work hours in the Tokyo screenshots ([b0ea159](https://github.com/rapaglaz/vscode-own-clock/commit/b0ea159edd9ce6c434a431c7ebb982ea9493fdd7))
+
 ## [0.12.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.11.4...v0.12.0) (2026-12-22)
 
 ### Features
