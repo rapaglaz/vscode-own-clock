@@ -66,11 +66,11 @@ let scale: CGFloat = 2
 let panels = [
   Panel(
     title: "Dark theme, built-in icon",
-    tooltip: load("screenshot-tooltip-dark.png"), bar: load("screenshot-status-bar-dark.png"),
+    tooltip: load("screenshot-tooltip-dark.png"), bar: load("screenshot-hero-status-bar-dark.png"),
     border: rgb(255, 255, 255, 0.14), shadow: rgb(0, 0, 0, 0.45)),
   Panel(
     title: "Light theme, custom icon",
-    tooltip: load("screenshot-tooltip-light.png"), bar: load("screenshot-status-bar-light.png"),
+    tooltip: load("screenshot-tooltip-light.png"), bar: load("screenshot-hero-status-bar-light.png"),
     border: rgb(20, 30, 60, 0.12), shadow: rgb(40, 50, 90, 0.25)),
 ]
 
