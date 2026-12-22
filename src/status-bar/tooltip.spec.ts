@@ -69,9 +69,8 @@ describe('createTooltipRenderer', () => {
     expect(tokyo).not.toContain('">Kiev');
   });
 
-  it('shows the calendar of the month with today in the red of the palette', () => {
+  it('starts the en-US calendar on Monday when requested and highlights today in red', () => {
     const text = tooltip({ weekStart: 'monday' });
-    expect(text).toContain('**December 2026**');
     expect(text).toContain(weekdays('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'));
     expect(text).toContain('**December 2026**\n\n<table width="100%">');
     expect(text).toContain(days('', 1, 2, 3, 4, 5, 6));
@@ -137,12 +136,6 @@ describe('createTooltipRenderer', () => {
     expect(text).toContain(weekdays('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'));
     expect(text).toContain(days('', '', 1, 2, 3, 4, 5));
     expect(tooltip({ locale: 'de-DE' })).toContain(days('', 1, 2, 3, 4, 5, 6));
-  });
-
-  it('starts the weeks on Monday with monday, also for a locale with weeks from Sunday', () => {
-    const text = tooltip({ weekStart: 'monday' });
-    expect(text).toContain(weekdays('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'));
-    expect(text).toContain(days('', 1, 2, 3, 4, 5, 6));
   });
 
   it('takes today from the time zone of the clock', () => {

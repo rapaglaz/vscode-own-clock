@@ -158,7 +158,14 @@ describe('offsetPeriods', () => {
       { start, end: change, offset: before },
       { start: change, end, offset: after },
     ]);
-    expect(offsetPeriods(start, change, zone)).toEqual([{ start, end: change, offset: before }]);
-    expect(offsetPeriods(change, end, zone)).toEqual([{ start: change, end, offset: after }]);
+  });
+
+  it('uses the new offset only from the transition onward at the search boundaries', () => {
+    const zone = 'Europe/Berlin';
+    const change = Date.parse('2026-10-25T01:00Z');
+    const start = change - 60_000;
+    const end = change + 60_000;
+    expect(offsetPeriods(start, change, zone)).toEqual([{ start, end: change, offset: 120 }]);
+    expect(offsetPeriods(change, end, zone)).toEqual([{ start: change, end, offset: 60 }]);
   });
 });

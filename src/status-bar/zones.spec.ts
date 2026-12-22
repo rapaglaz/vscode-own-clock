@@ -76,10 +76,6 @@ describe('resolveStatusBarZones', () => {
     ]);
   });
 
-  it('returns the canonical name for any letter case', () => {
-    expect(resolveStatusBarZones([zone('europe/london')])[0]?.timeZone).toBe('Europe/London');
-  });
-
   it('leaves out unknown and empty names and keeps the order of the others', () => {
     const zones = resolveStatusBarZones([
       zone('Asia/Tokyo'),

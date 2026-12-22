@@ -1248,7 +1248,7 @@ describe('zone commands', () => {
     [{ globalValue: [], workspaceValue: [clock] }, 2],
     [{ workspaceValue: [], workspaceFolderValue: [clock] }, 3],
   ] as const)('adds at the effective scope for %o', async (values, target) => {
-    startClock({ locale: 'en-GB', hourCycle: '24h' });
+    startClock({});
     const update = vi.fn();
     vscode.getConfiguration.mockReturnValue({ inspect: own(values), update });
     answer('Asia/Kathmandu');
@@ -1261,20 +1261,20 @@ describe('zone commands', () => {
     expect(vscode.executeCommand).toHaveBeenCalledWith(openCommands[target - 1], {
       revealSetting: { key: 'ownClock.timeZones', edit: false },
     });
-    expect(vscode.showQuickPick.mock.calls[0]?.[0]).toContainEqual(
+  });
+
+  it('previews available zones and omits the main zone and configured aliases', async () => {
+    startClock({ timeZone: 'Asia/Tokyo', locale: 'en-GB', hourCycle: '24h' });
+    vscode.getConfiguration.mockReturnValue({ inspect: own({ globalValue: ['US/Eastern'] }) });
+    await vscode.commands.get('ownClock.addTimeZone')?.();
+    const items = vscode.showQuickPick.mock.calls[0]?.[0];
+    expect(items).toContainEqual(
       expect.objectContaining({
         label: 'Asia/Kathmandu',
         description: expect.stringMatching(/20:44.*UTC\+5:45/),
       }),
     );
-  });
-  it('omits the main zone and aliases of configured zones from the picker', async () => {
-    startClock({ timeZone: 'Asia/Tokyo' });
-    vscode.getConfiguration.mockReturnValue({ inspect: own({ globalValue: ['US/Eastern'] }) });
-    await vscode.commands.get('ownClock.addTimeZone')?.();
-    const labels = vscode.showQuickPick.mock.calls[0]?.[0].map(
-      (item: { label: string }) => item.label,
-    );
+    const labels = items.map((item: { label: string }) => item.label);
     expect(labels).not.toContain('Asia/Tokyo');
     expect(labels).not.toContain('America/New_York');
     expect(labels).toContain('Europe/London');

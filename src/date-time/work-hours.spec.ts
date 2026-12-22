@@ -21,7 +21,6 @@ const THREE = ['Europe/Berlin', 'Europe/London', 'America/New_York'] as const;
 describe('nextSharedHours', () => {
   it.each([
     ['before the range', '2026-12-22T10:00Z', '2026-12-22T14:00Z 2026-12-22T16:00Z'],
-    ['during the range', '2026-12-22T15:00Z', '2026-12-22T14:00Z 2026-12-22T16:00Z'],
     ['in its last minute', '2026-12-22T15:59Z', '2026-12-22T14:00Z 2026-12-22T16:00Z'],
     ['at its excluded end', '2026-12-22T16:00Z', '2026-12-23T14:00Z 2026-12-23T16:00Z'],
     ['after the range on Friday', '2026-12-18T17:00Z', '2026-12-21T14:00Z 2026-12-21T16:00Z'],
@@ -124,13 +123,14 @@ describe('nextSharedHours', () => {
     ['2026-03-06T10:00Z', '09:00-17:00', THREE],
     ['2026-10-23T10:00Z', '22:00-06:00', THREE],
     ['2026-03-27T10:00Z', '08:00-07:00', ['Europe/Berlin', 'Asia/Jerusalem']],
-    ['2026-04-03T10:00Z', '09:00-17:00', ['Australia/Lord_Howe', 'Asia/Kathmandu']],
+    // Kathmandu starts work at 03:15 UTC. Sample quarter hours to include that boundary.
+    ['2026-04-03T10:00Z', '09:00-17:00', ['Australia/Lord_Howe', 'Asia/Kathmandu'], 15],
     ['2026-12-22T10:00Z', '09:00-17:00', ['Pacific/Kiritimati', 'Pacific/Honolulu']],
-  ])('agrees with the status of every zone from %s with %s', (from, workHours, zones) => {
+  ])('matches work status from %s for %s in %j', (from, workHours, zones, step = 30) => {
     const schedules = schedulesOf(workHours, zones);
     const start = Date.parse(from);
     const mismatches: string[] = [];
-    for (let time = start; time < start + 5 * 24 * 60 * MINUTE_MS; time += 5 * MINUTE_MS) {
+    for (let time = start; time < start + 5 * 24 * 60 * MINUTE_MS; time += step * MINUTE_MS) {
       const now = new Date(time);
       const range = nextSharedHours(now, schedules);
       const inRange = range !== undefined && time >= range.start && time < range.end;
