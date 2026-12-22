@@ -277,7 +277,7 @@ Use `ownClock.tooltipHeaderColor` for the date and `ownClock.tooltipTodayColor` 
 
 In light themes, the [rules for light colors](#colors) apply first. For the normal text color, use `editorHoverWidget.foreground`.
 
-The screenshots show the tooltip of Tokyo with `"color": "ownClock.pink"`.
+The screenshots show the tooltip of Tokyo with `"color": "ownClock.pink"` and `"ownClock.workHours": "08:00-18:00"`.
 
 | Dark theme                                                                                               | Light theme                                                                                               |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
