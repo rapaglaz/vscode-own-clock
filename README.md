@@ -117,7 +117,7 @@ This is the result for `09:00-17:00` in Berlin, London and New York in December,
 
 - It counts the main clock and all entries of `ownClock.timeZones`, also the zones that appear only in the tooltip.
 - It shows the local time of the hovered clock and considers daylight saving time, weekends and overnight shifts of every zone.
-- It shows the current range or the next one. The weekday appears when the range does not start today, for example `Wed 15:00-17:00 (2 h)`.
+- It shows the current range or the next one. The weekday appears when the range starts on a later day, for example `Wed 15:00-17:00 (2 h)`.
 - It shows `none` without shared hours today and in the next six days. This is common for distant zones, for example Berlin and Tokyo in winter.
 
 ## Date and time formats

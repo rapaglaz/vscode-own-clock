@@ -163,7 +163,7 @@ export function formatDuration(minutes: number): string {
 
 /**
  * Time range with its length for the tooltip, for example "15:00-17:00 (2 h)". The weekday shows
- * when the range does not start today in the time zone, for example "Wed 15:00-17:00 (2 h)".
+ * when the range starts on a later day in the time zone, for example "Wed 15:00-17:00 (2 h)".
  */
 export function formatTimeRange(
   range: { start: number; end: number },
@@ -175,9 +175,10 @@ export function formatTimeRange(
   const from = zonedParts(start, options.timeZone);
   const today = zonedParts(now, options.timeZone);
   // Both dates are at most a few days apart, so the day of the month is enough.
+  // A night shift that still runs can start yesterday. Its weekday would look like the next one.
   // Separate from the time, because some locales put the weekday after it, for example Japanese.
   const weekday =
-    from.day === today.day
+    range.start <= now.getTime() || from.day === today.day
       ? ''
       : getFormatter(
           options.locale || undefined,

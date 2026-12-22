@@ -8,7 +8,7 @@ type Schedule = { start: number; end: number; weekend: readonly number[] };
 export type TimeRange = { start: number; end: number };
 
 const DAY_MS = 86_400_000;
-// Today and the next six days, so that a weekday name is never ambiguous.
+// Today and the next six days, so that the weekday name of a later range is never ambiguous.
 const LAST_DAY = 6;
 
 function minutes(value: string) {

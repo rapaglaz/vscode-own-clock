@@ -374,6 +374,15 @@ describe('shared work hours', () => {
     expect(at('2026-12-22T10:00Z')).toBe('15:00-17:00 (2 h)');
   });
 
+  it('shows no weekday for a night shift that started yesterday and still runs', () => {
+    const night = { ...raw, timeZones: ['Europe/London'], workHours: '22:00-06:00' };
+    const at = (instant: string) => line(tooltip(night, new Date(instant)));
+    // Tuesday 02:00 in Berlin, the shift started on Monday.
+    expect(at('2026-12-22T01:00Z')).toBe('23:00-06:00 (7 h)');
+    // Saturday 12:00 in Berlin, the next shift starts on Monday.
+    expect(at('2026-12-26T11:00Z')).toBe('Mon 23:00-06:00 (7 h)');
+  });
+
   it('searches again a day after a result without shared hours', () => {
     const context = resolveTooltipContext(
       normalizeConfig({ ...raw, timeZones: tooltipOnly('Asia/Tokyo') }),
