@@ -1,3 +1,10 @@
+## [0.12.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.12.1...v0.12.2) (2026-12-22)
+
+### Bug Fixes
+
+* announce the shared work hours to screen readers ([58f9c99](https://github.com/rapaglaz/vscode-own-clock/commit/58f9c99764dcacf768fb6d9fc93e8eb8976a7b24))
+* hide the weekday of shared work hours that already started ([1516e6b](https://github.com/rapaglaz/vscode-own-clock/commit/1516e6b46ff06cc401e593041b9176fa504478a7))
+
 ## [0.12.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.12.0...v0.12.1) (2026-12-22)
 
 ### Bug Fixes
