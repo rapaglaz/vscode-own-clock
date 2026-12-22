@@ -8,6 +8,7 @@ import {
   resolveTimeZone,
   zonedParts,
   zoneLabel,
+  zonedInstant,
 } from './time-zone';
 import { TIME_ZONE_TERRITORIES } from './time-zone-territories';
 
@@ -133,5 +134,20 @@ describe('resolveComparisonZones', () => {
     expect(resolveComparisonZones('Europe/Berlin', ['europe/berlin', 'UTC'])).toEqual(
       new Map([['UTC', 'UTC']]),
     );
+  });
+});
+
+describe('zonedInstant', () => {
+  it.each([
+    ['a normal day', '2026-12-22T15:30Z', 'Asia/Tokyo', '2026-12-22T06:30Z'],
+    ['the hours before a change', '2026-03-29T01:59Z', 'Europe/Berlin', '2026-03-29T00:59Z'],
+    ['the hours after a change', '2026-03-29T03:00Z', 'Europe/Berlin', '2026-03-29T01:00Z'],
+    ['a skipped time', '2026-03-29T02:30Z', 'Europe/Berlin', '2026-03-29T01:30Z'],
+    ['a time that occurs twice', '2026-10-25T02:30Z', 'Europe/Berlin', '2026-10-25T00:30Z'],
+    ['a gap of 30 minutes', '2026-10-04T02:15Z', 'Australia/Lord_Howe', '2026-10-03T15:45Z'],
+    ['a gap at midnight', '2026-09-06T00:30Z', 'America/Santiago', '2026-09-06T04:30Z'],
+    ['a repeated hour at midnight', '2026-04-04T23:30Z', 'America/Santiago', '2026-04-05T02:30Z'],
+  ])('converts %s', (_, wallClock, timeZone, expected) => {
+    expect(zonedInstant(Date.parse(wallClock), timeZone)).toBe(Date.parse(expected));
   });
 });

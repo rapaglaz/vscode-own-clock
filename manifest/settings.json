@@ -195,7 +195,7 @@
       "patternErrorMessage": "Use HH:mm-HH:mm in 24-hour time with different start and end times, or leave empty.",
       "default": "",
       "order": 6,
-      "description": "Work hours in the tooltip, for example 09:00-17:00 or 22:00-06:00. A filled green dot means in hours, an empty gray dot outside hours. The range applies to every time zone in its own local time, and the weekend follows the territory of the zone. Empty disables work hours."
+      "description": "Work hours in the tooltip, for example 09:00-17:00 or 22:00-06:00. A filled green dot means in hours, an empty gray dot outside hours. The range applies to every time zone in its own local time, and the weekend follows the territory of the zone. With additional time zones, the tooltip also shows the shared work hours of all zones. Empty disables work hours."
     },
     "ownClock.statusBarTimeZoneSeparator": {
       "type": "string",

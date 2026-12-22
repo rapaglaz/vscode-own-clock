@@ -1,7 +1,7 @@
 import type { FormatPreset, HourCycle, WeekStart } from '../config/types';
 import { getFormatter } from './formatter-cache';
 import { compilePattern, formatPattern, type CompiledPattern } from './pattern';
-import { effectiveTimeZone, withZone } from './time-zone';
+import { effectiveTimeZone, withZone, zonedParts } from './time-zone';
 
 type FormatOptions = {
   /** A preset or a custom pattern; empty means the `time` preset. */
@@ -151,10 +151,33 @@ export function formatOffsetDifference(minutes: number): string {
   if (minutes === 0) {
     return '±0 h';
   }
-  const sign = minutes > 0 ? '+' : '-';
-  const hours = Math.floor(Math.abs(minutes) / 60);
-  const rest = Math.abs(minutes) % 60;
-  return rest === 0 ? `${sign}${hours} h` : `${sign}${hours} h ${rest} min`;
+  return (minutes > 0 ? '+' : '-') + formatDuration(Math.abs(minutes));
+}
+
+/** Positive number of minutes for the tooltip, for example "2 h", "1 h 30 min" or "45 min". */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours > 0 ? `${hours} h` : '', rest > 0 ? `${rest} min` : ''].filter(Boolean).join(' ');
+}
+
+/**
+ * Time range with its length for the tooltip, for example "15:00-17:00 (2 h)". The weekday shows
+ * when the range does not start today in the time zone, for example "Wed 15:00-17:00 (2 h)".
+ */
+export function formatTimeRange(
+  range: { start: number; end: number },
+  now: Date,
+  options: ResolvedFormatOptions,
+): string {
+  const start = new Date(range.start);
+  const time = (date: Date) => formatCompiled(date, options, compileFormat('time'));
+  const from = zonedParts(start, options.timeZone);
+  const today = zonedParts(now, options.timeZone);
+  // Both dates are at most a few days apart, so the day of the month is enough.
+  const startText = from.day === today.day ? time(start) : formatZoneTime(start, options);
+  const length = formatDuration(Math.round((range.end - range.start) / 60_000));
+  return `${startText}-${time(new Date(range.end))} (${length})`;
 }
 
 /**

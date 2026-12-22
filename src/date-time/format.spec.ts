@@ -11,6 +11,8 @@ import {
   resolveLocale,
   resolveWeekStart,
   compileFormat,
+  formatDuration,
+  formatTimeRange,
   weekdayNames,
 } from './format';
 
@@ -235,8 +237,46 @@ describe('formatOffsetDifference', () => {
     [-360, '-6 h'],
     [345, '+5 h 45 min'],
     [-330, '-5 h 30 min'],
+    [15, '+15 min'],
+    [-30, '-30 min'],
   ])('formats %i minutes as %s', (minutes, text) => {
     expect(formatOffsetDifference(minutes)).toBe(text);
+  });
+});
+
+describe('formatDuration', () => {
+  it.each([
+    [120, '2 h'],
+    [90, '1 h 30 min'],
+    [45, '45 min'],
+  ])('formats %i minutes as %s', (minutes, text) => {
+    expect(formatDuration(minutes)).toBe(text);
+  });
+});
+
+describe('formatTimeRange', () => {
+  const range = {
+    start: Date.parse('2026-12-22T14:00Z'),
+    end: Date.parse('2026-12-22T16:00Z'),
+  };
+  const text = (now: string, timeZone: string, locale = 'en-GB') =>
+    formatTimeRange(range, new Date(now), { locale, timeZone });
+
+  it('formats the range in the time zone', () => {
+    expect(text('2026-12-22T10:00Z', 'Europe/Berlin')).toBe('15:00-17:00 (2 h)');
+    expect(text('2026-12-22T10:00Z', 'America/New_York')).toBe('09:00-11:00 (2 h)');
+  });
+
+  it('adds the weekday when the range starts on another local day', () => {
+    expect(text('2026-12-21T17:00Z', 'Europe/Berlin')).toBe('Tue 15:00-17:00 (2 h)');
+    // Already Tuesday in Tokyo.
+    expect(text('2026-12-21T17:00Z', 'Asia/Tokyo')).toBe('23:00-01:00 (2 h)');
+  });
+
+  it('follows the hour cycle of the locale', () => {
+    expect(text('2026-12-22T10:00Z', 'Europe/Berlin', 'en-US')).toMatch(
+      /^03:00\sPM-05:00\sPM \(2 h\)$/,
+    );
   });
 });
 

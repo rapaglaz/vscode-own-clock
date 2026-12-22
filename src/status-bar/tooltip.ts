@@ -1,11 +1,17 @@
 import { COPY_COMMAND } from '../commands/ids';
-import { resolveSchedules, workStatus } from '../date-time/work-hours';
+import {
+  nextSharedHours,
+  resolveSchedules,
+  workStatus,
+  type TimeRange,
+} from '../date-time/work-hours';
 import { isoWeekOf, monthGrid } from '../date-time/calendar';
 import { toCssColor } from './color';
 import {
   formatLongDate,
   formatMonthYear,
   formatOffsetDifference,
+  formatTimeRange,
   formatUtcOffset,
   formatZoneTime,
   resolveLocale,
@@ -43,6 +49,12 @@ const ICON_GAP = '&nbsp;&nbsp; ';
 // A rule needs blank lines around it, because "text\n---" is a heading in Markdown.
 const SECTION_RULE = '\n\n---\n\n';
 
+// Without shared hours the next days are searched again after a day, because a daylight saving
+// change can add some.
+const SHARED_HOURS_RETRY_MS = 86_400_000;
+
+type SharedHours = { range: TimeRange | undefined; from: number; until: number };
+
 /** Shared comparison order for all tooltips: main clock, then ownClock.timeZones in order. */
 export function resolveTooltipContext(
   config: ClockConfig,
@@ -66,7 +78,22 @@ export function resolveTooltipContext(
     schedules: resolveSchedules(config, zones),
     // Keep only the latest local date per zone and week start. Settings replace this context.
     calendars: new Map<string, { date: string; markdown: string }>(),
+    sharedHours: undefined as SharedHours | undefined,
   };
+}
+
+/** The range changes only when it ends, so it is not calculated again at every refresh. */
+function sharedHoursAt(
+  date: Date,
+  context: ReturnType<typeof resolveTooltipContext>,
+): TimeRange | undefined {
+  const now = date.getTime();
+  const cached = context.sharedHours;
+  // `from` matters only when the system clock is set back.
+  if (cached && now >= cached.from && now < cached.until) return cached.range;
+  const range = nextSharedHours(date, context.schedules);
+  context.sharedHours = { range, from: now, until: range?.end ?? now + SHARED_HOURS_RETRY_MS };
+  return range;
 }
 
 type WorkStatus = NonNullable<ReturnType<typeof workStatus>>;
@@ -104,6 +131,10 @@ export function createTooltipRenderer(
     });
   }
 
+  // One zone alone has nothing to share, and without work hours there are no schedules.
+  const showsSharedHours = context.schedules.size > 1;
+  const sharedHours = showsSharedHours ? sharedHoursAt(date, context) : undefined;
+
   const render = (
     zone?: Pick<ResolvedZone, 'timeZone' | 'firstDay' | 'configuredName' | 'color'>,
   ): string => {
@@ -127,7 +158,15 @@ export function createTooltipRenderer(
       sections.push(cached.markdown);
     }
     if (zones.size > 1) {
-      sections.push(zoneTable(current, zones));
+      let table = zoneTable(current, zones);
+      if (showsSharedHours) {
+        const text = sharedHours
+          ? formatTimeRange(sharedHours, date, { locale, hourCycle, timeZone })
+          : 'none';
+        // A table cell and not a paragraph, so that the line starts exactly below the zone names.
+        table += `\n\n<p></p>\n\n<table><tr><td>${CELL_PADDING}Shared work hours: ${escapeHtml(text)}</td></tr></table>`;
+      }
+      sections.push(table);
     }
     // The hover's paragraph margin keeps the last section away from the lower edge.
     return sections.join(SECTION_RULE) + '\n\n<p></p>';

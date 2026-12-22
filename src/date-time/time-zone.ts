@@ -122,6 +122,28 @@ export function offsetMinutesFromParts(date: Date, parts: ZonedParts): number {
   return Math.round((wallClock - instant) / 60_000);
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * Instant of a local date and time in a time zone, in milliseconds. `wallClock` holds the local
+ * numbers as if they were UTC. A time skipped by a daylight saving change moves forward by the
+ * length of the gap, and a time that occurs twice gives the first one.
+ */
+export function zonedInstant(wallClock: number, timeZone: string): number {
+  // No offset is 24 hours or more, so these two instants are always before and after the local time.
+  const [before, after] = [wallClock - DAY_MS, wallClock + DAY_MS].map(time => {
+    const date = new Date(time);
+    return wallClock - offsetMinutesFromParts(date, zonedParts(date, timeZone)) * 60_000;
+  }) as [number, number];
+  if (before === after) return before;
+  // A change is near: only an instant that shows the local time again is valid.
+  const valid = [before, after].filter(time => {
+    const date = new Date(time);
+    return time + offsetMinutesFromParts(date, zonedParts(date, timeZone)) * 60_000 === wallClock;
+  });
+  return valid.length > 0 ? Math.min(...valid) : before;
+}
+
 // A configured alias can belong to a different territory than the canonical name.
 export function zoneTerritory(name: string, canonical: string) {
   return TIME_ZONE_TERRITORIES[name] ?? TIME_ZONE_TERRITORIES[canonical];

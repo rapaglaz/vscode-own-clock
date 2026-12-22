@@ -107,6 +107,19 @@ Use 24-hour `HH:mm-HH:mm` with different start and end times. **The start is inc
 
 Weekends follow the zone's territory. The fallback is Saturday and Sunday. Overnight shifts count toward the day they start. For example, a Friday shift from 22:00 to 06:00 can continue into Saturday morning.
 
+With at least one additional zone, a line below the comparison table shows when all zones are at work at the same time:
+
+```text
+Shared work hours: 15:00-17:00 (2 h)
+```
+
+This is the result for `09:00-17:00` in Berlin, London and New York in December, in the tooltip of Berlin. The line follows these rules:
+
+- It counts the main clock and all entries of `ownClock.timeZones`, also the zones that appear only in the tooltip.
+- It shows the local time of the hovered clock and considers daylight saving time, weekends and overnight shifts of every zone.
+- It shows the current range or the next one. The weekday appears when the range does not start today, for example `Wed 15:00-17:00 (2 h)`.
+- It shows `none` without shared hours today and in the next six days. This is common for distant zones, for example Berlin and Tokyo in winter.
+
 ## Date and time formats
 
 ### Presets
@@ -284,7 +297,7 @@ For the [Berlin example](#additional-time-zones), the main clock's tooltip shows
 | Tokyo     | Sun 06:41 | +8 h       |
 | New York  | Sat 16:41 | -6 h       |
 
-Differences account for daylight saving time in both zones. The table uses the first configured name for each zone, even when several aliases resolve to it. Each clock keeps its own IANA name in the header. Custom labels apply to the status bar. Enable [work hours](#work-hours) to show a dot with the status before each name.
+Differences account for daylight saving time in both zones. The table uses the first configured name for each zone, even when several aliases resolve to it. Each clock keeps its own IANA name in the header. Custom labels apply to the status bar. Enable [work hours](#work-hours) to show a dot with the status before each name and the shared work hours below the table.
 
 ## Commands
 
