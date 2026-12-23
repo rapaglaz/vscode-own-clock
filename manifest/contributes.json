@@ -11,6 +11,11 @@
       "category": "Own Clock"
     },
     {
+      "command": "ownClock.convertTimestamp",
+      "title": "Convert Timestamp",
+      "category": "Own Clock"
+    },
+    {
       "command": "ownClock.addTimeZone",
       "title": "Add Time Zone",
       "category": "Own Clock"

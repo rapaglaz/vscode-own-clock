@@ -66,7 +66,7 @@ Compare several runs on the same machine with the same Node and ICU versions. Th
 - `src/config/` reads and normalizes settings and selects the scope for time zone edits.
 - `src/date-time/` handles formatting, calendar calculations and time zone data.
 - `src/status-bar/` manages clock items, tick scheduling, icons, colors and tooltips.
-- `src/commands/` handles copy, insert, Add Time Zone and Remove Time Zone.
+- `src/commands/` handles copy, insert, timestamp conversion, Add Time Zone and Remove Time Zone.
 - `*.spec.ts` files are next to the source.
 
 Edit the settings schema in `manifest/settings.json` and the commands, menus, colors and icons in

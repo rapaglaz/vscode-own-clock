@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { InputBoxValidationSeverity, type Command, type ExtensionContext } from 'vscode';
 import { activate } from './extension';
 import * as dateTime from './date-time/format';
@@ -19,11 +19,13 @@ const vscode = vi.hoisted(() => ({
   showInformationMessage: vi.fn(),
   showQuickPick: vi.fn(),
   showInputBox: vi.fn(),
+  createInputBox: vi.fn(),
   edit: vi.fn(),
   replace: vi.fn(),
   getConfiguration: vi.fn(),
   getWorkspaceFolder: vi.fn(),
   documentUri: vi.fn(),
+  selectedText: vi.fn(),
   onDidChangeActiveTextEditor: vi.fn(),
   onDidChangeConfiguration: vi.fn(),
   onDidChangeWindowState: vi.fn(),
@@ -50,12 +52,14 @@ vi.mock('vscode', () => ({
     showInformationMessage: vscode.showInformationMessage,
     showQuickPick: vscode.showQuickPick,
     showInputBox: vscode.showInputBox,
+    createInputBox: vscode.createInputBox,
     onDidChangeActiveTextEditor: vscode.onDidChangeActiveTextEditor,
     activeTextEditor: {
       document: {
         get uri() {
           return vscode.documentUri();
         },
+        getText: vscode.selectedText,
       },
       selections: [{ index: 0 }, { index: 1 }],
       edit: vscode.edit,
@@ -1734,3 +1738,129 @@ it.each([
     expect(main?.setAccessibility).toHaveBeenCalledWith({ label: expect.stringMatching(label) });
   },
 );
+
+describe('convert timestamp', () => {
+  const convert = () => vscode.commands.get('ownClock.convertTimestamp')?.();
+  const settings = {
+    timeZone: 'Europe/Berlin',
+    timeZones: [
+      { timeZone: 'Asia/Tokyo', label: 'Team', showInStatusBar: false },
+      'Europe/Berlin',
+      'Etc/UTC',
+    ],
+  };
+
+  /** An input box which the test drives like a user. */
+  function inputBox() {
+    const listeners: { change?: (value: string) => void; accept?: () => void; hide?: () => void } =
+      {};
+    const box = {
+      value: '',
+      validationMessage: undefined as string | undefined,
+      onDidChangeValue: (listener: (value: string) => void) => (listeners.change = listener),
+      onDidAccept: (listener: () => void) => (listeners.accept = listener),
+      onDidHide: (listener: () => void) => (listeners.hide = listener),
+      show: vi.fn(),
+      hide: vi.fn(() => listeners.hide?.()),
+      dispose: vi.fn(),
+      type: (value: string) => {
+        box.value = value;
+        listeners.change?.(value);
+      },
+      accept: () => listeners.accept?.(),
+    };
+    vscode.createInputBox.mockReturnValue(box);
+    return box;
+  }
+
+  // Earlier tests can leave queued answers, which clearAllMocks keeps.
+  beforeEach(() => {
+    vscode.showQuickPick.mockReset();
+  });
+
+  it('lists every zone once for the selection and copies the picked row', async () => {
+    startClock(settings);
+    vscode.selectedText.mockReturnValue('"1797332400"');
+    vscode.showQuickPick.mockImplementationOnce(async items => items[1]);
+    await convert();
+    expect(vscode.createInputBox).not.toHaveBeenCalled();
+    expect(vscode.showQuickPick.mock.lastCall?.[0]).toEqual([
+      { label: 'Berlin', description: '2026-12-15 12:00:00 +01:00' },
+      { label: 'Team', description: '2026-12-15 20:00:00 +09:00' },
+      { label: 'UTC', description: '2026-12-15 11:00:00 +00:00' },
+    ]);
+    expect(vscode.showQuickPick.mock.lastCall?.[1].title).toBe('Convert Timestamp · 1797332400');
+    expect(vscode.writeText).toHaveBeenCalledWith('2026-12-15 20:00:00 +09:00');
+  });
+
+  it('shows the error of the selection at once and accepts only a valid value', async () => {
+    startClock(settings);
+    vscode.selectedText.mockReturnValue('2026-12-15T12:00:00');
+    const box = inputBox();
+    const done = convert();
+    expect(box.value).toBe('2026-12-15T12:00:00');
+    expect(box.validationMessage).toMatch(/^Add Z/);
+    box.accept();
+    expect(box.hide).not.toHaveBeenCalled();
+    box.type('2026-12-15T11:00:00Z');
+    expect(box.validationMessage).toBeUndefined();
+    box.accept();
+    await done;
+    expect(box.dispose).toHaveBeenCalled();
+    expect(vscode.showQuickPick).toHaveBeenCalledOnce();
+    expect(vscode.writeText).not.toHaveBeenCalled();
+  });
+
+  it.each(['cancel', 'accept'] as const)(
+    'shows no list after %s of an empty input',
+    async action => {
+      startClock(settings);
+      vscode.selectedText.mockReturnValue('');
+      const box = inputBox();
+      const done = convert();
+      expect(box.validationMessage).toBeUndefined();
+      if (action === 'cancel') box.hide();
+      else box.accept();
+      await done;
+      expect(vscode.showQuickPick).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['1890-01-01T00:00:00Z', '1890-01-01 00:53:28 +00:53:28', '1889-12-31 19:00:00 -05:00'],
+    ['0001-01-01T00:00:00Z', '0001-01-01 00:53:28 +00:53:28', '0000-12-31 19:03:58 -04:56:02'],
+  ])('keeps the seconds of old offsets for %s', async (value, berlin, newYork) => {
+    startClock({ timeZone: 'Europe/Berlin', timeZones: ['America/New_York'] });
+    vscode.selectedText.mockReturnValue(value);
+    await convert();
+    const rows: { description: string }[] = vscode.showQuickPick.mock.lastCall?.[0];
+    expect(rows.slice(0, 2).map(row => row.description)).toEqual([berlin, newYork]);
+  });
+
+  it.each(['1797332400\n1797332400', `a${' '.repeat(100)}b`])(
+    'ignores a large or multiline selection',
+    async selected => {
+      startClock(settings);
+      vscode.selectedText.mockReturnValue(selected);
+      const box = inputBox();
+      const done = convert();
+      expect(box.value).toBe('');
+      box.hide();
+      await done;
+    },
+  );
+
+  it('does not name the fallback zone after an unknown main zone', async () => {
+    const supported = Intl.DateTimeFormat;
+    // Stands for a zone which the extension lists but an older ICU does not know.
+    vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(function (locale, options) {
+      if (options?.timeZone === 'America/Coyhaique') throw new RangeError('unknown zone');
+      return new supported(locale, options);
+    });
+    startClock({ timeZone: 'America/Coyhaique' });
+    vscode.selectedText.mockReturnValue('1797332400');
+    await convert();
+    expect(vscode.showQuickPick.mock.lastCall?.[0][0].label).not.toBe('Coyhaique');
+    vi.mocked(Intl.DateTimeFormat).mockRestore();
+  });
+});

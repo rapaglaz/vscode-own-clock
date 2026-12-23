@@ -301,13 +301,14 @@ Differences account for daylight saving time in both zones. The table uses the f
 
 ## Commands
 
-| Command                         | ID                        |
-| ------------------------------- | ------------------------- |
-| Own Clock: Copy Date and Time   | `ownClock.copy`           |
-| Own Clock: Insert Date and Time | `ownClock.insert`         |
-| Own Clock: Add Time Zone        | `ownClock.addTimeZone`    |
-| Own Clock: Remove Time Zone     | `ownClock.removeTimeZone` |
-| Own Clock: Toggle Clock         | `ownClock.toggle`         |
+| Command                         | ID                          |
+| ------------------------------- | --------------------------- |
+| Own Clock: Copy Date and Time   | `ownClock.copy`             |
+| Own Clock: Insert Date and Time | `ownClock.insert`           |
+| Own Clock: Convert Timestamp    | `ownClock.convertTimestamp` |
+| Own Clock: Add Time Zone        | `ownClock.addTimeZone`      |
+| Own Clock: Remove Time Zone     | `ownClock.removeTimeZone`   |
+| Own Clock: Toggle Clock         | `ownClock.toggle`           |
 
 See [Adding and removing time zones](#adding-and-removing-time-zones) for the two zone commands. Set `ownClock.clickAction` to `copy`, `insert` or `none` to control what happens when you click a clock.
 
@@ -338,6 +339,18 @@ Open a writable editor and run **Own Clock: Insert Date and Time**. Choose a for
 - **Custom format…** previews a preset or pattern as you type. The input remembers the last custom format.
 
 Set `ownClock.insertInContextMenu` to `true` to add the command to the context menu of writable editors.
+
+### Convert a timestamp
+
+Select a timestamp and run **Own Clock: Convert Timestamp**. The list shows this moment in the main time zone, in all zones of `ownClock.timeZones` and in UTC, for example `2026-12-15 12:00:00 +01:00`. Select a row to copy it. With several selections, the first one counts.
+
+The command accepts these values, also in quotes:
+
+- Unix seconds (9 or 10 digits, optionally with a fraction)
+- Unix milliseconds (12 or 13 digits)
+- ISO 8601 date and time with `Z` or an offset, for example `2026-12-15T11:00:00Z` or `2026-12-15 12:00+01:00`. A space before the offset is accepted, so a copied row can be converted again
+
+Without a selection, or with a value that is not accepted, the command asks for a value. An ISO 8601 value without an offset is not accepted, because its time zone is unknown.
 
 ### Hide and show the clock
 

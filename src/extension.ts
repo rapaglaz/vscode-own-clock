@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { addTimeZone, removeTimeZone } from './commands/time-zones';
 import { COPY_COMMAND } from './commands/ids';
 import { copyDateTime } from './commands/copy';
+import { convertTimestamp } from './commands/convert';
 import { insertDateTime } from './commands/insert';
 import { CONFIG_KEYS, CONFIG_SECTION, readConfig, ZONE_KEY } from './config/read';
 import type { ClickAction, ClockConfig } from './config/types';
@@ -101,6 +102,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand(COPY_COMMAND, (args?: unknown) => copyDateTime(config, args)),
     vscode.commands.registerCommand(INSERT_COMMAND, (args?: unknown) =>
       insertDateTime(config, context.globalState, args),
+    ),
+    vscode.commands.registerCommand('ownClock.convertTimestamp', () =>
+      convertTimestamp(() => config),
     ),
     vscode.commands.registerCommand(TOGGLE_COMMAND, async () => {
       hidden = !hidden;
