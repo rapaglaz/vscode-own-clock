@@ -1,3 +1,10 @@
+## [0.13.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.12.3...v0.13.0) (2026-12-23)
+
+### Features
+
+* highlight today in the tooltip calendar with a background ([cca608c](https://github.com/rapaglaz/vscode-own-clock/commit/cca608c348e77a56b764f1bbb3f2113381e76174))
+* require VS Code 1.139 ([6ca5cef](https://github.com/rapaglaz/vscode-own-clock/commit/6ca5cefc3a602c7ff926467863e17a426ec44233))
+
 ## [0.12.3](https://github.com/rapaglaz/vscode-own-clock/compare/v0.12.2...v0.12.3) (2026-12-23)
 
 ### Bug Fixes
