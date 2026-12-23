@@ -1,3 +1,9 @@
+## [0.14.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.13.0...v0.14.0) (2026-12-23)
+
+### Features
+
+* add a timestamp converter ([8af9cab](https://github.com/rapaglaz/vscode-own-clock/commit/8af9cab3c818880ec83260733b08c424f00f587b))
+
 ## [0.13.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.12.3...v0.13.0) (2026-12-23)
 
 ### Features
