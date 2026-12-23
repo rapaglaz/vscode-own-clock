@@ -1,3 +1,11 @@
+## [0.12.3](https://github.com/rapaglaz/vscode-own-clock/compare/v0.12.2...v0.12.3) (2026-12-23)
+
+### Bug Fixes
+
+* cancel adding a time zone when the settings scope changes ([8e5abb3](https://github.com/rapaglaz/vscode-own-clock/commit/8e5abb382b421416ffb8f75359fd0af5dad60b60))
+* keep shared work hours consistent across clock changes ([6cac8d7](https://github.com/rapaglaz/vscode-own-clock/commit/6cac8d70896e689a3e7e0432d3022790cb667c7f))
+* recheck missing shared hours at each zone's local midnight ([37779a9](https://github.com/rapaglaz/vscode-own-clock/commit/37779a9a2dfd1c8149c0370945c2097bc66f308a))
+
 ## [0.12.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.12.1...v0.12.2) (2026-12-22)
 
 ### Bug Fixes
