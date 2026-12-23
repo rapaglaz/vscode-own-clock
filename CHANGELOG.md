@@ -1,3 +1,13 @@
+## [0.14.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.14.0...v0.14.1) (2026-12-23)
+
+### Bug Fixes
+
+* accept offsets with seconds in the timestamp converter ([8381f44](https://github.com/rapaglaz/vscode-own-clock/commit/8381f449fbfba771dd371cf12c0b9d5f09bb9150))
+
+### Documentation
+
+* clarify the calendar highlight and converter labels ([5a34702](https://github.com/rapaglaz/vscode-own-clock/commit/5a34702a079d31b4aa23ef52239583148f4870ee))
+
 ## [0.14.0](https://github.com/rapaglaz/vscode-own-clock/compare/v0.13.0...v0.14.0) (2026-12-23)
 
 ### Features
