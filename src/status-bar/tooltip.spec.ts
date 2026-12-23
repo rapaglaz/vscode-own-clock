@@ -26,14 +26,16 @@ const days = (...cells: (string | number)[]) => calendarRow('td', cells);
 
 const HEADER =
   /^### <span style="color:var\(--vscode-ownClock-tooltipHeader\);">Saturday, December 12, 2026<\/span>\n\n/;
-const TODAY = '<span style="color:var(--vscode-ownClock-red);"><b>12</b></span>';
+const todayCell = (day: number, color = 'var(--vscode-ownClock-red)') =>
+  `<span style="color:${color};background-color:var(--vscode-toolbar-hoverBackground);display:inline-block;border-radius:4px;"><b>&nbsp;&nbsp;${day}&nbsp;&nbsp;</b></span>`;
+const TODAY = todayCell(12);
 
 describe('createTooltipRenderer', () => {
   it('keeps the header and month title aligned with the Gregorian grid', () => {
     const text = tooltip({ locale: 'en-US-u-ca-islamic' });
     expect(text).toContain('Saturday, December 12, 2026');
     expect(text).toContain('**December 2026**');
-    expect(text).toContain('<b>12</b>');
+    expect(text).toContain('<b>&nbsp;&nbsp;12&nbsp;&nbsp;</b>');
   });
 
   it('starts with the long date, the week and the time zone with its offset', () => {
@@ -79,14 +81,12 @@ describe('createTooltipRenderer', () => {
   });
 
   it('shows today in the hex color of a CSS color name', () => {
-    expect(tooltip({ tooltipTodayColor: 'red' })).toContain(
-      '<span style="color:#ff0000;"><b>12</b></span>',
-    );
+    expect(tooltip({ tooltipTodayColor: 'red' })).toContain(todayCell(12, '#ff0000'));
   });
 
   it('accepts a theme color id for today', () => {
     expect(tooltip({ tooltipTodayColor: 'editorWarning.foreground' })).toContain(
-      '<span style="color:var(--vscode-editorWarning-foreground);"><b>12</b></span>',
+      todayCell(12, 'var(--vscode-editorWarning-foreground)'),
     );
   });
 
@@ -100,7 +100,7 @@ describe('createTooltipRenderer', () => {
     expect(header).toContain(TODAY);
     const today = tooltip({ tooltipTodayColor: '#00ff00' });
     expect(today).toMatch(HEADER);
-    expect(today).toContain('<span style="color:#00ff00;"><b>12</b></span>');
+    expect(today).toContain(todayCell(12, '#00ff00'));
   });
 
   it('keeps malformed theme ids out of the header and calendar HTML', () => {
@@ -140,9 +140,7 @@ describe('createTooltipRenderer', () => {
 
   it('takes today from the time zone of the clock', () => {
     const text = tooltip({ timeZone: 'Asia/Tokyo', weekStart: 'monday' });
-    expect(text).toContain(
-      days(7, 8, 9, 10, 11, 12, '<span style="color:var(--vscode-ownClock-red);"><b>13</b></span>'),
-    );
+    expect(text).toContain(days(7, 8, 9, 10, 11, 12, todayCell(13)));
   });
 
   it('leaves out the calendar when it is turned off', () => {
@@ -213,7 +211,7 @@ describe('createTooltipRenderer', () => {
 
     expect(text).toContain('Sunday, 13 December 2026');
     expect(text).toContain('Asia/Tokyo \\(UTC\\+9\\)');
-    expect(text).toContain('<b>13</b>');
+    expect(text).toContain('<b>&nbsp;&nbsp;13&nbsp;&nbsp;</b>');
     expect(text).toContain(
       '">London</a></td><td>&nbsp;&nbsp;Sat 22:41</td><td>&nbsp;&nbsp;-9 h</td>',
     );

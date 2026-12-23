@@ -264,7 +264,7 @@ Hover over a clock to see its full local date, ISO week, time zone and UTC offse
 
 ### Calendar
 
-The calendar shows the month and highlights the current day in the hovered clock's time zone. Month and weekday names follow `ownClock.locale`. Set `ownClock.tooltipCalendar` to `false` to hide the calendar.
+The calendar shows the month and highlights the current day in the hovered clock's time zone. Today is bold, with its own color and a subtle background from the theme. Month and weekday names follow `ownClock.locale`. Set `ownClock.tooltipCalendar` to `false` to hide the calendar.
 
 - The main clock uses the locale's first day of the week. Set `ownClock.weekStart` to `monday` to start every week on Monday.
 - Additional clocks use the zone's territory by default. For example, New York starts the week on Sunday. Set the entry's `weekStart` to `mon` or `monday` for Monday. The fallback for missing week data is Monday.

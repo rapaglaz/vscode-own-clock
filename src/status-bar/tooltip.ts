@@ -31,8 +31,10 @@ import {
 import type { ClockConfig } from '../config/types';
 import type { ResolvedZone } from './zones';
 
-// Today needs a color, because nothing else makes it visible in the calendar.
+// Today always has a color, because bold alone is hard to see in the calendar.
 const DEFAULT_TODAY_COLOR = 'var(--vscode-ownClock-red)';
+// Translucent and neutral, so that any color of today stays readable on it.
+const TODAY_BACKGROUND = 'var(--vscode-toolbar-hoverBackground)';
 // Cyan in dark themes and red in light ones, see colors in manifest/contributes.json.
 const DEFAULT_HEADER_COLOR = 'var(--vscode-ownClock-tooltipHeader)';
 
@@ -243,8 +245,7 @@ function calendar(today: ZonedParts, config: ClockConfig, firstDay: number): str
         if (day === undefined) {
           return '';
         }
-        // Bold and inline code are not visible in the table cells of the hover, a color is.
-        return day === today.day ? colored(`<b>${day}</b>`, color) : String(day);
+        return day === today.day ? todayCell(day, color) : String(day);
       }),
     ),
   );
@@ -259,6 +260,16 @@ function calendar(today: ZonedParts, config: ClockConfig, firstDay: number): str
     '</tbody>',
     '</table>',
   ].join('\n');
+}
+
+/**
+ * Bold alone is hard to see in the small font of the hover, so today also has a color and a
+ * background. VS Code drops the whole style unless the properties are in this order, without
+ * spaces. It allows no padding, so the spaces inside widen the background, and `inline-block`
+ * (VS Code 1.139 or later) stretches it to the line height.
+ */
+function todayCell(day: number, color: string): string {
+  return `<span style="color:${color};background-color:${TODAY_BACKGROUND};display:inline-block;border-radius:4px;"><b>${CELL_PADDING}${day}${CELL_PADDING}</b></span>`;
 }
 
 /**

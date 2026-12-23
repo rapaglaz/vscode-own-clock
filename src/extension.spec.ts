@@ -999,8 +999,12 @@ describe('status bar updates', () => {
     });
     expect(weekdays).toHaveBeenCalledTimes(2);
     vi.advanceTimersByTime(2_000);
-    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain('<b>12</b>');
-    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain('<b>13</b>');
+    expect(main?.setTooltip.mock.lastCall?.[0].value).toContain(
+      '<b>&nbsp;&nbsp;12&nbsp;&nbsp;</b>',
+    );
+    expect(tokyo?.setTooltip.mock.lastCall?.[0].value).toContain(
+      '<b>&nbsp;&nbsp;13&nbsp;&nbsp;</b>',
+    );
     expect(weekdays).toHaveBeenCalledTimes(3);
     vi.advanceTimersByTime(60_000);
     expect(weekdays).toHaveBeenCalledTimes(3);
@@ -1017,10 +1021,10 @@ describe('status bar updates', () => {
     const [main] = startClock(settings);
     const calendar = () => main?.setTooltip.mock.lastCall?.[0].value;
     expect(calendar()).toMatch(/<thead><tr><th align="center">&nbsp;&nbsp;Sun/);
-    expect(calendar()).toContain('color:#abc;"><b>12</b>');
+    expect(calendar()).toContain('color:#abc;background-color:');
     settings.tooltipTodayColor = '#def';
     vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
-    expect(calendar()).toContain('color:#def;"><b>12</b>');
+    expect(calendar()).toContain('color:#def;background-color:');
     settings.weekStart = 'monday';
     vscode.onDidChangeConfiguration.mock.lastCall?.[0]({ affectsConfiguration: () => true });
     expect(calendar()).toMatch(/<thead><tr><th align="center">&nbsp;&nbsp;Mon/);
