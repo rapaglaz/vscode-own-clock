@@ -3,7 +3,7 @@ export type Timestamp = { date: Date } | { error: string };
 const SECONDS = /^\d{9,10}(\.\d+)?$/;
 const MILLISECONDS = /^\d{12,13}$/;
 const ISO =
-  /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::(\d\d)(?:[.,](\d+))?)? ?(Z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
+  /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::(\d\d)(?:[.,](\d+))?)? ?(Z|([+-])(\d\d)(?::?(\d\d)(?::(\d\d))?)?)?$/i;
 const UNKNOWN = 'Use Unix seconds, Unix milliseconds or ISO 8601.';
 
 /** A selection in code or JSON often includes quotes or a trailing comma. */
@@ -25,9 +25,10 @@ export function parseTimestamp(value: string): Timestamp {
   const match = ISO.exec(text);
   if (!match) return { error: UNKNOWN };
   const [, year, month, day, hour, minute, second = '0', fraction = '', zone, sign] = match;
-  const [offsetHours = 0, offsetMinutes = 0] = [match[10], match[11]].map(part =>
-    Number(part ?? 0),
-  );
+  // Offsets before standard time can have seconds, for example +00:53:28 in a copied row.
+  const [offsetHours = 0, offsetMinutes = 0, offsetSeconds = 0] = match
+    .slice(10, 13)
+    .map(part => Number(part ?? 0));
   // Without an offset the time zone is unknown, and a guess would show a wrong moment.
   if (!zone) return { error: 'Add Z or an offset, for example +01:00.' };
   const fields = [year, month, day, hour, minute, second].map(Number);
@@ -48,10 +49,12 @@ export function parseTimestamp(value: string): Timestamp {
   if (
     read.some((part, index) => part !== fields[index]) ||
     offsetHours > 23 ||
-    offsetMinutes > 59
+    offsetMinutes > 59 ||
+    offsetSeconds > 59
   ) {
     return { error: 'This date or time does not exist.' };
   }
-  const offset = (sign === '-' ? -1 : 1) * (offsetHours * 60 + offsetMinutes);
-  return { date: new Date(wallClock.getTime() - offset * 60_000) };
+  const offset =
+    (sign === '-' ? -1 : 1) * (offsetHours * 3_600 + offsetMinutes * 60 + offsetSeconds);
+  return { date: new Date(wallClock.getTime() - offset * 1_000) };
 }
