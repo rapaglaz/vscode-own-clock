@@ -75,8 +75,8 @@ if (!watch) {
 await Promise.all([
   build({
     platform: 'node',
-    // Node version of the oldest supported VS Code (engines.vscode ^1.101.0).
-    target: 'node22',
+    // Node version of the oldest supported VS Code (engines.vscode ^1.139.0).
+    target: 'node24',
     outfile: join(extensionRoot, metadata.main),
     plugins: [extensionFiles],
   }),

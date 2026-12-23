@@ -6,7 +6,7 @@ Date and time in the VS Code status bar on desktop, vscode.dev and github.dev.
 
 ## Getting started
 
-Own Clock requires VS Code 1.101.0 or later. By default, the clock appears on the right of the status bar. It shows the system time in the default locale. Hover over the clock to see the date and calendar. Click it to copy the displayed time.
+Own Clock requires VS Code 1.139.0 or later. By default, the clock appears on the right of the status bar. It shows the system time in the default locale. Hover over the clock to see the date and calendar. Click it to copy the displayed time.
 
 Open **Preferences: Open User Settings (JSON)** from the Command Palette. Add these settings to display the weekday, date and time in German.
 
