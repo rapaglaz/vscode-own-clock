@@ -1,3 +1,9 @@
+## [0.14.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.14.1...v0.14.2) (2026-12-23)
+
+### Bug Fixes
+
+* accept years outside 0000-9999 in the timestamp converter ([f67525a](https://github.com/rapaglaz/vscode-own-clock/commit/f67525a412e0a80eafd170229b499d9cee88200e))
+
 ## [0.14.1](https://github.com/rapaglaz/vscode-own-clock/compare/v0.14.0...v0.14.1) (2026-12-23)
 
 ### Bug Fixes
