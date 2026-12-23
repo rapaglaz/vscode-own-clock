@@ -2,9 +2,13 @@ export type Timestamp = { date: Date } | { error: string };
 
 const SECONDS = /^\d{9,10}(\.\d+)?$/;
 const MILLISECONDS = /^\d{12,13}$/;
+// A year outside 0000 to 9999 has a sign and six digits, for example +010000 in a copied row.
 const ISO =
-  /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::(\d\d)(?:[.,](\d+))?)? ?(Z|([+-])(\d\d)(?::?(\d\d)(?::(\d\d))?)?)?$/i;
+  /^(\d{4}|[+-]\d{6})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::(\d\d)(?:[.,](\d+))?)? ?(Z|([+-])(\d\d)(?::?(\d\d)(?::(\d\d))?)?)?$/i;
 const UNKNOWN = 'Use Unix seconds, Unix milliseconds or ISO 8601.';
+const NOT_EXISTING = 'This date or time does not exist.';
+// One day inside the limits of Date, so that the local time is a valid Date in every time zone.
+const MAX_TIME = 8.64e15 - 86_400_000;
 
 /** A selection in code or JSON often includes quotes or a trailing comma. */
 export function unquote(value: string): string {
@@ -52,9 +56,11 @@ export function parseTimestamp(value: string): Timestamp {
     offsetMinutes > 59 ||
     offsetSeconds > 59
   ) {
-    return { error: 'This date or time does not exist.' };
+    return { error: NOT_EXISTING };
   }
   const offset =
     (sign === '-' ? -1 : 1) * (offsetHours * 3_600 + offsetMinutes * 60 + offsetSeconds);
-  return { date: new Date(wallClock.getTime() - offset * 1_000) };
+  const time = wallClock.getTime() - offset * 1_000;
+  if (Math.abs(time) > MAX_TIME) return { error: NOT_EXISTING };
+  return { date: new Date(time) };
 }

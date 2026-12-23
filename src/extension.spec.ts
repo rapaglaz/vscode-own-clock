@@ -1837,6 +1837,26 @@ describe('convert timestamp', () => {
     expect(rows.slice(0, 2).map(row => row.description)).toEqual([berlin, newYork]);
   });
 
+  it.each([
+    ['9999-12-31T23:59:59Z', '+010000-01-01 00:59:59 +01:00'],
+    ['0000-01-01T00:00:00Z', '-000001-12-31 19:03:58 -04:56:02'],
+  ])('converts every copied row of %s again', async (value, expanded) => {
+    startClock({ timeZone: 'Europe/Berlin', timeZones: ['America/New_York'] });
+    vscode.selectedText.mockReturnValue(value);
+    await convert();
+    const rows: { description: string }[] = vscode.showQuickPick.mock.lastCall?.[0];
+    expect(rows.map(row => row.description)).toContain(expanded);
+    for (const { description } of rows) {
+      vscode.showQuickPick.mockClear();
+      vscode.selectedText.mockReturnValue(description);
+      // Without a value, so that a rejected row fails here and does not wait for an input.
+      const box = inputBox();
+      box.show.mockImplementation(() => box.hide());
+      await convert();
+      expect(vscode.showQuickPick.mock.lastCall?.[0]).toEqual(rows);
+    }
+  });
+
   it.each(['1797332400\n1797332400', `a${' '.repeat(100)}b`])(
     'ignores a large or multiline selection',
     async selected => {

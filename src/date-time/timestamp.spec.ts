@@ -23,16 +23,23 @@ describe('parseTimestamp', () => {
     ['0000-12-31 19:03:58 -04:56:02', '0001-01-01T00:00:00.000Z'],
     ['0001-01-01T00:00:00Z', '0001-01-01T00:00:00.000Z'],
     ['0099-12-31T23:00:00-01:00', '0100-01-01T00:00:00.000Z'],
+    ['+010000-01-01 00:59:59 +01:00', '9999-12-31T23:59:59.000Z'],
+    ['-000001-12-31 19:03:58 -04:56:02', '0000-01-01T00:00:00.000Z'],
   ])('reads %s', (value, expected) => {
     expect(iso(value)).toBe(expected);
   });
 
-  it.each(['', 'tomorrow', '2026-12-15', '12345678', '17973324001', '-1797332400'])(
-    'does not recognize "%s"',
-    value => {
-      expect(iso(value)).toMatch(/^Use Unix/);
-    },
-  );
+  it.each([
+    '',
+    'tomorrow',
+    '2026-12-15',
+    '12345678',
+    '17973324001',
+    '-1797332400',
+    '10000-01-01T00:00:00Z',
+  ])('does not recognize "%s"', value => {
+    expect(iso(value)).toMatch(/^Use Unix/);
+  });
 
   it('asks for an offset', () => {
     expect(iso('2026-12-15T12:00:00')).toMatch(/^Add Z/);
@@ -46,6 +53,10 @@ describe('parseTimestamp', () => {
     '2026-12-15T12:00+24:00',
     '2026-12-15T12:00+01:60',
     '1890-01-01T00:00:00+00:53:60',
+    // The limits of Date, where the local time of some zones is not a valid Date.
+    '+275760-09-13T00:00:00Z',
+    '-271821-04-20T00:00:00Z',
+    '+999999-01-01T00:00:00Z',
   ])('rejects %s', value => {
     expect(iso(value)).toMatch(/does not exist/);
   });
