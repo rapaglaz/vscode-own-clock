@@ -264,7 +264,7 @@ Hover over a clock to see its full local date, ISO week, time zone and UTC offse
 
 ### Calendar
 
-The calendar shows the month and highlights the current day in the hovered clock's time zone. Today is bold, with its own color and a subtle background from the theme. Month and weekday names follow `ownClock.locale`. Set `ownClock.tooltipCalendar` to `false` to hide the calendar.
+The calendar shows the month and highlights the current day in the hovered clock's time zone. Today is bold, with its own color and a subtle background from the theme. High contrast themes may have no background. Month and weekday names follow `ownClock.locale`. Set `ownClock.tooltipCalendar` to `false` to hide the calendar.
 
 - The main clock uses the locale's first day of the week. Set `ownClock.weekStart` to `monday` to start every week on Monday.
 - Additional clocks use the zone's territory by default. For example, New York starts the week on Sunday. Set the entry's `weekStart` to `mon` or `monday` for Monday. The fallback for missing week data is Monday.
@@ -342,7 +342,7 @@ Set `ownClock.insertInContextMenu` to `true` to add the command to the context m
 
 ### Convert a timestamp
 
-Select a timestamp and run **Own Clock: Convert Timestamp**. The list shows this moment in the main time zone, in all zones of `ownClock.timeZones` and in UTC, for example `2026-12-15 12:00:00 +01:00`. Select a row to copy it. With several selections, the first one counts.
+Select a timestamp and run **Own Clock: Convert Timestamp**. The list shows this moment in the main time zone, in all zones of `ownClock.timeZones` and in UTC, for example `2026-12-15 12:00:00 +01:00`. A zone with a custom label appears under that label. Select a row to copy it. With several selections, the first one counts.
 
 The command accepts these values, also in quotes:
 
