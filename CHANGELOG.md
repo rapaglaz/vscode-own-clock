@@ -1,3 +1,10 @@
+## [0.14.3](https://github.com/rapaglaz/vscode-own-clock/compare/v0.14.2...v0.14.3) (2026-12-31)
+
+### Documentation
+
+* add color samples to the palette table ([#63](https://github.com/rapaglaz/vscode-own-clock/issues/63)) ([5795195](https://github.com/rapaglaz/vscode-own-clock/commit/5795195cf64447d7087d7f640dcb0ebd611c66ae))
+* move the detailed reference from the README to docs ([#64](https://github.com/rapaglaz/vscode-own-clock/issues/64)) ([57c7c32](https://github.com/rapaglaz/vscode-own-clock/commit/57c7c32dc56422882f38e2f061be130e9833b1d7))
+
 ## [0.14.2](https://github.com/rapaglaz/vscode-own-clock/compare/v0.14.1...v0.14.2) (2026-12-23)
 
 ### Bug Fixes
