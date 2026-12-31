@@ -185,16 +185,16 @@ Own Clock has a palette with a dark and a light variant of every color. VS Code 
 }
 ```
 
-| Color             | Dark themes | Light themes |
-| ----------------- | ----------- | ------------ |
-| `ownClock.red`    | `#D36C6C`   | `#BB3E3E`    |
-| `ownClock.orange` | `#D08770`   | `#A75238`    |
-| `ownClock.yellow` | `#C4A05A`   | `#896B31`    |
-| `ownClock.green`  | `#67AE94`   | `#3E7461`    |
-| `ownClock.cyan`   | `#7EC8CA`   | `#2A6466`    |
-| `ownClock.blue`   | `#86ACD4`   | `#386A9F`    |
-| `ownClock.purple` | `#ADA1D6`   | `#6D58B6`    |
-| `ownClock.pink`   | `#D29FC8`   | `#9C498C`    |
+| Color             | Dark themes                                  | Light themes                                  |
+| ----------------- | -------------------------------------------- | --------------------------------------------- |
+| `ownClock.red`    | ![](images/colors/red-dark.png) `#D36C6C`    | ![](images/colors/red-light.png) `#BB3E3E`    |
+| `ownClock.orange` | ![](images/colors/orange-dark.png) `#D08770` | ![](images/colors/orange-light.png) `#A75238` |
+| `ownClock.yellow` | ![](images/colors/yellow-dark.png) `#C4A05A` | ![](images/colors/yellow-light.png) `#896B31` |
+| `ownClock.green`  | ![](images/colors/green-dark.png) `#67AE94`  | ![](images/colors/green-light.png) `#3E7461`  |
+| `ownClock.cyan`   | ![](images/colors/cyan-dark.png) `#7EC8CA`   | ![](images/colors/cyan-light.png) `#2A6466`   |
+| `ownClock.blue`   | ![](images/colors/blue-dark.png) `#86ACD4`   | ![](images/colors/blue-light.png) `#386A9F`   |
+| `ownClock.purple` | ![](images/colors/purple-dark.png) `#ADA1D6` | ![](images/colors/purple-light.png) `#6D58B6` |
+| `ownClock.pink`   | ![](images/colors/pink-dark.png) `#D29FC8`   | ![](images/colors/pink-light.png) `#9C498C`   |
 
 The palette is made for status bars with a dark or light neutral background. On a strongly colored status bar, for example a blue one, the contrast is low. Leave the color empty there or use your own color.
 
