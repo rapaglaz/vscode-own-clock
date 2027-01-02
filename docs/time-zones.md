@@ -66,7 +66,7 @@ Separators are dimmed by default, so that the times stand out. High contrast the
 
 ## Work hours
 
-Set `ownClock.workHours` to see in the tooltip who is at work. A dot appears before the zone name in each comparison row and in the header for the hovered clock. A filled green dot means **In hours**, an empty gray dot means **Outside hours**. Hover over the dot to read the status. One range applies to all zones in their own local time. An empty string hides the status.
+Set `ownClock.workHours` to see in the tooltip who is at work. A dot appears before the zone name in each comparison row and in the header for the hovered clock. A filled green dot means **Within work hours**, an empty gray dot means **Outside work hours**. Hover over the dot to read the status. One range applies to all zones in their own local time. An empty string hides the status.
 
 ```json
 {
@@ -86,15 +86,16 @@ Weekends follow the zone's territory. The fallback is Saturday and Sunday. Overn
 With at least one additional zone, a line below the comparison table shows when all zones are at work at the same time:
 
 ```text
-Shared work hours: 15:00-17:00 (2 h)
+Work hours overlap: 15:00-17:00 (2 h)
 ```
 
 This is the result for `09:00-17:00` in Berlin, London and New York in December, in the tooltip of Berlin. The line follows these rules:
 
+- It can be shorter than `ownClock.workHours`, because the same local hours start at different moments in zones with different UTC offsets. For example, `08:00-17:00` in Berlin and UTC gives an overlap of 8 h in winter and 7 h in summer.
 - It counts the main clock and all entries of `ownClock.timeZones`, also the zones that appear only in the tooltip.
 - It shows the local time of the hovered clock and considers daylight saving time, weekends and overnight shifts of every zone.
 - It shows the current range or the next one. The weekday appears when the range starts on a later day, for example `Wed 15:00-17:00 (2 h)`.
-- It shows `none` without shared hours today and in the next six days. This is common for distant zones, for example Berlin and Tokyo in winter.
+- It shows `none in the next 7 days` without an overlap today and in the next six days. This is common for distant zones, for example Berlin and Tokyo in winter.
 
 ## Time zone comparison
 
@@ -110,4 +111,4 @@ For the [Berlin example](#additional-time-zones), the main clock's tooltip shows
 | Tokyo     | Sun 06:41 | +8 h       |
 | New York  | Sat 16:41 | -6 h       |
 
-Differences account for daylight saving time in both zones. The table uses the first configured name for each zone, even when several aliases resolve to it. Each clock keeps its own IANA name in the header. Custom labels apply to the status bar. Enable [work hours](#work-hours) to show a dot with the status before each name and the shared work hours below the table.
+Differences account for daylight saving time in both zones. The table uses the first configured name for each zone, even when several aliases resolve to it. Each clock keeps its own IANA name in the header. Custom labels apply to the status bar. Enable [work hours](#work-hours) to show a dot with the status before each name and the work hours overlap below the table.

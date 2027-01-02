@@ -2,7 +2,7 @@
 
 Date and time in the VS Code status bar on desktop, vscode.dev and github.dev.
 
-![Own Clock in a dark and a light theme: the status bar with Berlin, New York and London, and the tooltip with the calendar of the month, the time zone comparison, dots for work hours and the shared work hours](images/readme-hero.png)
+![Own Clock in a dark and a light theme: the status bar with Berlin, New York and London, and the tooltip with the calendar of the month, the time zone comparison, dots for work hours and the work hours overlap](images/readme-hero.png)
 
 - Additional time zones in the status bar or only in the tooltip
 - Tooltip with a calendar, the ISO week, the UTC offset and a comparison of all time zones
@@ -61,7 +61,7 @@ Set `ownClock.workHours` to see in the tooltip who is at work. One range applies
 }
 ```
 
-A filled green dot means **In hours**, an empty gray dot means **Outside hours**. With at least one additional zone, the tooltip also shows when all zones are at work at the same time. See the [rules for weekends, overnight shifts and shared work hours](docs/time-zones.md#work-hours).
+A filled green dot means **Within work hours**, an empty gray dot means **Outside work hours**. With at least one additional zone, the tooltip also shows when all zones are at work at the same time. See the [rules for weekends, overnight shifts and the work hours overlap](docs/time-zones.md#work-hours).
 
 ## Date and time formats
 

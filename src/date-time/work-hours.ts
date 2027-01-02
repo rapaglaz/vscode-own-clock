@@ -33,11 +33,11 @@ export function workStatus(parts: ZonedParts, schedule?: Schedule) {
   const now = parts.hour * 60 + parts.minute;
   const overnight = start > end;
   const inside = overnight ? now >= start || now < end : now >= start && now < end;
-  if (!inside) return 'Outside hours';
+  if (!inside) return 'Outside work hours';
   // Count the early part of an overnight shift against the previous local calendar day.
   const day = parts.day - (overnight && now < end ? 1 : 0);
   const weekday = new Date(Date.UTC(parts.year, parts.month - 1, day)).getUTCDay() || 7;
-  return weekend.includes(weekday) ? 'Outside hours' : 'In hours';
+  return weekend.includes(weekday) ? 'Outside work hours' : 'Within work hours';
 }
 
 /**
