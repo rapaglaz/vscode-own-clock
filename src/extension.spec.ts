@@ -1719,13 +1719,13 @@ it.each([
   [
     tooltipOnly('Europe/Berlin'),
     // The invisible direction isolates come from formatTimeRange.
-    /, UTC: Outside hours, Berlin: Outside hours, Shared work hours: \u2068Mon 09:00-16:00\u2069 \(7 h\)$/,
+    /, UTC: Outside work hours, Berlin: Outside work hours, Work hours overlap: \u2068Mon 09:00-16:00\u2069 \(7 h\)$/,
   ],
   [
     tooltipOnly('Asia/Tokyo'),
-    /, UTC: Outside hours, Tokyo: Outside hours, Shared work hours: none$/,
+    /, UTC: Outside work hours, Tokyo: Outside work hours, Work hours overlap: none in the next 7 days$/,
   ],
-  [[], /, UTC: Outside hours$/],
+  [[], /, UTC: Outside work hours$/],
 ])(
   'includes the work status of every zone and the shared hours in the main accessible label',
   (timeZones, label) => {

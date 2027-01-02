@@ -91,6 +91,6 @@ The screenshots show the tooltip of Tokyo with `"color": "ownClock.pink"` and `"
 
 ## Screen readers
 
-Screen readers announce the main clock's full date and time to the minute using the selected locale, zone and hour cycle. With work hours enabled, the label includes the status of every zone, including the main clock and tooltip-only zones. With at least one additional zone, it also includes the [shared work hours](time-zones.md#work-hours) in the main clock's local time.
+Screen readers announce the main clock's full date and time to the minute using the selected locale, zone and hour cycle. With work hours enabled, the label includes the status of every zone, including the main clock and tooltip-only zones. With at least one additional zone, it also includes the [work hours overlap](time-zones.md#work-hours) in the main clock's local time.
 
 For each additional status bar clock, screen readers announce the label and time in its configured format, also when `showLabel` is `false`. They skip separators.

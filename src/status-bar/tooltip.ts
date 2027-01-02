@@ -151,7 +151,7 @@ export function createTooltipRenderer(
     return zone;
   };
   const sharedHoursText = ({ timeZone, parts }: ZoneSnapshot): string => {
-    if (!sharedHours?.range) return 'Shared work hours: none';
+    if (!sharedHours?.range) return 'Work hours overlap: none in the next 7 days';
     // The weekday may disappear at local midnight. Keep labels only for this range.
     const key = `${timeZone}:${localDate(parts)}`;
     let label = sharedHours.labels.get(key);
@@ -159,7 +159,7 @@ export function createTooltipRenderer(
       label = formatTimeRange(sharedHours.range, date, { locale, hourCycle, timeZone });
       sharedHours.labels.set(key, label);
     }
-    return `Shared work hours: ${label}`;
+    return `Work hours overlap: ${label}`;
   };
 
   const render = (
@@ -289,7 +289,7 @@ function zoneCopyLink(timeZone: string, name: string, status: WorkStatus | undef
 
 /** Two shapes, so that the status does not depend on the color alone. */
 function hoursIcon(status: WorkStatus): string {
-  return status === 'In hours'
+  return status === 'Within work hours'
     ? colored('$(circle-large-filled)', IN_HOURS_COLOR)
     : colored('$(circle-large-outline)', OUTSIDE_HOURS_COLOR);
 }

@@ -132,8 +132,8 @@ func caption(_ text: String, at point: CGPoint) {
 /// Explains the dots of the tooltip in one centered line.
 func workHoursLegend(baseline: CGFloat) {
   let title = textLine("Work hours 09:00-17:00", font: .emphasizedSystem, size: 13)
-  let inHours = textLine("In hours", font: .system, size: 13)
-  let outside = textLine("Outside hours", font: .system, size: 13)
+  let inHours = textLine("Within work hours", font: .system, size: 13)
+  let outside = textLine("Outside work hours", font: .system, size: 13)
   func lineWidth(_ line: CTLine) -> CGFloat {
     CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
   }

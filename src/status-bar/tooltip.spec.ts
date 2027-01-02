@@ -233,20 +233,20 @@ describe('escapeMarkdown', () => {
 const IN_HOURS = '<span style="color:var(--vscode-charts-green);">$(circle-large-filled)</span>';
 const OUTSIDE_HOURS =
   '<span style="color:var(--vscode-descriptionForeground);">$(circle-large-outline)</span>';
-const hoursIcon = (status: string) => (status === 'In hours' ? IN_HOURS : OUTSIDE_HOURS);
+const hoursIcon = (status: string) => (status === 'Within work hours' ? IN_HOURS : OUTSIDE_HOURS);
 const hoursLink = (status: string, label: string) =>
   `title="Copy time · ${status}">${hoursIcon(status)}&nbsp;&nbsp; ${label}</a>`;
 
 describe('work hours', () => {
   it.each([
-    ['Asia/Kolkata', '2026-03-09T03:29Z', 'Outside hours'],
-    ['Asia/Kolkata', '2026-03-09T03:30Z', 'In hours'],
-    ['Asia/Kathmandu', '2026-03-09T03:15Z', 'In hours'],
-    ['Asia/Kathmandu', '2026-03-09T11:15Z', 'Outside hours'],
-    ['America/New_York', '2026-03-06T13:00Z', 'Outside hours'],
-    ['America/New_York', '2026-03-09T13:00Z', 'In hours'],
-    ['Asia/Riyadh', '2026-03-06T10:00Z', 'Outside hours'],
-    ['Asia/Riyadh', '2026-03-08T10:00Z', 'In hours'],
+    ['Asia/Kolkata', '2026-03-09T03:29Z', 'Outside work hours'],
+    ['Asia/Kolkata', '2026-03-09T03:30Z', 'Within work hours'],
+    ['Asia/Kathmandu', '2026-03-09T03:15Z', 'Within work hours'],
+    ['Asia/Kathmandu', '2026-03-09T11:15Z', 'Outside work hours'],
+    ['America/New_York', '2026-03-06T13:00Z', 'Outside work hours'],
+    ['America/New_York', '2026-03-09T13:00Z', 'Within work hours'],
+    ['Asia/Riyadh', '2026-03-06T10:00Z', 'Outside work hours'],
+    ['Asia/Riyadh', '2026-03-08T10:00Z', 'Within work hours'],
   ])('uses %s local time and weekend at %s', (zone, instant, status) => {
     const html = tooltip(
       { workHours: '09:00-17:00', timeZones: tooltipOnly(zone) },
@@ -255,10 +255,10 @@ describe('work hours', () => {
     expect(html).toContain(hoursLink(status, zoneLabel(zone)));
   });
   it.each([
-    ['2026-03-06T22:00Z', 'In hours'],
-    ['2026-03-07T05:59Z', 'In hours'],
-    ['2026-03-07T06:00Z', 'Outside hours'],
-    ['2026-03-09T01:00Z', 'Outside hours'],
+    ['2026-03-06T22:00Z', 'Within work hours'],
+    ['2026-03-07T05:59Z', 'Within work hours'],
+    ['2026-03-07T06:00Z', 'Outside work hours'],
+    ['2026-03-09T01:00Z', 'Outside work hours'],
   ])('uses the weekend of the starting day for an overnight range at %s', (instant, status) => {
     expect(
       tooltip(
@@ -268,14 +268,14 @@ describe('work hours', () => {
     ).toContain(hoursLink(status, 'UTC'));
   });
   it.each([
-    ['2026-03-09T07:10Z', 'In hours'],
-    ['2026-03-09T06:59Z', 'Outside hours'],
+    ['2026-03-09T07:10Z', 'Within work hours'],
+    ['2026-03-09T06:59Z', 'Outside work hours'],
   ])('shows the status of the main zone in the header at %s', (instant, status) => {
     const raw = { timeZone: 'Europe/Berlin', workHours: '08:00-17:00' };
     const line = `\n\n<span title="${status}">${hoursIcon(status)}</span>&nbsp;&nbsp; Week 11 · Europe/Berlin`;
     const text = tooltip({ ...raw, timeZones: tooltipOnly('UTC') }, new Date(instant));
     expect(text).toContain(line);
-    expect(text).toContain(hoursLink('Outside hours', 'UTC'));
+    expect(text).toContain(hoursLink('Outside work hours', 'UTC'));
     // The header does not depend on additional zones.
     expect(tooltip(raw, new Date(instant))).toContain(line);
   });
@@ -297,14 +297,14 @@ describe('work hours', () => {
       color: '',
     }).split('---');
     expect(header).toContain(
-      `<span title="Outside hours">${OUTSIDE_HOURS}</span>&nbsp;&nbsp; Week 11 · UTC`,
+      `<span title="Outside work hours">${OUTSIDE_HOURS}</span>&nbsp;&nbsp; Week 11 · UTC`,
     );
   });
   it('shows no icons in the table and the header without work hours', () => {
     const text = tooltip({ timeZones: tooltipOnly('Asia/Tokyo') });
     expect(text).toContain('title="Copy time">Tokyo</a>');
     expect(text).toContain('\n\nWeek 50 · ');
-    expect(text).not.toMatch(/In hours|Outside hours|circle-/);
+    expect(text).not.toMatch(/Within work hours|Outside work hours|circle-/);
   });
   it('applies one range to every zone and adds no column', () => {
     const html = tooltip(
@@ -314,13 +314,13 @@ describe('work hours', () => {
       },
       new Date('2026-03-09T10:00Z'),
     );
-    expect(html).toContain(hoursLink('In hours', 'Berlin'));
-    expect(html).toContain(hoursLink('Outside hours', 'Tokyo'));
+    expect(html).toContain(hoursLink('Within work hours', 'Berlin'));
+    expect(html).toContain(hoursLink('Outside work hours', 'Tokyo'));
     expect(html.match(/<th align="left">/g)).toHaveLength(3);
   });
 });
 
-describe('shared work hours', () => {
+describe('work hours overlap', () => {
   const raw: RawConfig = {
     locale: 'en-GB',
     timeZone: 'Europe/Berlin',
@@ -330,7 +330,7 @@ describe('shared work hours', () => {
   const TUESDAY = new Date('2026-12-22T10:00Z');
   const line = (html: string) =>
     html
-      .match(/<tr><td>&nbsp;&nbsp;Shared work hours: (.+?)<\/td><\/tr>/)?.[1]
+      .match(/<tr><td>&nbsp;&nbsp;Work hours overlap: (.+?)<\/td><\/tr>/)?.[1]
       // Invisible direction isolates, see formatTimeRange.
       ?.replace(/[\u2068\u2069]/g, '');
 
@@ -343,7 +343,7 @@ describe('shared work hours', () => {
 
   it('counts tooltip-only zones and shows none without shared hours', () => {
     const timeZones = ['Europe/London', ...tooltipOnly('Asia/Tokyo')];
-    expect(line(tooltip({ ...raw, timeZones }, TUESDAY))).toBe('none');
+    expect(line(tooltip({ ...raw, timeZones }, TUESDAY))).toBe('none in the next 7 days');
   });
 
   it.each([
@@ -351,7 +351,7 @@ describe('shared work hours', () => {
     ['without additional zones', { timeZones: [] }],
     ['when the only entry is the main zone', { timeZones: ['Europe/Berlin'] }],
   ])('shows no line %s', (_, override) => {
-    expect(tooltip({ ...raw, ...override }, TUESDAY)).not.toContain('Shared work hours');
+    expect(tooltip({ ...raw, ...override }, TUESDAY)).not.toContain('Work hours overlap');
   });
 
   it('keeps the range until it ends and follows a clock that is set back', () => {
@@ -405,12 +405,12 @@ describe('shared work hours', () => {
     );
     const at = (instant: string) => line(createTooltipRenderer(new Date(instant), context)());
     // Summer time in Berlin starts on 29 March, so Monday the 30th has the first shared hour.
-    expect(at('2026-03-23T14:59Z')).toBe('none');
+    expect(at('2026-03-23T14:59Z')).toBe('none in the next 7 days');
     const beforeTokyoMidnight = context.sharedHours;
-    expect(at('2026-03-23T15:00Z')).toBe('none');
+    expect(at('2026-03-23T15:00Z')).toBe('none in the next 7 days');
     expect(context.sharedHours).not.toBe(beforeTokyoMidnight);
     const beforeBerlinMidnight = context.sharedHours;
-    expect(at('2026-03-23T22:59Z')).toBe('none');
+    expect(at('2026-03-23T22:59Z')).toBe('none in the next 7 days');
     expect(context.sharedHours).toBe(beforeBerlinMidnight);
     expect(at('2026-03-23T23:00Z')).toBe('Mon 09:00-10:00 (1 h)');
   });

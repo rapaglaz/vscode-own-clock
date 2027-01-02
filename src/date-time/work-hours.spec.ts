@@ -112,7 +112,7 @@ describe('nextSharedHours', () => {
       const range = nextSharedHours(now, schedules);
       const inside = range !== undefined && range.start <= time && time < range.end;
       expect(inside, now.toISOString()).toBe(
-        workStatus(zonedParts(now, zone), schedules.get(zone)) === 'In hours',
+        workStatus(zonedParts(now, zone), schedules.get(zone)) === 'Within work hours',
       );
     }
   });
@@ -135,7 +135,7 @@ describe('nextSharedHours', () => {
       const range = nextSharedHours(now, schedules);
       const inRange = range !== undefined && time >= range.start && time < range.end;
       const allAtWork = zones.every(
-        zone => workStatus(zonedParts(now, zone), schedules.get(zone)) === 'In hours',
+        zone => workStatus(zonedParts(now, zone), schedules.get(zone)) === 'Within work hours',
       );
       if (inRange !== allAtWork) mismatches.push(now.toISOString());
     }
