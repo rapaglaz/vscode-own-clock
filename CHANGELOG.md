@@ -1,3 +1,9 @@
+## [0.14.4](https://github.com/rapaglaz/vscode-own-clock/compare/v0.14.3...v0.14.4) (2027-01-02)
+
+### Bug Fixes
+
+* clarify the work hours texts in the tooltip ([#67](https://github.com/rapaglaz/vscode-own-clock/issues/67)) ([a1b4fec](https://github.com/rapaglaz/vscode-own-clock/commit/a1b4fec03c7030ee9ece2086074d13cc752138ed))
+
 ## [0.14.3](https://github.com/rapaglaz/vscode-own-clock/compare/v0.14.2...v0.14.3) (2026-12-31)
 
 ### Documentation
